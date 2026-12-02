@@ -29,17 +29,27 @@ const TOKEN = /^[A-Za-z0-9_-]{1,100}$/;
 const isEndpoint = (value: unknown): value is PreviewEndpoint =>
   typeof value === 'string' && Object.hasOwn(PREVIEW_PATHS, value);
 
+/** URL の endpoint・id を確かめる。足りない・形が違うときは null */
+export function parsePreviewPage(input: {
+  endpoint?: unknown;
+  id?: unknown;
+}): { endpoint: PreviewEndpoint; id: string } | null {
+  const { endpoint, id } = input;
+  if (!isEndpoint(endpoint)) return null;
+  if (typeof id !== 'string' || !TOKEN.test(id)) return null;
+  return { endpoint, id };
+}
+
 /** URL の endpoint・id・draftKey を確かめる。足りない・形が違うときは null */
 export function parsePreviewTarget(input: {
   endpoint?: unknown;
   id?: unknown;
   draftKey?: unknown;
 }): PreviewTarget | null {
-  const { endpoint, id, draftKey } = input;
-  if (!isEndpoint(endpoint)) return null;
-  if (typeof id !== 'string' || !TOKEN.test(id)) return null;
-  if (typeof draftKey !== 'string' || !TOKEN.test(draftKey)) return null;
-  return { endpoint, id, draftKey };
+  const page = parsePreviewPage(input);
+  const { draftKey } = input;
+  if (!page || typeof draftKey !== 'string' || !TOKEN.test(draftKey)) return null;
+  return { ...page, draftKey };
 }
 
 /** 記事のページのパス（例: /properties/abc123） */

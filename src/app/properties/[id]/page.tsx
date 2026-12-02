@@ -44,7 +44,8 @@ export async function generateMetadata({
 }: PropertyPageProps): Promise<Metadata> {
   const { id } = await params;
   const draftKey = await previewDraftKey('properties', id);
-  const property = await getProperty(id, draftKey).catch(() => null);
+  const draft = draftKey ? await getProperty(id, draftKey).catch(() => null) : null;
+  const property = draft ?? (await getProperty(id).catch(() => null));
 
   if (!property) {
     return { title: '物件が見つかりません' };
@@ -86,9 +87,11 @@ export async function generateMetadata({
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { id } = await params;
   noStore();
-  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む
+  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む。
+  // 下書きを読めないとき（公開して draftKey が古くなったなど）は、公開中の内容を出す
   const draftKey = await previewDraftKey('properties', id);
-  const property = await getProperty(id, draftKey).catch(() => null);
+  const draft = draftKey ? await getProperty(id, draftKey).catch(() => null) : null;
+  const property = draft ?? (await getProperty(id).catch(() => null));
 
   if (!property) {
     notFound();
@@ -226,7 +229,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {draftKey && <PreviewBar path={`/properties/${property.id}`} />}
+      {draft && <PreviewBar path={`/properties/${property.id}`} />}
       <Breadcrumb items={[{ label: '物件を探す', href: '/properties' }, { label: property.title }]} />
       <script
         type="application/ld+json"
