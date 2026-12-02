@@ -1,3 +1,4 @@
+import type { GetListDetailRequest } from 'microcms-js-sdk';
 import { client } from './client';
 import {
   Property,
@@ -71,7 +72,15 @@ export async function getProperties(queries: Record<string, unknown> = {}) {
   return normalizePropertyList(data);
 }
 
-export async function getProperty(id: string) {
+// 下書き（draftKey 付き）は、キャッシュせず毎回 microCMS から読む
+function detailOptions(draftKey?: string): Pick<GetListDetailRequest, 'queries' | 'customRequestInit'> {
+  return draftKey
+    ? { queries: { depth: 2, draftKey }, customRequestInit: { cache: 'no-store' } }
+    : { queries: { depth: 2 } };
+}
+
+/** draftKey を渡すと、公開前の下書きを読む（microCMS の画面プレビュー用。lib/microcms/preview.ts） */
+export async function getProperty(id: string, draftKey?: string) {
   if (isMockMode) {
     const p = mockGetProperty(id);
     if (!p) throw new Error('Not found');
@@ -81,7 +90,7 @@ export async function getProperty(id: string) {
   const data = await client.getListDetail<Property>({
     endpoint: 'properties',
     contentId: id,
-    queries: { depth: 2 },
+    ...detailOptions(draftKey),
   });
   return normalizeProperty(data);
 }
@@ -96,7 +105,8 @@ export async function getStories(queries: Record<string, unknown> = {}) {
   return normalizeStoryList(data);
 }
 
-export async function getStory(id: string) {
+/** draftKey を渡すと、公開前の下書きを読む（microCMS の画面プレビュー用。lib/microcms/preview.ts） */
+export async function getStory(id: string, draftKey?: string) {
   if (isMockMode) {
     const s = mockGetStory(id);
     if (!s) throw new Error('Not found');
@@ -106,7 +116,7 @@ export async function getStory(id: string) {
   const data = await client.getListDetail<Story>({
     endpoint: 'stories',
     contentId: id,
-    queries: { depth: 2 },
+    ...detailOptions(draftKey),
   });
   return normalizeStory(data);
 }
