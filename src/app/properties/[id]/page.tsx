@@ -22,6 +22,8 @@ import LayoutValue from '@/components/property/LayoutValue';
 import { propertyDocumentHref } from '@/lib/propertyDocument';
 import { formatYen, formatYenText } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
+import { previewDraftKey } from '@/lib/microcms/preview';
+import PreviewBar from '@/components/common/PreviewBar';
 
 export const revalidate = 3600;
 
@@ -41,7 +43,8 @@ export async function generateMetadata({
   params,
 }: PropertyPageProps): Promise<Metadata> {
   const { id } = await params;
-  const property = await getProperty(id).catch(() => null);
+  const draftKey = await previewDraftKey('properties', id);
+  const property = await getProperty(id, draftKey).catch(() => null);
 
   if (!property) {
     return { title: '物件が見つかりません' };
@@ -83,7 +86,9 @@ export async function generateMetadata({
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { id } = await params;
   noStore();
-  const property = await getProperty(id).catch(() => null);
+  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む
+  const draftKey = await previewDraftKey('properties', id);
+  const property = await getProperty(id, draftKey).catch(() => null);
 
   if (!property) {
     notFound();
@@ -221,6 +226,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {draftKey && <PreviewBar path={`/properties/${property.id}`} />}
       <Breadcrumb items={[{ label: '物件を探す', href: '/properties' }, { label: property.title }]} />
       <script
         type="application/ld+json"

@@ -13,6 +13,8 @@ import ButtonPrimary from '@/components/ui/interactive/ButtonPrimary';
 import { getStoryCategoryLabel } from '@/lib/storyCategory';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
+import { previewDraftKey } from '@/lib/microcms/preview';
+import PreviewBar from '@/components/common/PreviewBar';
 
 export const revalidate = 3600;
 
@@ -29,7 +31,8 @@ export async function generateMetadata({
   params,
 }: StoryPageProps): Promise<Metadata> {
   const { id } = await params;
-  const story = await getStory(id).catch(() => null);
+  const draftKey = await previewDraftKey('stories', id);
+  const story = await getStory(id, draftKey).catch(() => null);
 
   if (!story) {
     return { title: 'ストーリーが見つかりません' };
@@ -58,7 +61,9 @@ export async function generateMetadata({
 
 export default async function StoryPage({ params }: StoryPageProps) {
   const { id } = await params;
-  const story = await getStory(id).catch(() => null);
+  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む（ふだんは静的に作ったページのまま）
+  const draftKey = await previewDraftKey('stories', id);
+  const story = await getStory(id, draftKey).catch(() => null);
 
   if (!story) {
     notFound();
@@ -105,6 +110,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {draftKey && <PreviewBar path={`/stories/${story.id}`} />}
       <Breadcrumb items={[{ label: '暮らしを知る', href: '/stories' }, { label: story.title }]} />
 
       {/* ヒーローセクション (Figma 4470:14621 PC: pt-48 pb-96 px-45 / 4470:16255 SP: py-60 px-16, gap-32)
