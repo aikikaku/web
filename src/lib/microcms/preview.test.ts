@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { fromPreviewCookie, parsePreviewTarget, previewPath, safeReturnPath, toPreviewCookie } from './preview';
+import {
+  fromPreviewCookie,
+  parsePreviewPage,
+  parsePreviewTarget,
+  previewPath,
+  safeReturnPath,
+  toPreviewCookie,
+} from './preview';
+
+describe('parsePreviewPage', () => {
+  it('draftKey が無くても、記事のページは決まる（公開中で下書きのない記事は draftKey が空で来る）', () => {
+    expect(parsePreviewPage({ endpoint: 'stories', id: 'nakabito-people-1' })).toEqual({
+      endpoint: 'stories',
+      id: 'nakabito-people-1',
+    });
+  });
+
+  it('プレビューしない API・形の違う ID は null', () => {
+    expect(parsePreviewPage({ endpoint: 'regions', id: 'abc' })).toBeNull();
+    expect(parsePreviewPage({ endpoint: 'properties', id: '' })).toBeNull();
+  });
+});
 
 describe('parsePreviewTarget', () => {
   it('物件とストーリーの URL を受け付ける', () => {

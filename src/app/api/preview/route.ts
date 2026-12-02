@@ -2,7 +2,13 @@ import { cookies, draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { NextRequest } from 'next/server';
 import { getProperty, getStory } from '@/lib/microcms/queries';
-import { PREVIEW_COOKIE, parsePreviewTarget, previewPath, toPreviewCookie } from '@/lib/microcms/preview';
+import {
+  PREVIEW_COOKIE,
+  parsePreviewPage,
+  parsePreviewTarget,
+  previewPath,
+  toPreviewCookie,
+} from '@/lib/microcms/preview';
 
 /**
  * microCMS の「画面プレビュー」の遷移先。下書きを取れることを確かめてから、
@@ -14,11 +20,18 @@ const text = (body: string, status: number) =>
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const target = parsePreviewTarget({
-    endpoint: params.get('endpoint'),
-    id: params.get('id'),
-    draftKey: params.get('draftKey'),
-  });
+  const page = parsePreviewPage({ endpoint: params.get('endpoint'), id: params.get('id') });
+  if (!page) return text('プレビューの URL が正しくありません。', 400);
+
+  // 公開中で下書きのない記事は、microCMS が draftKey を空で渡す。そのときは公開中のページをそのまま開く
+  const draftKey = params.get('draftKey');
+  if (!draftKey) {
+    (await draftMode()).disable();
+    (await cookies()).delete(PREVIEW_COOKIE);
+    redirect(previewPath(page));
+  }
+
+  const target = parsePreviewTarget({ ...page, draftKey });
   if (!target) return text('プレビューの URL が正しくありません。', 400);
 
   const getDraft = target.endpoint === 'properties' ? getProperty : getStory;

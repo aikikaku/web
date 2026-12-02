@@ -32,7 +32,8 @@ export async function generateMetadata({
 }: StoryPageProps): Promise<Metadata> {
   const { id } = await params;
   const draftKey = await previewDraftKey('stories', id);
-  const story = await getStory(id, draftKey).catch(() => null);
+  const draft = draftKey ? await getStory(id, draftKey).catch(() => null) : null;
+  const story = draft ?? (await getStory(id).catch(() => null));
 
   if (!story) {
     return { title: 'ストーリーが見つかりません' };
@@ -61,9 +62,11 @@ export async function generateMetadata({
 
 export default async function StoryPage({ params }: StoryPageProps) {
   const { id } = await params;
-  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む（ふだんは静的に作ったページのまま）
+  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む（ふだんは静的に作ったページのまま）。
+  // 下書きを読めないとき（公開して draftKey が古くなったなど）は、公開中の内容を出す
   const draftKey = await previewDraftKey('stories', id);
-  const story = await getStory(id, draftKey).catch(() => null);
+  const draft = draftKey ? await getStory(id, draftKey).catch(() => null) : null;
+  const story = draft ?? (await getStory(id).catch(() => null));
 
   if (!story) {
     notFound();
@@ -110,7 +113,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      {draftKey && <PreviewBar path={`/stories/${story.id}`} />}
+      {draft && <PreviewBar path={`/stories/${story.id}`} />}
       <Breadcrumb items={[{ label: '暮らしを知る', href: '/stories' }, { label: story.title }]} />
 
       {/* ヒーローセクション (Figma 4470:14621 PC: pt-48 pb-96 px-45 / 4470:16255 SP: py-60 px-16, gap-32)
