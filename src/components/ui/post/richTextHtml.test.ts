@@ -51,3 +51,21 @@ describe('縦長の写真', () => {
     expect(toRichTextHtml(portrait + landscape)).toBe(portrait + landscape);
   });
 });
+
+describe('見出しの段階', () => {
+  const content = '<h5>住まい</h5><h3>家族の手で仕上げた、リノベの家。</h3><p>本文</p><h5 id="x" class="y">移住の決め手</h5><h3 style="text-align:center">東京の子育て</h3>';
+
+  test('h5 は目次のラベル（見出しではない p）にし、目次用の id を順に付ける', () => {
+    const out = toRichTextHtml(content);
+    expect(out).toContain('<p class="rich-label" id="toc-0">住まい</p>');
+    expect(out).toContain('<p class="rich-label" id="toc-1">移住の決め手</p>');
+    expect(out).not.toMatch(/<\/?h5/);
+  });
+
+  test('h3 は本文の見出し（h2）にする。属性は残す', () => {
+    const out = toRichTextHtml(content);
+    expect(out).toContain('<h2>家族の手で仕上げた、リノベの家。</h2>');
+    expect(out).toContain('<h2 style="text-align:center">東京の子育て</h2>');
+    expect(out).not.toMatch(/<\/?h3/);
+  });
+});

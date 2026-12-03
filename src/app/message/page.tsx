@@ -5,11 +5,12 @@ import HeroCardStory from '@/components/common/HeroCardStory';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { SITE_URL } from '@/lib/site';
+import { breadcrumbJsonLd } from '@/lib/jsonLd';
 
 export const metadata: Metadata = pageMetadata({
   title: 'ご挨拶',
-  description: 'アイ企画代表からのご挨拶。不動産業のあるべき姿を目指して。',
+  description:
+    'アイ企画の代表からのご挨拶です。大工だった頃の出来事、アイ企画を創業した父の仕事への向き合い方、不動産業界の裏側をたどりながら、私たちが目指す不動産業の姿をお伝えします。',
   path: '/message',
 });
 
@@ -144,15 +145,7 @@ export default function MessagePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'ホーム', item: SITE_URL },
-              { '@type': 'ListItem', position: 2, name: 'アイ企画を知る' },
-              { '@type': 'ListItem', position: 3, name: 'ご挨拶' },
-            ],
-          }),
+          __html: JSON.stringify(breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'ご挨拶', path: '/message' }])),
         }}
       />
       <Breadcrumb items={[{ label: 'アイ企画を知る' }, { label: 'ご挨拶' }]} />
@@ -166,9 +159,10 @@ export default function MessagePage() {
         </div>
         {/* PC: タイトル左上 (絶対位置) */}
         <div className="hidden tablet:block relative max-w-[90rem] mx-auto">
-          <h1 className="absolute left-[4.6875rem] top-[6rem] w-[33rem] font-mincho text-heading-48 text-dark-green z-10" style={{ fontFeatureSettings: "'palt' 1" }}>
+          {/* h1 は上の SP 用の 1 つだけにする。読み上げでは、こちらも見出し（レベル 1）として扱われる */}
+          <p role="heading" aria-level={1} className="absolute left-[4.6875rem] top-[6rem] w-[33rem] font-mincho font-normal text-heading-48 text-dark-green z-10" style={{ fontFeatureSettings: "'palt' 1" }}>
             ご挨拶
-          </h1>
+          </p>
         </div>
         {/* card-story (PC 3 枚 / SP 3 枚 + パララックス) */}
         <HeroCardStory
@@ -199,14 +193,14 @@ export default function MessagePage() {
             <div className="max-w-[45rem] mx-auto px-4 tablet:px-2">
               {/* 見出し: SP は左寄せ / PC は中央寄せ */}
               <div className={`${isFirst ? '' : 'pt-7'} pb-8 tablet:pt-6 tablet:pb-12 tablet:px-2`}>
-                <h3 className="font-mincho text-heading-24 tablet:text-heading-32 text-left tablet:text-center text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
+                <h2 className="font-mincho text-heading-24 tablet:text-heading-32 text-left tablet:text-center text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
                   {section.heading.map((line, i) => (
                     <span key={i}>
                       {i > 0 && <br className={breakClass} />}
                       {line}
                     </span>
                   ))}
-                </h3>
+                </h2>
               </div>
 
               {/* 本文: SP は 16px / leading 2 (Body M)、PC は 18px / leading 1.8 (Body L) */}

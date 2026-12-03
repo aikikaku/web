@@ -83,6 +83,9 @@ export interface CustomerVoice extends MicroCMSListContent {
  * 必須はタイトルと本文だけ。空の項目は、コードに持つはじめの原稿のものを出す（src/lib/staffInterview.ts）
  */
 export interface StaffInterview {
+  /** 公開日・更新日（オブジェクト形式の API にも付く） */
+  publishedAt?: string;
+  updatedAt?: string;
   /** 改行した位置で句を区切る（句の途中では折り返さない） */
   title?: string;
   lead?: string;

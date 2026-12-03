@@ -1,4 +1,5 @@
 import FaqAccordion from '@/components/ui/content/FaqAccordion';
+import { faqJsonLd } from '@/lib/jsonLd';
 
 interface FaqItem {
   question: string;
@@ -31,6 +32,8 @@ export default function FaqSection({
 }: Props) {
   return (
     <section className={`bg-cream ${sectionPaddingClassName}`}>
+      {/* 質問と答えを、検索エンジンと AI が読める形でも出す（画面に出している内容と同じ） */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(items)) }} />
       <div className="px-4 tablet:px-[4.6875rem] max-w-[90rem] mx-auto">
         <div className="flex flex-col tablet:flex-row tablet:justify-between gap-8 tablet:gap-[3.75rem] items-start">
           <div className="tablet:w-[25.625rem] shrink-0">

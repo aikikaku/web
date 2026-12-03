@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ogImage, pageMetadata } from './pageMetadata';
+import { describeWithExcerpt, homeMetadata, ogImage, pageMetadata, plainText } from './pageMetadata';
 
 const photo = { url: 'https://images.microcms-assets.io/assets/a/b/main.jpg', width: 2400, height: 1600 };
 
@@ -47,5 +47,32 @@ describe('ogImage', () => {
     expect(ogImage(undefined)).toBeUndefined();
     expect(ogImage(null)).toBeUndefined();
     expect(ogImage({ url: 'https://images.microcms-assets.io/assets/a/b/placeholder-noimage.png' })).toBeUndefined();
+  });
+});
+
+describe('トップページ', () => {
+  it('正規の URL と og:url にトップの URL を出す', () => {
+    expect(homeMetadata.alternates).toEqual({ canonical: '/' });
+    expect(homeMetadata.openGraph).toMatchObject({ url: '/', siteName: 'アイ企画', title: 'アイ企画 | 静岡県三島市の不動産情報' });
+  });
+});
+
+describe('説明文（description）', () => {
+  it('HTML から文字だけを取り出す', () => {
+    expect(plainText('<h5>出会い</h5><p>山田小学校から&nbsp;徒歩2分。</p>\n<figure><img src="a.jpg"></figure>')).toBe('出会い 山田小学校から 徒歩2分。');
+    expect(plainText(undefined)).toBe('');
+  });
+
+  it('書き出しのあとに本文の冒頭を続け、全体を 120 文字に収める', () => {
+    const body = `<p>${'あ'.repeat(300)}</p>`;
+    const out = describeWithExcerpt('二瓶 浩一さん｜移住者。', body);
+    expect(out.startsWith('二瓶 浩一さん｜移住者。あああ')).toBe(true);
+    expect(out).toHaveLength(120);
+    expect(out.endsWith('…')).toBe(true);
+  });
+
+  it('本文が短い時は切らない。本文が無い時は書き出しだけ', () => {
+    expect(describeWithExcerpt('中古住宅。', '<p>静かな住宅地です。</p>')).toBe('中古住宅。静かな住宅地です。');
+    expect(describeWithExcerpt('中古住宅。', '')).toBe('中古住宅。');
   });
 });

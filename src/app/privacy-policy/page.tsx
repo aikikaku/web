@@ -5,7 +5,8 @@ import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: 'プライバシーポリシーについて',
-  description: 'アイ企画のプライバシーポリシー（個人情報保護方針）です。',
+  description:
+    '有限会社アイ企画のプライバシーポリシー（個人情報保護方針）です。個人情報の取得・管理・利用・提供、業務の委託と外部サービスの利用、開示・訂正・削除の手続きについて定めています。',
   path: '/privacy-policy',
 });
 
@@ -78,7 +79,7 @@ export default function PrivacyPolicyPage() {
             {/* セクション */}
             {sections.map((section) => (
               <div key={section.heading} className="flex flex-col gap-2 tablet:gap-4">
-                <h4 className="text-[1.5rem] leading-[1.6] text-black">{section.heading}</h4>
+                <h2 className="text-[1.5rem] leading-[1.6] text-black">{section.heading}</h2>
                 <p className="text-body-m tablet:text-body-l text-black whitespace-pre-line">
                   {section.body}
                 </p>

@@ -19,7 +19,7 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 import { propertyDocumentHref } from '@/lib/propertyDocument';
-import { formatYen, formatYenText, getGalleryImages } from '@/lib/propertyDisplay';
+import { formatYen, getGalleryImages, propertyMetaDescription } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
@@ -50,17 +50,7 @@ export async function generateMetadata({
     return { title: '物件が見つかりません' };
   }
 
-  const description = [
-    property.location,
-    property.layout,
-    property.price
-      ? formatYenText(property.price)
-      : property.rent
-        ? `${property.rent.toLocaleString()}円/月`
-        : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const description = propertyMetaDescription(property);
 
   return pageMetadata({ title: property.title, description, path: `/properties/${property.id}`, image: property.mainImage });
 }
@@ -157,7 +147,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     url: `${SITE_URL}/properties/${property.id}`,
     image: property.mainImage?.url,
     datePosted: property.publishedAt,
-    ...(property.location && {
+    // 成約済みの物件は、ページで隠している所在地と価格を、ここにも出さない
+    ...(!isSold && property.location && {
       address: {
         '@type': 'PostalAddress',
         streetAddress: property.location,
@@ -165,16 +156,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         addressCountry: 'JP',
       },
     }),
-    ...(property.price && {
-      offers: {
-        '@type': 'Offer',
-        price: property.price,
-        priceCurrency: 'JPY',
-        availability:
-          property.status === 'sold'
-            ? 'https://schema.org/SoldOut'
-            : 'https://schema.org/InStock',
-      },
+    ...(!isSold && property.price && {
+      offers: { '@type': 'Offer', price: property.price, priceCurrency: 'JPY', availability: 'https://schema.org/InStock' },
     }),
   };
 
