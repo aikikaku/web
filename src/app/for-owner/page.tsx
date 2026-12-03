@@ -10,13 +10,15 @@ import CardArrowFlow from '@/components/ui/content/CardArrowFlow';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '不動産をお持ちの方へ',
   description: '不動産の売却・賃貸をお考えの方へ、アイ企画のサービスをご紹介します。',
-};
+  path: '/for-owner',
+});
 
 export const revalidate = 3600;
 

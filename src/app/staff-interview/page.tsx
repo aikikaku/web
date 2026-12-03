@@ -5,6 +5,7 @@ import PageNavSp from '@/components/ui/navigation/PageNavSp';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Reveal from '@/components/common/Reveal';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 import { getStaffInterview } from '@/lib/microcms/queries';
@@ -191,10 +192,11 @@ const getArticle = cache(
 
 export async function generateMetadata(): Promise<Metadata> {
   const article = await getArticle();
-  return {
+  return pageMetadata({
     title: 'スタッフインタビュー',
     description: `${article.lead.join('')}三島で不動産業を営むアイ企画の二人を、nakabito の取材メンバーが紹介します。`,
-  };
+    path: '/staff-interview',
+  });
 }
 
 /** 句の途中で改行されないよう、句ごとに inline-block で並べる（幅が足りない句だけ中で折り返す） */

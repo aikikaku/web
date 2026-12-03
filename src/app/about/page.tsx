@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import type { ReactNode } from 'react';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import MoreLinkButton from '@/components/ui/interactive/MoreLinkButton';
@@ -9,10 +10,11 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 import OfficeMap from '@/components/common/OfficeMap';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'アイ企画について',
   description: 'アイ企画の企業理念・ビジョン・会社概要をご紹介します。',
-};
+  path: '/about',
+});
 
 /** 会社概要の通常行 (Figma List Item-def 4470:14226 等): dt 幅 147 + gap 30 + dd 左揃え・縦中央 */
 function CompanyRow({ label, children }: { label: string; children: ReactNode }) {

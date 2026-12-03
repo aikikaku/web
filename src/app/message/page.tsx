@@ -1,15 +1,17 @@
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import HeroCardStory from '@/components/common/HeroCardStory';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'ご挨拶',
   description: 'アイ企画代表からのご挨拶。不動産業のあるべき姿を目指して。',
-};
+  path: '/message',
+});
 
 export const revalidate = 3600;
 

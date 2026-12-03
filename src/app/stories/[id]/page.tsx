@@ -5,7 +5,7 @@ import Arrow from '@/components/ui/interactive/Arrow';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getImageUrl } from '@/lib/microcms/image';
+import { pageMetadata } from '@/lib/pageMetadata';
 import RichText, { extractTocFromHtml } from '@/components/ui/post/RichText';
 import TocNav from '@/components/ui/navigation/TocNav';
 import PageNavSp from '@/components/ui/navigation/PageNavSp';
@@ -39,25 +39,7 @@ export async function generateMetadata({
     return { title: 'ストーリーが見つかりません' };
   }
 
-  return {
-    title: story.title,
-    description: story.subtitle || story.title,
-    openGraph: {
-      title: story.title,
-      description: story.subtitle || story.title,
-      images: [
-        getImageUrl(story.thumbnail, { width: 1200, height: 630, format: 'webp' }),
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: story.title,
-      description: story.subtitle || story.title,
-      images: [
-        getImageUrl(story.thumbnail, { width: 1200, height: 630, format: 'webp' }),
-      ],
-    },
-  };
+  return pageMetadata({ title: story.title, description: story.subtitle || story.title, path: `/stories/${story.id}`, image: story.thumbnail });
 }
 
 export default async function StoryPage({ params }: StoryPageProps) {

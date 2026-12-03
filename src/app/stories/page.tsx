@@ -12,14 +12,16 @@ import { BookIcon } from '@/components/ui/icons/icons';
 import Reveal from '@/components/common/Reveal';
 import Arrow from '@/components/ui/interactive/Arrow';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { toStoryCountItem } from '@/lib/filterOptions';
 import { NAKABITO_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '暮らしを知る',
   description: '静岡県三島市の暮らしにまつわるストーリーをお届けします。',
-};
+  path: '/stories',
+});
 
 export const revalidate = 3600;
 
