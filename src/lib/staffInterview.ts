@@ -1,4 +1,4 @@
-import type { StaffInterview } from '@/types/microcms';
+import type { MicroCMSImage, StaffInterview } from '@/types/microcms';
 
 /** 「」の発言の話し手。both は二人の言葉 */
 export type StaffInterviewSpeaker = 'daichi' | 'tsunenari' | 'both';
@@ -20,6 +20,23 @@ const SPEAKER_LABELS: Record<string, StaffInterviewSpeaker> = {
   二人: 'both',
 };
 
+/** 本文の写真。width / height は microCMS の画像の寸法（縦長かどうかの判定に使う） */
+export interface StaffInterviewImage {
+  url: string;
+  width?: number;
+  height?: number;
+}
+
+/**
+ * 縦長（height > width）。寸法が無い・0・正方形・横長は false で、横長の枠（763:509）に切り抜く。
+ * 本文のリッチテキスト（richTextHtml.ts の markPortraitImages）と同じ判定
+ */
+export function isPortraitImage<T extends { width?: number; height?: number }>(
+  image: T | undefined,
+): image is T & { width: number; height: number } {
+  return typeof image?.width === 'number' && typeof image.height === 'number' && image.width > 0 && image.height > image.width;
+}
+
 /** スタッフインタビューのページが表示に使う形 */
 export interface StaffInterviewArticle {
   /** タイトル。意味の切れ目で改行させるため、句ごとに分けて持つ */
@@ -35,8 +52,8 @@ export interface StaffInterviewArticle {
     heading?: string;
     /** 段落。段落の中の改行は \n のまま持ち、white-space: pre-line で表示する。発言は吹き出しで出す */
     paragraphs: (string | StaffInterviewQuote)[];
-    /** セクションの末尾に置く写真の URL */
-    image?: string;
+    /** セクションの末尾に置く写真。縦長の写真は切り抜かず縦のまま出す */
+    image?: StaffInterviewImage;
   }[];
   /** 記事末尾の「この記事を書いた人」 */
   writer: { name: string; description: string };
@@ -49,6 +66,15 @@ function lines(text: string | undefined): string[] {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+function toBodyImage(image: MicroCMSImage | undefined): StaffInterviewImage | undefined {
+  if (!image?.url) return undefined;
+  return {
+    url: image.url,
+    ...(typeof image.width === 'number' ? { width: image.width } : {}),
+    ...(typeof image.height === 'number' ? { height: image.height } : {}),
+  };
 }
 
 /** 空行で区切って段落にする。段落の中の改行は残す */
@@ -86,7 +112,7 @@ export function staffInterviewFromCms(cms: StaffInterview | null, fallback: Staf
     .map((section) => ({
       heading: section.heading?.trim() || undefined,
       paragraphs: paragraphs(section.body).map(quoteOrText),
-      image: section.image?.url,
+      image: toBodyImage(section.image),
     }))
     .filter((section) => section.heading || section.paragraphs.length > 0 || section.image);
   if (title.length === 0 || !sections.some((section) => section.paragraphs.length > 0)) return fallback;
