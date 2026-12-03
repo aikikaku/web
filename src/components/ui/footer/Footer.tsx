@@ -139,7 +139,7 @@ export default function Footer() {
                 静岡県三島市加茂18番地の7
               </p>
               <a
-                href="https://maps.google.com/?q=静岡県三島市加茂18番地の7"
+                href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center border border-white rounded-full px-4 pt-0.5 pb-1 text-xs text-white leading-[1.8] hover:opacity-70 transition-opacity"
@@ -189,7 +189,7 @@ export default function Footer() {
                   静岡県三島市加茂18番地の7
                 </p>
                 <a
-                  href="https://maps.google.com/?q=静岡県三島市加茂18番地の7"
+                  href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center border border-white rounded-full px-4 pt-0.5 pb-1 text-xs text-white leading-[1.8] hover:opacity-70 transition-opacity"
