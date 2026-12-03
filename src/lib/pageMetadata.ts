@@ -15,6 +15,11 @@ interface PageMetadataInput {
   path: string;
   /** SNS で共有した時に出す写真（物件のメイン画像・ストーリーのサムネイル）。無い時はサイト共通の画像 */
   image?: MicroCMSImage | null;
+  /**
+   * 正規の URL（canonical）として path を出すか。既定は出す（?draftKey= などが付いた URL でも、同じページとして扱われる）。
+   * ページ送り（?page=2）のある一覧は false にする。2 ページ目以降が 1 ページ目と同じページ扱いになるのを避ける
+   */
+  canonical?: boolean;
 }
 
 /**
@@ -34,12 +39,13 @@ export function ogImage(image: MicroCMSImage | undefined | null): { url: string;
  * 指定すると、og:title・og:description はレイアウトの「サイト全体の文言」のままになり、どのページを共有しても同じ表示になる。
  * 置き換わる時にはレイアウトの og:image（opengraph-image.tsx）も外れるので、画像もここで指定する
  */
-export function pageMetadata({ title, description, path, image }: PageMetadataInput): Metadata {
+export function pageMetadata({ title, description, path, image, canonical = true }: PageMetadataInput): Metadata {
   const fullTitle = `${title} | ${SITE_NAME}`;
   const images = [ogImage(image) ?? DEFAULT_OG_IMAGE];
   return {
     title,
     description,
+    ...(canonical && { alternates: { canonical: path } }),
     openGraph: { type: 'website', locale: 'ja_JP', siteName: SITE_NAME, title: fullTitle, description, url: path, images },
     twitter: { card: 'summary_large_image', title: fullTitle, description, images },
   };

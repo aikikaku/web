@@ -32,6 +32,16 @@ describe('pageMetadata', () => {
   });
 });
 
+describe('正規の URL（canonical）', () => {
+  it('既定ではページのパスを出す', () => {
+    expect(pageMetadata({ title: 'a', description: 'b', path: '/about' }).alternates).toEqual({ canonical: '/about' });
+  });
+
+  it('ページ送りのある一覧は出さない', () => {
+    expect(pageMetadata({ title: 'a', description: 'b', path: '/properties', canonical: false }).alternates).toBeUndefined();
+  });
+});
+
 describe('ogImage', () => {
   it('写真が未設定・「画像なし」用の画像の時は undefined（サイト共通の画像に任せる）', () => {
     expect(ogImage(undefined)).toBeUndefined();

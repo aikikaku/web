@@ -6,8 +6,10 @@
  * キーが無い時・読み込めない時は、呼び出し側（OfficeMap）が今までの埋め込み（iframe）を出す。
  */
 
-/** 事務所の位置（Google マップの「三島不動産のアイ企画」の座標） */
-export const OFFICE_POSITION = { lat: 35.1344689, lng: 138.9316479 };
+import { COMPANY } from '@/lib/site';
+
+/** 事務所の位置 */
+export const OFFICE_POSITION = COMPANY.position;
 
 /** キー無しで出せる埋め込みの地図（同じ場所） */
 export const OFFICE_EMBED_SRC = 'https://maps.google.com/maps?cid=16930601598602404106&z=16&hl=ja&output=embed';
