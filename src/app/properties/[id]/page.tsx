@@ -402,7 +402,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                 成約時は action card が無く、Figma 4470:14584 (PC pt-48・下余白なし→セクション pb-96) /
                 4470:16178 (SP pt-60、セクション末尾まで 120 = pb-56 + セクション pb-64) に合わせる */}
             <div className={isSold ? 'pt-[3.75rem] pb-14 tablet:pt-12 tablet:pb-0' : 'pt-12 pb-8 tablet:py-24'}>
-              <div className="border-b border-dark-green/20">
+              {/* 目次の最後の項目「物件概要」の飛び先（本文の h5 の続きの番号）。表の頭に飛ぶよう、上の余白の内側に付ける */}
+              <div id={`toc-${tocFromContent.length}`} className="border-b border-dark-green/20">
                 {detailFields.map((field) =>
                   field.value ? (
                     field.isPrice ? (
