@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { MicroCMSImage } from '@/types/microcms';
 import { getImageUrl } from '@/lib/microcms/image';
 import CmsImage from '@/components/common/CmsImage';
+import { GALLERY_MAX_IMAGES } from '@/lib/propertyDisplay';
 
 interface PropertyDetailClientProps {
   allImages: MicroCMSImage[];
@@ -95,7 +96,7 @@ export default function PropertyDetailClient({
         {/* SP サムネイル: 52px・角丸 8・上 16 / 下 24 (Figma 4470:14927 thumbs) */}
         {allImages.length > 1 && (
           <div className="flex tablet:hidden flex-wrap gap-2 pt-4 pb-6">
-            {allImages.slice(0, 6).map((image, index) => (
+            {allImages.slice(0, GALLERY_MAX_IMAGES).map((image, index) => (
               <button
                 key={index}
                 type="button"
@@ -124,7 +125,7 @@ export default function PropertyDetailClient({
           {/* PC サムネイル: クライアント側で activeIndex を制御するため Client 内で render */}
           {allImages.length > 1 && (
             <div className="hidden tablet:flex gap-2 mt-6 w-full">
-              {allImages.slice(0, 6).map((image, index) => (
+              {allImages.slice(0, GALLERY_MAX_IMAGES).map((image, index) => (
                 <button
                   key={index}
                   type="button"
