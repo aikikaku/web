@@ -7,7 +7,7 @@ import { Property } from '@/types/microcms';
 import { getImageUrl } from '@/lib/microcms/image';
 import CmsImage from '@/components/common/CmsImage';
 import { BookIcon } from '@/components/ui/icons/icons';
-import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice } from '@/lib/propertyDisplay';
+import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice, getGalleryImages } from '@/lib/propertyDisplay';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 
@@ -17,7 +17,7 @@ interface Props {
 
 export default function PickupCard({ property }: Props) {
   const { isSold, label: statusLabel } = getPropertyStatus(property);
-  const allImages = [property.mainImage, ...(property.images || [])].filter(Boolean);
+  const allImages = getGalleryImages(property);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const categoryLabel = getPropertyCategoryLabel(property);
@@ -97,7 +97,7 @@ export default function PickupCard({ property }: Props) {
           {/* SP: thumbs（画像の下）。flex-1 + aspect-square + max-w-[3.25rem] で親要素 (Link px-4 内側 326px) に収まるよう均等配分。 */}
           {allImages.length > 1 && (
             <div className="tablet:hidden flex items-center gap-2 pt-4 pb-6 w-full">
-              {allImages.slice(0, 6).map((img, i) => (
+              {allImages.map((img, i) => (
                 <button
                   key={i}
                   type="button"

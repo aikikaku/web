@@ -10,7 +10,6 @@ import CardStorySp from '@/components/ui/card/CardStorySp';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getImageUrl } from '@/lib/microcms/image';
-import type { MicroCMSImage } from '@/types/microcms';
 import PropertyDetailClient from '@/components/property/PropertyDetailClient';
 import RichText, { extractTocFromHtml, speakerFromStaff } from '@/components/ui/post/RichText';
 import TocNav from '@/components/ui/navigation/TocNav';
@@ -20,7 +19,7 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 import { propertyDocumentHref } from '@/lib/propertyDocument';
-import { formatYen, formatYenText } from '@/lib/propertyDisplay';
+import { formatYen, formatYenText, getGalleryImages } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
@@ -120,9 +119,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
   const locationText = property.regions?.map((r) => r.name).join('・') || property.location || '';
 
-  const allImages = [property.mainImage, ...(property.images || [])].filter(
-    Boolean
-  ) as MicroCMSImage[];
+  const allImages = getGalleryImages(property);
 
   // 目次データ: descriptionのh5見出し + 「物件概要」を動的生成
   const tocFromContent = property.description
