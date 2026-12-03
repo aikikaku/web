@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPropertyPrice, formatYen, formatYenText } from './propertyDisplay';
+import { GALLERY_MAX_IMAGES, formatPropertyPrice, formatYen, formatYenText, getGalleryImages } from './propertyDisplay';
 import type { Property } from '@/types/microcms';
 
 const property = (fields: Partial<Property>) => fields as Property;
@@ -40,5 +40,26 @@ describe('formatPropertyPrice', () => {
 
   it('価格も賃料も無ければ応談', () => {
     expect(formatPropertyPrice(property({}), false)).toEqual({ amount: '応談', unit: '' });
+  });
+});
+
+describe('getGalleryImages', () => {
+  const image = (name: string) => ({ url: `https://images.microcms-assets.io/a/${name}.jpg` });
+  const names = (p: Partial<Property>) => getGalleryImages(property(p)).map((i) => i.url.replace(/^.*\/(.+)\.jpg$/, '$1'));
+
+  it('メイン画像を先頭に、物件画像を登録順に並べる', () => {
+    expect(names({ mainImage: image('main'), images: [image('a'), image('b')] })).toEqual(['main', 'a', 'b']);
+  });
+
+  it('メイン画像 1 枚 + 物件画像 5 枚までにする（10 枚登録されていても 6 枚目以降は出さない）', () => {
+    const images = Array.from({ length: 10 }, (_, i) => image(`g${i + 1}`));
+    expect(names({ mainImage: image('main'), images })).toEqual(['main', 'g1', 'g2', 'g3', 'g4', 'g5']);
+    expect(GALLERY_MAX_IMAGES).toBe(6);
+  });
+
+  it('メイン画像や物件画像が未設定でも動く', () => {
+    expect(names({})).toEqual([]);
+    expect(names({ images: [image('a')] })).toEqual(['a']);
+    expect(names({ mainImage: image('main') })).toEqual(['main']);
   });
 });

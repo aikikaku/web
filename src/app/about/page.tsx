@@ -327,7 +327,7 @@ export default function AboutPage() {
                     <span className="text-[0.875rem] tablet:text-[1rem] leading-[1.8] text-dark-green">静岡県三島市加茂18番地の7</span>
                     {/* Tag (Figma 4470:14233): 14px / px12・py6 + pb2 */}
                     <a
-                      href="https://maps.google.com/?q=静岡県三島市加茂18番地の7"
+                      href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-3 pt-1.5 pb-2 bg-light-blue text-dark-green text-[0.875rem] leading-none font-gothic font-medium rounded-full shrink-0"
@@ -337,7 +337,7 @@ export default function AboutPage() {
                   </dd>
                   {/* Google マップ埋め込み (#22)。APIキー不要の output=embed 形式・遅延読込。境界線 1px rgba(0.2) */}
                   <iframe
-                    src="https://maps.google.com/maps?q=%E9%9D%99%E5%B2%A1%E7%9C%8C%E4%B8%89%E5%B3%B6%E5%B8%82%E5%8A%A0%E8%8C%8218%E7%95%AA%E5%9C%B0%E3%81%AE7&z=16&output=embed"
+                    src="https://maps.google.com/maps?cid=16930601598602404106&z=16&hl=ja&output=embed"
                     title="アイ企画の所在地（Google マップ）"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"

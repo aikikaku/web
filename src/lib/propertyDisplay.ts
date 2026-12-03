@@ -1,4 +1,17 @@
-import { Property } from '@/types/microcms';
+import { MicroCMSImage, Property } from '@/types/microcms';
+
+/** ギャラリーに出す写真の上限（メイン画像 1 枚 + 物件画像 5 枚）。物件詳細と、物件一覧のピックアップで同じにする（高野さんの依頼） */
+export const GALLERY_MAX_IMAGES = 6;
+
+/**
+ * ギャラリーに出す写真。メイン画像 → 物件画像の順で、上限は GALLERY_MAX_IMAGES 枚。
+ * microCMS の「物件画像」は枚数の上限を付けられないので、何枚登録されていても、上限より後の写真は出さない（読み込みもしない）
+ */
+export function getGalleryImages(property: Pick<Property, 'mainImage' | 'images'>): MicroCMSImage[] {
+  return [property.mainImage, ...(property.images ?? [])]
+    .filter((image): image is MicroCMSImage => Boolean(image))
+    .slice(0, GALLERY_MAX_IMAGES);
+}
 
 /** 状態ラベル: 成約済み or 商談中（案内中は非表示）(#35)。PropertyCard/PickupCard共通。 */
 export function getPropertyStatus(property: Property) {

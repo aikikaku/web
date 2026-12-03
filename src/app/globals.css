@@ -376,8 +376,23 @@
      負マージンで密着させる（下記 p:has(em) の margin-top）。 */
   .rich-content img {
     @apply w-full rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12;
-    aspect-ratio: 763 / 509;
     object-fit: cover;
+  }
+
+  /* 写真は 763:509 の枠に切り抜く。縦長の写真（rich-portrait。物件の本文だけ richTextHtml.ts が付ける）は除く */
+  .rich-content img:not(.rich-portrait) {
+    aspect-ratio: 763 / 509;
+  }
+
+  /* 縦長の写真は切り抜かず、img の width・height 属性の縦横比のまま出す（高野さんのコメント）。
+     PC は本文の幅いっぱいだと高さが 1,000px を超えるので、幅を 6 割にして中央に置く。
+     キャプションも写真の左端にそろえる（左右の余白は 2 割ずつ） */
+  .rich-content img.rich-portrait {
+    @apply tablet:w-[60%] tablet:mx-auto;
+  }
+
+  .rich-content figure:has(> img.rich-portrait) + p:has(> em:only-child) {
+    @apply tablet:ml-[20%];
   }
 
   /* 画像キャプション: img の直後の em を含む p (Figma SP Image + Caption-sp: gap-4, pl-8, pb-8, text-12 dark-green regular /

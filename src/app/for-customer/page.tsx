@@ -5,13 +5,14 @@ import StorySection from '@/components/story/StorySection';
 import FaqSection from '@/components/ui/content/FaqSection';
 import ContactCtaBanner from '@/components/ui/card/ContactCtaBanner';
 import Reveal from '@/components/common/Reveal';
+import LinkBanner from '@/components/common/LinkBanner';
 import ParallaxLayer from '@/components/common/ParallaxLayer';
 import CardArrowFlow from '@/components/ui/content/CardArrowFlow';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { SITE_URL, NAKABITO_URL } from '@/lib/site';
+import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: '不動産をお探しの方へ',
@@ -343,6 +344,18 @@ export default async function ForCustomerPage() {
       {/* 暮らしを知る (Figma 4211:11931) - 共通 StorySection */}
       <Reveal>
         <StorySection stories={stories.contents} title="暮らしを知る" />
+      </Reveal>
+
+      {/* ブログへのバナー。「不動産をお持ちの方へ」と同じ位置（ストーリーの下）に置く。
+          記事を本サイトに移すまでは、今のブログ（別サイト）へ案内する */}
+      <Reveal>
+        <LinkBanner
+          href={BLOG_URL}
+          label="アイ企画のブログ"
+          title="不動産購入に関する記事"
+          titleSp={<>不動産購入に<br />関する記事</>}
+          className="py-[3.75rem] tablet:py-24"
+        />
       </Reveal>
 
       {/* お客様の声 (Figma 4211:11890 / 11447) */}

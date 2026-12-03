@@ -10,7 +10,6 @@ import CardStorySp from '@/components/ui/card/CardStorySp';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getImageUrl } from '@/lib/microcms/image';
-import type { MicroCMSImage } from '@/types/microcms';
 import PropertyDetailClient from '@/components/property/PropertyDetailClient';
 import RichText, { extractTocFromHtml, speakerFromStaff } from '@/components/ui/post/RichText';
 import TocNav from '@/components/ui/navigation/TocNav';
@@ -20,8 +19,10 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 import { propertyDocumentHref } from '@/lib/propertyDocument';
-import { formatYen, formatYenText } from '@/lib/propertyDisplay';
+import { formatYen, formatYenText, getGalleryImages } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
+import { previewDraftKey } from '@/lib/microcms/preview';
+import PreviewBar from '@/components/common/PreviewBar';
 
 export const revalidate = 3600;
 
@@ -41,7 +42,9 @@ export async function generateMetadata({
   params,
 }: PropertyPageProps): Promise<Metadata> {
   const { id } = await params;
-  const property = await getProperty(id).catch(() => null);
+  const draftKey = await previewDraftKey('properties', id);
+  const draft = draftKey ? await getProperty(id, draftKey).catch(() => null) : null;
+  const property = draft ?? (await getProperty(id).catch(() => null));
 
   if (!property) {
     return { title: '物件が見つかりません' };
@@ -83,7 +86,11 @@ export async function generateMetadata({
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { id } = await params;
   noStore();
-  const property = await getProperty(id).catch(() => null);
+  // microCMS の画面プレビューから開いたときは、公開前の下書きを読む。
+  // 下書きを読めないとき（公開して draftKey が古くなったなど）は、公開中の内容を出す
+  const draftKey = await previewDraftKey('properties', id);
+  const draft = draftKey ? await getProperty(id, draftKey).catch(() => null) : null;
+  const property = draft ?? (await getProperty(id).catch(() => null));
 
   if (!property) {
     notFound();
@@ -112,9 +119,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
   const locationText = property.regions?.map((r) => r.name).join('・') || property.location || '';
 
-  const allImages = [property.mainImage, ...(property.images || [])].filter(
-    Boolean
-  ) as MicroCMSImage[];
+  const allImages = getGalleryImages(property);
 
   // 目次データ: descriptionのh5見出し + 「物件概要」を動的生成
   const tocFromContent = property.description
@@ -221,6 +226,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {draft && <PreviewBar path={`/properties/${property.id}`} />}
       <Breadcrumb items={[{ label: '物件を探す', href: '/properties' }, { label: property.title }]} />
       <script
         type="application/ld+json"
@@ -385,7 +391,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             {/* リッチテキスト（description） */}
             {property.description && (
               <div className="max-w-[48rem] pt-6">
-                <RichText content={property.description} speaker={speakerFromStaff(property.staff)} />
+                <RichText content={property.description} speaker={speakerFromStaff(property.staff)} keepPortrait />
               </div>
             )}
 
@@ -393,7 +399,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                 成約時は action card が無く、Figma 4470:14584 (PC pt-48・下余白なし→セクション pb-96) /
                 4470:16178 (SP pt-60、セクション末尾まで 120 = pb-56 + セクション pb-64) に合わせる */}
             <div className={isSold ? 'pt-[3.75rem] pb-14 tablet:pt-12 tablet:pb-0' : 'pt-12 pb-8 tablet:py-24'}>
-              <div className="border-b border-dark-green/20">
+              {/* 目次の最後の項目「物件概要」の飛び先（本文の h5 の続きの番号）。表の頭に飛ぶよう、上の余白の内側に付ける */}
+              <div id={`toc-${tocFromContent.length}`} className="border-b border-dark-green/20">
                 {detailFields.map((field) =>
                   field.value ? (
                     field.isPrice ? (
