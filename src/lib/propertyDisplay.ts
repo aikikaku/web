@@ -1,4 +1,5 @@
 import { MicroCMSImage, Property } from '@/types/microcms';
+import { describeWithExcerpt } from '@/lib/pageMetadata';
 
 /** ギャラリーに出す写真の上限（メイン画像 1 枚 + 物件画像 5 枚）。物件詳細と、物件一覧のピックアップで同じにする（高野さんの依頼） */
 export const GALLERY_MAX_IMAGES = 6;
@@ -61,4 +62,18 @@ export function formatPropertyPrice(property: Property, isSold: boolean) {
   if (property.price) return formatYen(property.price);
   if (property.rent) return { amount: property.rent.toLocaleString('ja-JP'), unit: '円/月' };
   return { amount: '応談', unit: '' };
+}
+
+/**
+ * 物件ページの説明文（description）。「所在地の種別・間取り・価格・最寄り駅。」のあとに、本文の冒頭を続ける。
+ * 成約済みの物件は、ページで隠している所在地と価格を入れない（地域名と「成約済み」だけにする）
+ */
+export function propertyMetaDescription(property: Property): string {
+  const { isSold } = getPropertyStatus(property);
+  const label = getPropertyCategoryLabel(property);
+  const region = property.regions?.map((r) => r.name).join('・');
+  const price = property.price ? formatYenText(property.price) : property.rent ? `${property.rent.toLocaleString('ja-JP')}円/月` : '';
+  const place = isSold ? region : property.location || region;
+  const facts = [`${place ? `${place}の` : ''}${label}${isSold ? '（成約済み）' : ''}`, property.layout, isSold ? '' : price, property.nearestStation];
+  return describeWithExcerpt(`${facts.filter(Boolean).join('・')}。`, property.description);
 }

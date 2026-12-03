@@ -35,17 +35,22 @@ export function markPortraitImages(html: string): string {
 
 /**
  * microCMS richEditorV2 の HTML を、サイトのデザインに合わせて組み替える。
- *   h5         → 目次のラベル（id="toc-{index}" を付ける）
+ *   h5         → 目次のラベル（<p class="rich-label" id="toc-{index}">。見出しの上に置く小さな区分名で、見出しではない）
+ *   h3         → 見出し（<h2>。ページのタイトルが h1 なので、本文の見出しはその次の段階にする）
  *   blockquote → コメント吹き出し（アバター付き。話し手は speaker、未指定なら「アイ企画」）
  *   img        → keepPortrait を指定した時だけ、縦長の写真に目印を付ける（markPortraitImages）
  */
 export function toRichTextHtml(content: string, speaker?: CommentSpeaker, { keepPortrait = false }: { keepPortrait?: boolean } = {}): string {
-  // h5 に toc 用の id を付与（既存idがあれば置換）
+  // h5 は目次のラベル。toc 用の id を付け（既存の id は置き換える）、見出しではない <p class="rich-label"> にする。
+  // h3 は本文の見出しなので <h2> にする（h1 の次が h5・h3 だと、見出しの段階が飛ぶ）。見た目は globals.css で同じにしている
   let h5Index = 0;
-  const withToc = (keepPortrait ? markPortraitImages(content) : content).replace(/<h5([^>]*)>/gi, (_, attrs) => {
-    const withoutId = (attrs as string).replace(/\s*id="[^"]*"/gi, '');
-    return `<h5${withoutId} id="toc-${h5Index++}">`;
-  });
+  const withToc = (keepPortrait ? markPortraitImages(content) : content)
+    .replace(/<h5([^>]*)>/gi, (_, attrs) => {
+      const rest = (attrs as string).replace(/\s*id="[^"]*"/gi, '').replace(/\s*class="[^"]*"/gi, '');
+      return `<p class="rich-label"${rest} id="toc-${h5Index++}">`;
+    })
+    .replace(/<\/h5>/gi, '</p>')
+    .replace(/<(\/?)h3(?=[\s>])/gi, '<$1h2');
 
   return withToc.replace(
     /<blockquote>([\s\S]*?)<\/blockquote>/gi,

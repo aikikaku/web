@@ -30,6 +30,9 @@ export interface StaffInterviewArticle {
   heroImage: string;
   /** 記事冒頭の「文：」に出す名前 */
   byline: string;
+  /** 公開日・更新日（microCMS の値。コードに持つはじめの原稿には無い）。構造化データに出す */
+  publishedAt?: string;
+  updatedAt?: string;
   sections: {
     /** 目次に出す見出し。冒頭の部分は見出しなし */
     heading?: string;
@@ -108,6 +111,8 @@ export function staffInterviewFromCms(cms: StaffInterview | null, fallback: Staf
     lead: lead.length > 0 ? lead : fallback.lead,
     heroImage: cms.heroImage?.url ?? fallback.heroImage,
     byline: cms.byline?.trim() || fallback.byline,
+    publishedAt: cms.publishedAt,
+    updatedAt: cms.updatedAt,
     sections,
     writer: {
       name: cms.writerName?.trim() || fallback.writer.name,

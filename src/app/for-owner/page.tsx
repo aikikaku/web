@@ -16,7 +16,8 @@ import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: '不動産をお持ちの方へ',
-  description: '不動産の売却・賃貸をお考えの方へ、アイ企画のサービスをご紹介します。',
+  description:
+    '不動産の売却・賃貸をお考えの方へ。静岡県三島市のアイ企画が、ご相談から査定・媒介契約・ご契約・お引渡しまでの流れと、査定の期間・売却の費用・古い家の売却などのよくある質問をご案内します。',
   path: '/for-owner',
 });
 

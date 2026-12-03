@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GALLERY_MAX_IMAGES, formatPropertyPrice, formatYen, formatYenText, getGalleryImages } from './propertyDisplay';
+import { GALLERY_MAX_IMAGES, formatPropertyPrice, formatYen, formatYenText, getGalleryImages, propertyMetaDescription } from './propertyDisplay';
 import type { Property } from '@/types/microcms';
 
 const property = (fields: Partial<Property>) => fields as Property;
@@ -61,5 +61,40 @@ describe('getGalleryImages', () => {
     expect(names({})).toEqual([]);
     expect(names({ images: [image('a')] })).toEqual(['a']);
     expect(names({ mainImage: image('main') })).toEqual(['main']);
+  });
+});
+
+describe('propertyMetaDescription', () => {
+  const base: Partial<Property> = {
+    category: 'property',
+    type: 'sell',
+    label: '中古住宅',
+    location: '三島市旭ヶ丘27-11',
+    layout: '4LDK',
+    price: 38_000_000,
+    nearestStation: '三島駅 バス10分',
+    regions: [{ id: 'r1', name: '旭ヶ丘' }] as Property['regions'],
+    description: '<h5>この家との出会い</h5><p>山田小学校から徒歩2分。</p>',
+  };
+
+  it('所在地の種別・間取り・価格・最寄り駅のあとに、本文の冒頭を続ける', () => {
+    expect(propertyMetaDescription(property({ ...base, status: 'available' }))).toBe(
+      '三島市旭ヶ丘27-11の中古住宅・4LDK・3,800万円・三島駅 バス10分。この家との出会い 山田小学校から徒歩2分。',
+    );
+  });
+
+  it('商談中は、案内中と同じ（価格も出す）', () => {
+    expect(propertyMetaDescription(property({ ...base, status: 'negotiating' }))).toContain('3,800万円');
+  });
+
+  it('成約済みは、ページで隠している所在地と価格を入れない（地域名と「成約済み」にする）', () => {
+    const out = propertyMetaDescription(property({ ...base, status: 'sold' }));
+    expect(out.startsWith('旭ヶ丘の中古住宅（成約済み）・4LDK・三島駅 バス10分。')).toBe(true);
+    expect(out).not.toContain('27-11');
+    expect(out).not.toContain('3,800');
+  });
+
+  it('賃貸は賃料を出す', () => {
+    expect(propertyMetaDescription(property({ ...base, type: 'rent', label: '賃貸物件', price: undefined, rent: 65_000, status: 'available' }))).toContain('65,000円/月');
   });
 });
