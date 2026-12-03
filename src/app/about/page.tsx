@@ -7,6 +7,7 @@ import ButtonPrimarySp from '@/components/ui/interactive/ButtonPrimarySp';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
+import OfficeMap from '@/components/common/OfficeMap';
 
 export const metadata: Metadata = {
   title: 'アイ企画について',
@@ -335,15 +336,8 @@ export default function AboutPage() {
                       MAP
                     </a>
                   </dd>
-                  {/* Google マップ埋め込み (#22)。APIキー不要の output=embed 形式・遅延読込。境界線 1px rgba(0.2) */}
-                  <iframe
-                    src="https://maps.google.com/maps?cid=16930601598602404106&z=16&hl=ja&output=embed"
-                    title="アイ企画の所在地（Google マップ）"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                    className="block w-full aspect-[528/370] rounded-2xl overflow-hidden border border-solid border-dark-green/20 col-span-2 tablet:w-[33rem] tablet:justify-self-end"
-                  />
+                  {/* 事務所の地図 (#22)。API キーがあればデザインの色の地図、無ければ Google マップの埋め込み。境界線 1px rgba(0.2) */}
+                  <OfficeMap className="block w-full aspect-[528/370] rounded-2xl overflow-hidden border border-solid border-dark-green/20 col-span-2 tablet:w-[33rem] tablet:justify-self-end" />
                 </div>
                 {companyRows.slice(2, 4).map((row) => (
                   <CompanyRow key={row.label} label={row.label}>{row.value}</CompanyRow>
