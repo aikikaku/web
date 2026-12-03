@@ -1,13 +1,15 @@
 import { getCustomerVoices } from '@/lib/microcms/queries';
 import VoiceContent from '@/components/voice/VoiceContent';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'お客様の声',
   description: 'アイ企画をご利用いただいたお客様からの声をご紹介します。',
-};
+  path: '/voice',
+});
 
 export const revalidate = 3600;
 
