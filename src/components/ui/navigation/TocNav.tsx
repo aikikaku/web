@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { scrollToToc } from '@/lib/tocScroll';
 
 interface TocNavProps {
   items: string[];
@@ -43,13 +44,8 @@ export default function TocNav({ items }: TocNavProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [items]);
 
-  const handleClick = (index: number) => {
-    const el = document.getElementById(`toc-${index}`);
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 100;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
+  // PC のヘッダー（6.125rem）の下に 0.125rem あけて出す（1440px の画面で 100px）
+  const handleClick = (index: number) => scrollToToc(index, 6.25);
 
   return (
     <nav className="flex flex-col">

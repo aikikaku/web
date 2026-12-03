@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import SpFloatingTrigger from '@/components/ui/popup/SpFloatingTrigger';
 import SpModalBackdrop from '@/components/ui/popup/SpModalBackdrop';
 import SpModalCloseButton from '@/components/ui/popup/SpModalCloseButton';
+import { scrollToToc } from '@/lib/tocScroll';
 
 interface Props {
   items: string[];
@@ -68,13 +69,8 @@ export default function PageNavSp({ items }: Props) {
 
   const handleClick = (index: number) => {
     close();
-    setTimeout(() => {
-      const el = document.getElementById(`toc-${index}`);
-      if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 80;
-        window.scrollTo({ top: y, behavior: 'smooth' });
-      }
-    }, 100);
+    // SP のヘッダー（3.8rem）の下に 1.2rem あけて出す（文字サイズが標準の端末で 80px）
+    setTimeout(() => scrollToToc(index, 5), 100);
   };
 
   if (items.length === 0) return null;
