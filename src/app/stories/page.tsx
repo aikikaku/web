@@ -20,6 +20,7 @@ export const metadata: Metadata = pageMetadata({
   title: '暮らしを知る',
   description: '静岡県三島市の暮らしにまつわるストーリーをお届けします。',
   path: '/stories',
+  canonical: false,
 });
 
 export const revalidate = 3600;
