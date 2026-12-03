@@ -394,7 +394,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             {/* リッチテキスト（description） */}
             {property.description && (
               <div className="max-w-[48rem] pt-6">
-                <RichText content={property.description} speaker={speakerFromStaff(property.staff)} />
+                <RichText content={property.description} speaker={speakerFromStaff(property.staff)} keepPortrait />
               </div>
             )}
 
