@@ -19,6 +19,7 @@ export const metadata: Metadata = pageMetadata({
   title: '物件を探す',
   description: '静岡県三島市を中心とした不動産物件一覧。売買・賃貸物件を地域や種別で検索できます。',
   path: '/properties',
+  canonical: false,
 });
 
 export const revalidate = 3600;
