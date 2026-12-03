@@ -7,7 +7,7 @@ import Reveal from '@/components/common/Reveal';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { SITE_URL } from '@/lib/site';
+import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
 import { getStaffInterview } from '@/lib/microcms/queries';
 import {
   staffInterviewFromCms,
@@ -222,15 +222,19 @@ export default async function StaffInterviewPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'ホーム', item: SITE_URL },
-              { '@type': 'ListItem', position: 2, name: 'アイ企画を知る' },
-              { '@type': 'ListItem', position: 3, name: 'スタッフインタビュー' },
-            ],
-          }),
+          __html: JSON.stringify([
+            breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'スタッフインタビュー', path: '/staff-interview' }]),
+            // 記事としての情報（見出し・写真・書いた人・発行者）。日付は microCMS に入力がある時だけ出る
+            articleJsonLd({
+              headline: article.title.join(''),
+              description: article.lead.join(''),
+              path: '/staff-interview',
+              image: article.heroImage,
+              datePublished: article.publishedAt,
+              dateModified: article.updatedAt,
+              authorName: article.writer.name.split(/[\s　]/)[0] || undefined,
+            }),
+          ]),
         }}
       />
       <Breadcrumb items={[{ label: 'アイ企画を知る' }, { label: 'スタッフインタビュー' }]} />
@@ -286,19 +290,19 @@ export default async function StaffInterviewPage() {
             </div>
           </div>
 
-          <div className="w-full tablet:w-[45.875rem]" data-mobile-toc-start>
+          <article className="w-full tablet:w-[45.875rem]" data-mobile-toc-start>
             {/* 見出し・本文・写真の文字組みと余白は microCMS のストーリー本文と同じ .rich-content を使う */}
             <div className="rich-content tablet:pt-6">
               {/* SP 24px だと2句目が1文字だけ次の行に落ちるため、リードだけ SP 22px にする */}
-              <h3 className="max-tablet:!text-[1.375rem]">
+              <h2 className="max-tablet:!text-[1.375rem]">
                 <BreakPhrases phrases={article.lead} />
-              </h3>
+              </h2>
               {article.sections.map((section, sIdx) => (
                 <div key={sIdx}>
                   {section.heading && (
-                    <h3 id={`toc-${tocIndex++}`} className="pt-7 tablet:pt-12">
+                    <h2 id={`toc-${tocIndex++}`} className="pt-7 tablet:pt-12">
                       {section.heading}
-                    </h3>
+                    </h2>
                   )}
                   {section.paragraphs.map((paragraph, pIdx) =>
                     typeof paragraph === 'string' ? (
@@ -353,12 +357,12 @@ export default async function StaffInterviewPage() {
                             <CmsImage image={{ url: staff.avatar }} alt={staff.name} fill className="object-cover" sizes="51px" />
                           </div>
                         )}
-                        <h4
+                        <h3
                           className="font-mincho text-heading-16 tablet:text-heading-18 text-dark-green"
                           style={{ fontFeatureSettings: "'palt' 1" }}
                         >
                           {staff.name}
-                        </h4>
+                        </h3>
                       </div>
                       <p className="font-gothic text-body-s text-dark-green">{staff.description}</p>
                     </div>
@@ -366,7 +370,7 @@ export default async function StaffInterviewPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </article>
         </div>
       </Reveal>
 

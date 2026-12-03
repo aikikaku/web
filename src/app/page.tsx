@@ -15,6 +15,10 @@ import Reveal from '@/components/common/Reveal';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Link from 'next/link';
 import Image from 'next/image';
+import { homeMetadata } from '@/lib/pageMetadata';
+import { websiteJsonLd } from '@/lib/jsonLd';
+
+export const metadata = homeMetadata;
 
 export const revalidate = 3600;
 
@@ -35,6 +39,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }} />
       {/* ヒーローセクション */}
       <section className="bg-cream overflow-hidden relative">
         {/* PC の3枠は HERO_SETS のセット単位でまとめて切り替わる（各枠は画像 or 動画） */}
@@ -59,11 +64,13 @@ export default async function HomePage() {
               <HeroSetSlot slot="main" alt="三島の風景" priority sizes="(min-width: 1440px) 38.68vw, 557px" />
             </div>
             <div className="absolute left-[48.0625rem] top-[19.375rem] w-[40.3125rem]">
-              <h1 className="font-mincho text-heading-56 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
+              {/* h1 は上の SP 用の 1 つだけにする（同じ見出しが HTML に 2 つあると、ページの主題が曖昧になる）。
+                  読み上げでは、こちらも見出し（レベル 1）として扱われる */}
+              <p role="heading" aria-level={1} className="font-mincho font-normal text-heading-56 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
                 家と街と人が<br />
                 つながる、<br />
                 三島の暮らし
-              </h1>
+              </p>
             </div>
           </div>
           {/* 右上画像: viewport右端アンカー (Figma: 右端から28px はみ出る) */}

@@ -7,7 +7,8 @@ import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: 'お客様の声',
-  description: 'アイ企画をご利用いただいたお客様からの声をご紹介します。',
+  description:
+    'アイ企画をご利用いただいたお客様の声をご紹介します。静岡県三島市を中心に、不動産のご相談から取引を終えるまでの感想を、物件の種別・地域とあわせて掲載しています。',
   path: '/voice',
 });
 

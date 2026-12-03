@@ -337,6 +337,7 @@
   /* ─── リッチテキスト（microCMS richEditorV2）Figma Handoff 20260724: PC 4470:14676 / SP 4470:16268 準拠 ─── */
   /* セクションごとの下余白（SP pb-32 / PC pb-48）を共通の block マージンで再現する。h5+h3 のみ詰めて表示。
      h3 は PC も左揃え（Figma 4470:14678 sub-heading-1 に text-center なし） */
+  .rich-content h2,
   .rich-content h3 {
     /* SP JP/H4 24px/1.6 (Figma I4470:16269;4671:16978) / PC JP/H3 32px/1.5 (Figma 4470:14678) */
     @apply font-mincho text-[1.5rem] tablet:text-[2rem] leading-[1.6] tablet:leading-[1.5] text-black tablet:text-dark-green mb-8 tablet:mb-12;
@@ -345,7 +346,8 @@
     margin-top: 0;
   }
 
-  .rich-content h5 {
+  .rich-content h5,
+  .rich-content p.rich-label {
     font-family: var(--font-zen-kaku), sans-serif;
     /* SP 14px/1.8, PC 16px/2.0 (Figma 4470:14678 JP/Body M) */
     @apply font-medium text-[0.875rem] tablet:text-[1rem] leading-[1.8] tablet:leading-[2] text-dark-green tracking-normal;
@@ -357,12 +359,14 @@
 
   /* 2つ目以降のセクション見出しは前セクションの下余白に加えて上余白を持つ
      (SP pt-28: Figma I4470:16270;4671:15551 / PC pt-48: Figma 4470:14685) */
-  .rich-content h5:not(:first-child) {
+  .rich-content h5:not(:first-child),
+  .rich-content p.rich-label:not(:first-child) {
     @apply mt-7 tablet:mt-12;
   }
 
   /* h5 の直後の h3 は上マージンを詰める */
-  .rich-content h5 + h3 {
+  .rich-content h5 + h3,
+  .rich-content p.rich-label + h2 {
     margin-top: 0;
   }
 
