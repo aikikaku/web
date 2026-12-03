@@ -10,13 +10,15 @@ import ParkingBanner from '@/components/common/ParkingBanner';
 import BannerContact from '@/components/ui/card/BannerContact';
 import Reveal from '@/components/common/Reveal';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '物件を探す',
   description: '静岡県三島市を中心とした不動産物件一覧。売買・賃貸物件を地域や種別で検索できます。',
-};
+  path: '/properties',
+});
 
 export const revalidate = 3600;
 

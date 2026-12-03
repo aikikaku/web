@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'プライバシーポリシーについて',
   description: 'アイ企画のプライバシーポリシー（個人情報保護方針）です。',
-};
+  path: '/privacy-policy',
+});
 
 const sections = [
   {
