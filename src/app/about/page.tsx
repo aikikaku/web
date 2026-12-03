@@ -327,7 +327,7 @@ export default function AboutPage() {
                     <span className="text-[0.875rem] tablet:text-[1rem] leading-[1.8] text-dark-green text-right">静岡県三島市加茂18番地の7</span>
                     {/* Tag (Figma 4470:14233): 14px / px12・py6 + pb2 */}
                     <a
-                      href="https://maps.google.com/?q=静岡県三島市加茂18番地の7"
+                      href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center px-3 pt-1.5 pb-2 bg-light-blue text-dark-green text-[0.875rem] leading-none font-gothic font-medium rounded-full shrink-0"
