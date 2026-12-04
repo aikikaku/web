@@ -190,7 +190,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
                   冒頭の上余白は PC 24px (Figma 4470:14677 pt-24) / SP 0 (Figma 4470:16269) */}
               {story.content && (
                 <div className="tablet:pt-6">
-                  <RichText content={story.content} />
+                  <RichText content={story.content} keepPortrait />
                 </div>
               )}
 

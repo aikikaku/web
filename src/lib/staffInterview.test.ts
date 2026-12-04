@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { staffInterviewFromCms, type StaffInterviewArticle } from './staffInterview';
+import { isPortraitImage, staffInterviewFromCms, type StaffInterviewArticle } from './staffInterview';
 
 const fallback: StaffInterviewArticle = {
   title: ['はじめの', 'タイトル'],
@@ -42,7 +42,7 @@ describe('スタッフインタビュー: microCMS の入力 → 表示用の形
     expect(article.lead).toEqual(['三島で暮らし、', '三島で働く。']);
     expect(article.sections).toEqual([
       { heading: undefined, paragraphs: ['一つ目の段落。\n同じ段落の二行目。', '二つ目の段落。', '三つ目の段落。'], image: undefined },
-      { heading: '見出し', paragraphs: ['見出しの下の段落。'], image: 'https://images.microcms-assets.io/a.jpg' },
+      { heading: '見出し', paragraphs: ['見出しの下の段落。'], image: { url: 'https://images.microcms-assets.io/a.jpg' } },
     ]);
   });
 
@@ -101,5 +101,29 @@ describe('スタッフインタビュー: microCMS の入力 → 表示用の形
       { name: '新しい人', avatar: 'https://images.microcms-assets.io/new.jpg', description: '紹介' },
       { name: '写真の無い人', avatar: undefined, description: '' },
     ]);
+  });
+
+  it('本文の写真は URL と寸法を残す。縦長は height が width より大きいときだけ', () => {
+    const article = staffInterviewFromCms(
+      {
+        title: 'タイトル',
+        sections: [
+          { fieldId: 's', body: '本文', image: { url: 'https://images.microcms-assets.io/tate.jpg', width: 2400, height: 3000 } },
+          { fieldId: 's', image: { url: 'https://images.microcms-assets.io/yoko.jpg', width: 2170, height: 1450 } },
+          { fieldId: 's', image: { url: 'https://images.microcms-assets.io/square.jpg', width: 800, height: 800 } },
+          { fieldId: 's', image: { url: 'https://images.microcms-assets.io/unknown.jpg' } },
+        ],
+      },
+      fallback,
+    );
+    expect(article.sections.map((section) => section.image)).toEqual([
+      { url: 'https://images.microcms-assets.io/tate.jpg', width: 2400, height: 3000 },
+      { url: 'https://images.microcms-assets.io/yoko.jpg', width: 2170, height: 1450 },
+      { url: 'https://images.microcms-assets.io/square.jpg', width: 800, height: 800 },
+      { url: 'https://images.microcms-assets.io/unknown.jpg' },
+    ]);
+    expect(article.sections.map((section) => isPortraitImage(section.image))).toEqual([true, false, false, false]);
+    expect(isPortraitImage(undefined)).toBe(false);
+    expect(isPortraitImage({ width: 0, height: 10 })).toBe(false);
   });
 });

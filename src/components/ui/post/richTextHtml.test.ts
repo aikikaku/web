@@ -46,7 +46,8 @@ describe('縦長の写真', () => {
     );
   });
 
-  test('目印を付けるのは keepPortrait を指定した時だけ（ストーリーの本文は今までどおり）', () => {
+  test('目印を付けるのは keepPortrait を指定した時だけ', () => {
+    // 物件と暮らしを知る（/stories/[id]）の本文は keepPortrait を渡す。渡さない呼び出しは切り抜いたまま
     expect(toRichTextHtml(portrait + landscape, undefined, { keepPortrait: true })).toBe(markPortraitImages(portrait) + landscape);
     expect(toRichTextHtml(portrait + landscape)).toBe(portrait + landscape);
   });
