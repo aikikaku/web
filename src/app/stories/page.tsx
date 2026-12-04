@@ -12,13 +12,17 @@ import { BookIcon } from '@/components/ui/icons/icons';
 import Reveal from '@/components/common/Reveal';
 import Arrow from '@/components/ui/interactive/Arrow';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { NAKABITO_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '暮らしを知る',
-  description: '静岡県三島市の暮らしにまつわるストーリーをお届けします。',
-};
+  description:
+    '静岡県三島市の暮らしにまつわる読みものです。日々のこと・地域のこと・物件のつづきの 3 つの切り口で、三島に暮らす人や家のはなしを写真とともにお届けします。',
+  path: '/stories',
+  canonical: false,
+});
 
 export const revalidate = 3600;
 

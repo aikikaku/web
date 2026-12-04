@@ -11,13 +11,16 @@ import CardArrowFlow from '@/components/ui/content/CardArrowFlow';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '不動産をお探しの方へ',
-  description: '不動産の購入・賃貸をお考えの方へ、アイ企画のサービスをご紹介します。',
-};
+  description:
+    '不動産の購入・賃貸をお考えの方へ。静岡県三島市のアイ企画が、ご相談からご提案・ご内見・ご契約・ご入居までの流れと、諸経費・住宅ローン・災害リスクなどのよくある質問をご案内します。',
+  path: '/for-customer',
+});
 
 export const revalidate = 3600;
 

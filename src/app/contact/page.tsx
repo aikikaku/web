@@ -1,14 +1,17 @@
 import ContactForm from './ContactForm';
 import PropertySummary from './PropertySummary';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import type { FormKind } from '@/lib/contact/inquiry';
 import { getProperty } from '@/lib/microcms/queries';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'お問い合わせ',
-  description: '不動産の購入・売却・賃貸に関するご相談やお問い合わせは、アイ企画までお気軽にどうぞ。',
-};
+  description:
+    '不動産の購入・売却・賃貸のご相談や、掲載物件へのお問い合わせは、こちらのフォームから。静岡県三島市のアイ企画が承ります。お電話は 055-976-5300（月曜日〜土曜日 9:00〜19:00）へ。',
+  path: '/contact',
+});
 
 /**
  * お問い合わせ。総合・購入相談・売却相談をタブで切り替える。?category=buy|sell でそのタブを開く。

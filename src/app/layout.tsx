@@ -4,7 +4,7 @@ import './globals.css';
 import Navigation from '@/components/ui/navigation/Navigation';
 import Footer from '@/components/ui/footer/Footer';
 import { Analytics } from '@vercel/analytics/next';
-import { SITE_URL } from '@/lib/site';
+import { COMPANY, SITE_URL } from '@/lib/site';
 import { Suspense } from 'react';
 import { PaginationScrollRestorer } from '@/components/common/Pagination';
 import NavigationProgress from '@/components/common/NavigationProgress';
@@ -70,21 +70,30 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
-              '@type': 'Organization',
-              name: '有限会社アイ企画',
+              // 不動産会社（店舗のある事業者）。営業時間と位置も出す
+              '@type': 'RealEstateAgent',
+              name: COMPANY.name,
               url: SITE_URL,
               logo: `${SITE_URL}/icon.svg`,
+              image: `${SITE_URL}/opengraph-image`,
               description:
                 '静岡県三島市を中心に、不動産の売買・賃貸情報をお届けします。',
               address: {
                 '@type': 'PostalAddress',
-                streetAddress: '加茂18番地の7',
-                addressLocality: '三島市',
-                addressRegion: '静岡県',
+                streetAddress: COMPANY.street,
+                addressLocality: COMPANY.locality,
+                addressRegion: COMPANY.region,
                 addressCountry: 'JP',
               },
-              telephone: '055-976-5300',
-              faxNumber: '055-976-5301',
+              geo: { '@type': 'GeoCoordinates', latitude: COMPANY.position.lat, longitude: COMPANY.position.lng },
+              telephone: COMPANY.tel,
+              faxNumber: COMPANY.fax,
+              openingHoursSpecification: {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: COMPANY.openDays,
+                opens: COMPANY.opens,
+                closes: COMPANY.closes,
+              },
               foundingDate: '1986-12',
               areaServed: {
                 '@type': 'Place',

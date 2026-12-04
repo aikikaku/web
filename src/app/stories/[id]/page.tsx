@@ -5,7 +5,9 @@ import Arrow from '@/components/ui/interactive/Arrow';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getImageUrl } from '@/lib/microcms/image';
+import { describeWithExcerpt, ogImage, pageMetadata } from '@/lib/pageMetadata';
+import { articleJsonLd } from '@/lib/jsonLd';
+import type { Story } from '@/types/microcms';
 import RichText, { extractTocFromHtml } from '@/components/ui/post/RichText';
 import TocNav from '@/components/ui/navigation/TocNav';
 import PageNavSp from '@/components/ui/navigation/PageNavSp';
@@ -21,6 +23,11 @@ export const revalidate = 3600;
 export async function generateStaticParams() {
   const data = await getStories({ limit: 100, fields: 'id' });
   return data.contents.map((story) => ({ id: story.id }));
+}
+
+/** 説明文: 副題（「◯◯さん｜移住者」など）のあとに、本文の冒頭を続ける。副題だけだと短く、記事の内容が伝わらない */
+function storyDescription(story: Pick<Story, 'title' | 'subtitle' | 'content'>): string {
+  return describeWithExcerpt(story.subtitle ? `${story.subtitle}。` : '', story.content) || story.title;
 }
 
 interface StoryPageProps {
@@ -39,25 +46,7 @@ export async function generateMetadata({
     return { title: 'ストーリーが見つかりません' };
   }
 
-  return {
-    title: story.title,
-    description: story.subtitle || story.title,
-    openGraph: {
-      title: story.title,
-      description: story.subtitle || story.title,
-      images: [
-        getImageUrl(story.thumbnail, { width: 1200, height: 630, format: 'webp' }),
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: story.title,
-      description: story.subtitle || story.title,
-      images: [
-        getImageUrl(story.thumbnail, { width: 1200, height: 630, format: 'webp' }),
-      ],
-    },
-  };
+  return pageMetadata({ title: story.title, description: storyDescription(story), path: `/stories/${story.id}`, image: story.thumbnail });
 }
 
 export default async function StoryPage({ params }: StoryPageProps) {
@@ -107,11 +96,21 @@ export default async function StoryPage({ params }: StoryPageProps) {
     ],
   };
 
+  // 記事としての情報（見出し・写真・公開日・更新日・発行者）
+  const storyArticleJsonLd = articleJsonLd({
+    headline: story.title,
+    description: storyDescription(story),
+    path: `/stories/${story.id}`,
+    image: ogImage(story.thumbnail)?.url,
+    datePublished: story.publishedAt ?? story.createdAt,
+    dateModified: story.updatedAt,
+  });
+
   return (
     <div className="bg-cream">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, storyArticleJsonLd]) }}
       />
       {draft && <PreviewBar path={`/stories/${story.id}`} />}
       <Breadcrumb items={[{ label: '暮らしを知る', href: '/stories' }, { label: story.title }]} />
@@ -149,12 +148,12 @@ export default async function StoryPage({ params }: StoryPageProps) {
               </div>
 
               {/* タイトル */}
-              <h2
+              <h1
                 className="font-mincho text-heading-32 tablet:text-heading-48 text-dark-green text-left tablet:text-center"
                 style={{ fontFeatureSettings: "'palt' 1" }}
               >
                 {story.title}
-              </h2>
+              </h1>
             </div>
 
             {/* 名前・肩書き（例: 「二瓶 浩一さん │ 移住者」）は中央揃え (#24)。
@@ -185,7 +184,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
           )}
 
           {/* 右: リッチテキストコンテンツ */}
-          <div className="w-full tablet:w-[45.875rem]">
+          <article className="w-full tablet:w-[45.875rem]">
             <div>
               {/* microCMS content フィールド（richEditorV2）。主要ブロック間の余白を 48px に統一 (#19/#37)。
                   冒頭の上余白は PC 24px (Figma 4470:14677 pt-24) / SP 0 (Figma 4470:16269) */}
@@ -214,7 +213,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
                 </div>
               )}
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -229,12 +228,12 @@ export default async function StoryPage({ params }: StoryPageProps) {
       {relatedStories.contents.length > 0 && (
         <section className="pt-24 pb-36 px-[4.6875rem] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:pt-[3.75rem] max-tablet:pb-[7.5rem] overflow-hidden">
           <div className="flex flex-col gap-8 tablet:gap-16">
-            <h3
+            <h2
               className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green"
               style={{ fontFeatureSettings: "'palt' 1" }}
             >
               もっとストーリーを見る
-            </h3>
+            </h2>
 
             {/* カード3列(PC) / 横スクロール+ドットページャー+全幅「すべて見る」(SP) */}
             <RelatedStoriesGrid stories={relatedStories.contents} />

@@ -1,18 +1,21 @@
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import type { ReactNode } from 'react';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import MoreLinkButton from '@/components/ui/interactive/MoreLinkButton';
 import ButtonPrimarySp from '@/components/ui/interactive/ButtonPrimarySp';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { SITE_URL } from '@/lib/site';
+import { breadcrumbJsonLd } from '@/lib/jsonLd';
 import OfficeMap from '@/components/common/OfficeMap';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'アイ企画について',
-  description: 'アイ企画の企業理念・ビジョン・会社概要をご紹介します。',
-};
+  description:
+    '静岡県三島市の不動産会社、アイ企画（有限会社アイ企画）の企業理念と会社概要です。土地・中古住宅・店舗の売買の仲介と、賃貸物件の管理・仲介を行っています。所在地・営業時間・免許番号を掲載しています。',
+  path: '/about',
+});
 
 /** 会社概要の通常行 (Figma List Item-def 4470:14226 等): dt 幅 147 + gap 30 + dd 左揃え・縦中央 */
 function CompanyRow({ label, children }: { label: string; children: ReactNode }) {
@@ -47,15 +50,7 @@ export default function AboutPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'ホーム', item: SITE_URL },
-              { '@type': 'ListItem', position: 2, name: 'アイ企画を知る' },
-              { '@type': 'ListItem', position: 3, name: 'アイ企画について' },
-            ],
-          }),
+          __html: JSON.stringify(breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'アイ企画について', path: '/about' }])),
         }}
       />
       <Breadcrumb items={[{ label: 'アイ企画を知る' }, { label: 'アイ企画について' }]} />
@@ -88,9 +83,10 @@ export default function AboutPage() {
         <div className="hidden tablet:block max-w-[90rem] mx-auto px-[4.6875rem]">
           <div className="text-center mb-12">
             <p className="font-gothic font-medium text-body-m text-dark-green mb-2">アイ企画について</p>
-            <h1 className="font-mincho text-heading-48 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
+            {/* h1 は上の SP 用の 1 つだけにする。読み上げでは、こちらも見出し（レベル 1）として扱われる */}
+            <p role="heading" aria-level={1} className="font-mincho font-normal text-heading-48 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
               私たちは、「つくる」不動産会社です。
-            </h1>
+            </p>
           </div>
           <div className="aspect-[2/1] relative rounded-3xl overflow-hidden">
             <Image
@@ -264,9 +260,9 @@ export default function AboutPage() {
             {/* テキスト (PC: 幅 616 / Figma 4470:14206。なぜ→コンポストとは 48、以降のブロック間 64) */}
             <div className="w-full tablet:w-[38.5rem] shrink-0">
               <div className="mb-8 tablet:mb-12">
-                <h4 className="font-mincho text-heading-18 tablet:text-heading-24 text-dark-green mb-2 tablet:mb-4">
+                <h3 className="font-mincho text-heading-18 tablet:text-heading-24 text-dark-green mb-2 tablet:mb-4">
                   なぜ？コンポスト活動
-                </h4>
+                </h3>
                 <p className="font-gothic font-medium text-body-m tablet:text-body-l text-dark-green">
                   私たちは、不動産探しのお手伝いをしたら終わり。ではなく、お引っ越しをされてからお客様と本当のお付き合いが始まります。不動産購入後も、一緒に街をつくる地域住民として、日頃から地域の人たちと関わることで、いざというときに頼れる存在でありたいと思っています。そこで、持続可能な地域との繋がりとして、生活の中で排出される生ゴミと、季節の作物を循環させるコンポスト活動を始めました。暮らしは&ldquo;地域&rdquo;の中にあり、地域をとりまく&ldquo;環境&rdquo;がある。このコンポスト活動を通じて、地域との繋がりを生み、サステナブルな環境を次の世代に残せることを願っています。
                 </p>
@@ -281,18 +277,18 @@ export default function AboutPage() {
               </div>
 
               <div className="mb-8 tablet:mb-16">
-                <h4 className="font-mincho text-heading-18 tablet:text-heading-24 text-dark-green mb-2 tablet:mb-4">
+                <h3 className="font-mincho text-heading-18 tablet:text-heading-24 text-dark-green mb-2 tablet:mb-4">
                   コンポスト活動の仕組み
-                </h4>
+                </h3>
                 <p className="font-gothic font-medium text-body-m tablet:text-body-l text-dark-green">
                   コンポスト（生ゴミ乾燥機）を地域住⺠（アイ企画お客様）にお配りします。お客様には、家庭で出る生ゴミをお配りしたコンポストで乾燥させて頂き、定期的にアイ企画の畑に設置された回収BOXに投函していただきます。その後、私たちが回収した生ゴミで肥料を作り、農作業に利用します。そして畑で収穫された作物を、お客様にお届けします。
                 </p>
               </div>
 
               <div>
-                <h4 className="font-mincho text-heading-18 tablet:text-heading-24 text-dark-green mb-2 tablet:mb-4">
+                <h3 className="font-mincho text-heading-18 tablet:text-heading-24 text-dark-green mb-2 tablet:mb-4">
                   アイ企画の環境への取組
-                </h4>
+                </h3>
                 <p className="font-gothic font-medium text-body-m tablet:text-body-l text-dark-green">
                   アイ企画では、購入後の持続可能な暮らしの提案を目的とした「コンポスト事業」のほか、建物解体による建設産業廃棄物を減らすため使用可能な住宅の再利用を促進する「空き家・古民家再生事業」にも取り組んでいます。
                 </p>
@@ -310,9 +306,9 @@ export default function AboutPage() {
           <div className="flex flex-col tablet:flex-row tablet:items-start tablet:justify-between gap-8 tablet:gap-[3.75rem]">
             {/* 見出し (SP 24px/1.6 sub-heading-2 / PC 32px/1.5 sub-heading-1) */}
             <div className="tablet:w-[25.625rem] shrink-0">
-              <h3 className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
+              <h2 className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
                 会社概要
-              </h3>
+              </h2>
             </div>
             {/* テーブル: PC は w-616 固定 */}
             <div className="w-full tablet:w-[38.5rem] shrink-0">
