@@ -1,6 +1,13 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // hover: / group-hover: は、ホバーできる端末（マウス・トラックパッド）だけに効かせる。
+  // タッチ端末はタップした要素に :hover が残り続けるため、ページ送りやカルーセルの矢印が
+  // 「押せない時と同じグレー」のまま残ったり、アウトラインのボタンが塗りのまま残ったりする
+  // （実測: SP でページ送りの「次へ」をタップした後、矢印が 20% のグレーのまま）
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",

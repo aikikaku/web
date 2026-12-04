@@ -6,6 +6,7 @@ import SpModalBackdrop from '@/components/ui/popup/SpModalBackdrop';
 import SpModalCloseButton from '@/components/ui/popup/SpModalCloseButton';
 import { usePresence, presenceClass } from '@/lib/usePresence';
 import { scrollToToc } from '@/lib/tocScroll';
+import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
 interface Props {
   items: string[];
@@ -61,14 +62,11 @@ export default function PageNavSp({ items }: Props) {
     };
   }, [items]);
 
-  const open = () => {
-    setIsOpen(true);
-    document.body.style.overflow = 'hidden';
-  };
-  const close = () => {
-    setIsOpen(false);
-    document.body.style.overflow = '';
-  };
+  const open = () => setIsOpen(true);
+  const close = () => setIsOpen(false);
+  // 開いている間は後ろをスクロールさせない。開いたまま別のページへ移った時・PC 幅に広げた時も解除する
+  useBodyScrollLock(isOpen);
+  useCloseOnDesktopWidth(isOpen, close);
 
   const handleClick = (index: number) => {
     close();

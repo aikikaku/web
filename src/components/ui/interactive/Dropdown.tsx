@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { usePresence, presenceClass } from '@/lib/usePresence';
+import { endNavigation } from '@/lib/navigation';
 import CheckboxMark from '@/components/ui/interactive/CheckboxMark';
 
 interface DropdownProps {
@@ -47,8 +48,10 @@ export default function Dropdown({
     function swallowClick(e: MouseEvent) {
       e.preventDefault();
       e.stopPropagation();
+      // リンクの上だった時、NavigationProgress は先に「移動が始まった」と記録している。移動はしないので取り消す
+      endNavigation();
     }
-    function handleMouseDown(e: MouseEvent) {
+    function handleMouseDown(e: Event) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setIsOpen(false);
         document.addEventListener('click', swallowClick, { capture: true, once: true });
@@ -56,8 +59,9 @@ export default function Dropdown({
         setTimeout(() => document.removeEventListener('click', swallowClick, { capture: true }), 600);
       }
     }
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    // pointerdown: iOS は、押せる要素以外をタップしても mousedown を出さないことがある
+    document.addEventListener('pointerdown', handleMouseDown);
+    return () => document.removeEventListener('pointerdown', handleMouseDown);
   }, [isOpen]);
 
   const hasSelection = selected.length > 0;

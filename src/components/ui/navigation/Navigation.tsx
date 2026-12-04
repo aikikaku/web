@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { usePresence, presenceClass } from '@/lib/usePresence';
 import { NAKABITO_URL } from '@/lib/site';
+import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
 const navLinks = [
   { href: '/properties', label: '物件を探す' },
@@ -54,12 +55,17 @@ const allNavItems = [
 ];
 
 export default function Navigation() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  // SP メニューは「開いた時のページ」で持つ。ページが変わると（メニューを開いたままロゴを押した時、
+  // ブラウザの戻る／進むで移った時も）閉じた状態になる。以前は開閉だけを持っていたため、
+  // メニューの中のリンク以外でページを移ると、メニューが新しいページを覆ったまま残った
+  const [mobileOpenAt, setMobileOpenAt] = useState<string | null>(null);
+  const mobileOpen = mobileOpenAt === pathname;
+  const setMobileOpen = (open: boolean) => setMobileOpenAt(open ? pathname : null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   // 開閉のフェード（出る時も消える時もふわっと）
   const mega = usePresence(dropdownOpen, 300);
   const mobileMenu = usePresence(mobileOpen, 400);
-  const pathname = usePathname();
 
   // 表示中のページが属するナビ項目（詳細ページ含む）。「アイ企画を知る」配下は 'about'
   const inSection = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -109,23 +115,9 @@ export default function Navigation() {
   };
 
   // SP メニューを開いている間は、後ろのページをスクロールさせない
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [mobileOpen]);
-
+  useBodyScrollLock(mobileOpen);
   // 画面を PC 幅に広げたら SP メニューは閉じる（スクロールを止めたままにしない）
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const mq = window.matchMedia('(min-width: 993px)');
-    const close = () => mq.matches && setMobileOpen(false);
-    mq.addEventListener('change', close);
-    return () => mq.removeEventListener('change', close);
-  }, [mobileOpen]);
+  useCloseOnDesktopWidth(mobileOpen, () => setMobileOpenAt(null));
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -134,7 +126,9 @@ export default function Navigation() {
       }
     }
     function handleEsc(e: KeyboardEvent) {
-      if (e.key === 'Escape') setDropdownOpen(false);
+      if (e.key !== 'Escape') return;
+      setDropdownOpen(false);
+      setMobileOpenAt(null);
     }
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEsc);
@@ -156,7 +150,7 @@ export default function Navigation() {
         <div className="flex items-center justify-between">
           {/* Logo。ヘッダーの中身（ロゴ・ナビの文字・項目の間隔）は、1440px 以上でも大きさを変えない（u-fixed）。
               ヘッダーの左右の余白と最大幅だけ、ページのレイアウトと一緒に広がる */}
-          <Link href="/" className="u-fixed block shrink-0 transition-opacity hover:opacity-70">
+          <Link href="/" onClick={() => setMobileOpenAt(null)} className="u-fixed block shrink-0 transition-opacity hover:opacity-70">
             <Image
               src="/images/logo-dark.svg"
               alt="有限会社 アイ企画"
@@ -237,6 +231,8 @@ export default function Navigation() {
             className="tablet:hidden p-2 -mr-2"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="メニュー"
+            aria-expanded={mobileOpen}
+            aria-controls="sp-menu"
           >
             {/* Figma 4470:16321 (ハンバーガー) / 4470:16320 (×): stroke 1.5, linecap square */}
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round">
@@ -310,7 +306,7 @@ export default function Navigation() {
                       src={card.image}
                       alt={card.label}
                       fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
                     />
                   </div>
                 </Link>
@@ -328,9 +324,13 @@ export default function Navigation() {
             メニューが消えた後にページの途中が表示された（スクロールの自動補正が無い Safari で発生。デザインレビュー ejcKMbDAaNEZ）
           高さは「画面の高さ − ヘッダーの高さ」。中身が収まらない時はメニューの中だけをスクロールする */}
       {mobileMenu.mounted && (
+        // 外側: 位置と背景（紙のテクスチャ）。内側: 中身のスクロール。
+        // 1 つの要素にまとめると、テクスチャが中身と一緒にスクロールし、下端にテクスチャの無い帯が出る
         <div
-          className={`tablet:hidden absolute inset-x-0 top-full h-[calc(100vh-100%)] supports-[height:100dvh]:h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain bg-light-green paper-texture paper-texture-light px-[3.5rem] py-[5rem] flex flex-col gap-8 ${presenceClass(mobileMenu.visible, 'duration-[400ms]')}`}
+          id="sp-menu"
+          className={`tablet:hidden absolute inset-x-0 top-full h-[calc(100vh-100%)] supports-[height:100dvh]:h-[calc(100dvh-100%)] bg-light-green paper-texture paper-texture-light ${presenceClass(mobileMenu.visible, 'duration-[400ms]')}`}
         >
+        <div className="h-full overflow-y-auto overscroll-contain px-[3.5rem] py-[5rem] flex flex-col gap-8">
           {allNavItems.map((item) =>
             'children' in item && item.children ? (
               <div key={item.label} className="flex flex-col gap-4">
@@ -371,6 +371,7 @@ export default function Navigation() {
               </Link>
             )
           )}
+        </div>
         </div>
       )}
     </header>

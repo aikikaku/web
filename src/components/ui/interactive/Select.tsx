@@ -27,11 +27,12 @@ export default function Select({ id, value, options, onChange, placeholder = '�
 
   useEffect(() => {
     if (!open) return;
-    function handleMouseDown(e: MouseEvent) {
+    function handleMouseDown(e: Event) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    // pointerdown: iOS は、押せる要素以外をタップしても mousedown を出さないことがある
+    document.addEventListener('pointerdown', handleMouseDown);
+    return () => document.removeEventListener('pointerdown', handleMouseDown);
   }, [open]);
 
   function openList() {

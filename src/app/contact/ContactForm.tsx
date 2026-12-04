@@ -261,7 +261,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
             type="button"
             onClick={() => setStatus('editing')}
             disabled={status === 'sending'}
-            className={`${FORM_BUTTON} disabled:opacity-50`}
+            className={`${FORM_BUTTON} disabled:opacity-50 disabled:pointer-events-none`}
           >
             入力画面に戻る
           </button>
@@ -269,7 +269,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
             type="button"
             onClick={handleSend}
             disabled={status === 'sending'}
-            className={`${FORM_BUTTON} disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${FORM_BUTTON} disabled:opacity-50 disabled:pointer-events-none`}
           >
             {status === 'sending' ? '送信しています…' : '送信する'}
           </button>
@@ -289,7 +289,8 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
             value={kind}
             onChange={switchTab}
             className="w-full tablet:w-fit"
-            buttonClassName="flex-1 h-12 px-3 tablet:px-6"
+            // 左右の余白は幅に合わせて詰める: 3 つの文字だけで 256px あり、12px ずつ取ると 360px の画面で右端が切れる
+            buttonClassName="flex-1 h-12 px-1 min-[360px]:px-2 min-[390px]:px-3 tablet:px-6"
           />
         </div>
       )}

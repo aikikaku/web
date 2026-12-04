@@ -19,6 +19,13 @@ const FADE_MS = 1000; // クロスフェード時間
 // 指で横に動かした時、これより大きければスライドを切り替える
 const SWIPE_MIN_PX = 40;
 
+type Slide = { activeIndex: number; prevIndex: number | null };
+/** index 番目（範囲外は先頭・末尾へ回す）を表示中にし、今の写真を「直前」として残す */
+function show(s: Slide, index: number): Slide {
+  const next = (index + slides.length) % slides.length;
+  return next === s.activeIndex ? s : { activeIndex: next, prevIndex: s.activeIndex };
+}
+
 /**
  * SP ヒーロースライドショー (デザインレビュー VEz1nsZDWbIP)。
  * - 画像切り替えはスライドではなくクロスフェード（ふわっと）。
@@ -28,7 +35,8 @@ const SWIPE_MIN_PX = 40;
  * - prefers-reduced-motion 時は自動再生せず、フェードも無効（即時切替）。スワイプとドットでは切り替えられる。
  */
 export default function HeroSlideshowSP() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  // 表示中の写真と、その直前に表示していた写真（フェードで消えていく間も拡大の動きを続けるために持つ）
+  const [{ activeIndex, prevIndex }, setSlide] = useState<Slide>({ activeIndex: 0, prevIndex: null });
   const [reduced, setReduced] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -39,11 +47,11 @@ export default function HeroSlideshowSP() {
   // 写真が替わるたびに数え直す（手で切り替えた直後に、すぐ次へ進まないように）
   useEffect(() => {
     if (reduced) return;
-    const timer = setTimeout(() => setActiveIndex((i) => (i + 1) % slides.length), DISPLAY_MS);
+    const timer = setTimeout(() => setSlide((s) => show(s, s.activeIndex + 1)), DISPLAY_MS);
     return () => clearTimeout(timer);
   }, [activeIndex, reduced]);
 
-  const goTo = (index: number) => setActiveIndex((index + slides.length) % slides.length);
+  const goTo = (index: number) => setSlide((s) => show(s, index));
 
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -64,7 +72,8 @@ export default function HeroSlideshowSP() {
   return (
     // 画像→ドットの間隔は 32px (Figma 4470:14732: component→Navigation-Slideshow gap-32)
     <div className="flex flex-col gap-8 tablet:hidden">
-      <div className="relative h-[22.125rem] tablet:h-[32rem]" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {/* touch-pan-y: 縦のスクロールはブラウザに任せ、横の動き（スワイプ）はここで受ける */}
+      <div className="relative h-[22.125rem] tablet:h-[32rem] touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {/* 画像は右へ 16px はみ出す rounded-l-3xl コンテナ内でクロスフェード */}
         <div className="relative h-full w-full -mr-4 tablet:mr-0 rounded-l-3xl tablet:rounded-3xl overflow-hidden">
           {slides.map((src, i) => (
@@ -77,8 +86,9 @@ export default function HeroSlideshowSP() {
               }}
               aria-hidden={i === activeIndex ? undefined : true}
             >
-              {/* 表示中の写真はゆっくり引いていく（Ken Burns）。表示のたびに最初から */}
-              <div className={`absolute inset-0 ${i === activeIndex && !reduced ? 'ken-burns' : ''}`}>
+              {/* 表示中の写真はゆっくり引いていく（Ken Burns）。表示のたびに最初から。
+                  消えていく写真にも付けたままにする（切り替えの瞬間に外すと、拡大率が 1.06 → 1 に一瞬で戻り、写真が縮んで見える。PC の HeroSets と同じ扱い） */}
+              <div className={`absolute inset-0 ${(i === activeIndex || i === prevIndex) && !reduced ? 'ken-burns' : ''}`}>
                 <Image
                   src={src}
                   alt={`三島の風景 ${i + 1}`}
@@ -87,7 +97,8 @@ export default function HeroSlideshowSP() {
                   // 2・3 枚目も最初から読み込む（遅延読み込みだと、切り替わった時にまだ届いておらず空の枠が出ることがある）
                   priority={i === 0}
                   loading={i === 0 ? undefined : 'eager'}
-                  sizes="100vw"
+                  // PC（993px 以上）ではこの部品は表示しない。最小の画像だけを取らせ、画面幅いっぱいの写真を 3 枚読み込ませない
+                  sizes="(min-width: 993px) 1px, 100vw"
                 />
               </div>
             </div>

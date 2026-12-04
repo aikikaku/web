@@ -48,8 +48,9 @@ export default function NavigationSlideshow({
   variant = 'light',
 }: Props) {
   const arrowColor = variant === 'dark' ? 'text-cream' : 'text-dark-green';
-  // ホバー時は青ではなく、押せない時（Disabled）と同じグレー（20%）にする（デザインレビュー wtRLpcn7wQ0J）
-  const arrowHover = variant === 'dark' ? 'hover:text-cream/20' : 'hover:text-dark-green/20';
+  // ホバー時は青ではなく、押せない時（Disabled）と同じグレー（20%）にする（デザインレビュー wtRLpcn7wQ0J）。
+  // 押せない矢印には効かせない（disabled の 20% と重なると 4% になり、ほぼ見えなくなる）
+  const arrowHover = variant === 'dark' ? 'enabled:hover:text-cream/20' : 'enabled:hover:text-dark-green/20';
 
   // SP は専用 props があればそれを使い、なければ PC と同じ
   const spActive = spActivePage ?? activePage;

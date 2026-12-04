@@ -176,7 +176,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
         <div className="flex max-tablet:flex-col items-start tablet:justify-between">
           {/* 左: 目次サイドバー（PC のみ） */}
           {tocItems.length > 0 && (
-            <div className="hidden tablet:block tablet:w-[20.1875rem] shrink-0 tablet:sticky tablet:top-24">
+            <div className="hidden tablet:block tablet:w-[20.1875rem] shrink-0 tablet:sticky tablet:top-[calc(96*var(--fx))]">
               <div className="bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
                 <TocNav items={tocItems} />
               </div>

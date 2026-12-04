@@ -50,7 +50,13 @@ export default function Toggle({
       setIndicator({ left: el.offsetLeft, width });
     };
     measure();
-    return () => cancelAnimationFrame(frame);
+    // 幅が変わった時（画面の向き・幅の変更、文字の読み込み後）も測り直す。選択が変わった時だけだと、古い幅の塗りが残る
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    if (containerRef.current) observer?.observe(containerRef.current);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
   }, [value, options]);
 
   return (

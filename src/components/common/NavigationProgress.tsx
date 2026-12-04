@@ -34,6 +34,8 @@ export default function NavigationProgress() {
   // Next.js は「新しいページの先頭がもう画面内にある」と判定すると先頭へ戻さないため、少しだけスクロールした状態で
   // 移ると、その分だけ途中から表示される（デザインレビュー ejcKMbDAaNEZ）。戻る/進むは元の位置に戻すので対象外
   const scrollTopOnArrive = useRef(false);
+  // いま表示しているページ（パス + クエリ）。# だけが変わる移動を見分けるために持つ
+  const shownUrl = useRef('');
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -45,6 +47,9 @@ export default function NavigationProgress() {
       }
     };
     const onPopState = () => {
+      // ページ内リンク（「詳しく見る」など # だけが変わる移動）でも popstate は起きる。ページは変わらず、
+      // 下の「URL が変わった」も動かないので、ここで始めるとバーが 15 秒出たままになる
+      if (location.pathname + location.search === shownUrl.current) return;
       scrollTopOnArrive.current = false;
       startNavigation();
     };
@@ -65,6 +70,7 @@ export default function NavigationProgress() {
 
   // URL が変わった＝新しいページに切り替わった
   useEffect(() => {
+    shownUrl.current = location.pathname + location.search;
     endNavigation();
   }, [pathname, searchParams]);
 

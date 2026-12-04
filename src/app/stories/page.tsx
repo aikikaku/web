@@ -248,8 +248,9 @@ export default async function StoriesPage(props: StoriesPageProps) {
           {/* ページャー遷移時のスクロール着地点（絞り込みバーを含む位置）。バーの下に置くと一覧の先頭がバーに隠れる */}
           <div id="stories-list" />
           {/* PC用フィルターバー（pickup の上に配置）。物件一覧 (#68) と同じく、ヘッダー直下に sticky 固定。
-              スクロール時にカードが透けないよう bg-cream + 上下に余白。-mt-6 で pt-6 の分を相殺し、位置は変えない */}
-          <div className="hidden tablet:block sticky top-[6.125rem] z-30 bg-cream -mt-6 pt-6 pb-8 mb-16">
+              スクロール時にカードが透けないよう bg-cream + 上下に余白。-mt-6 で pt-6 の分を相殺し、位置は変えない。
+              固定位置はヘッダーの高さ（98px）と同じ単位で持つ（rem で書くと 1440px 以上で広がり、ヘッダーとの間にすき間ができる） */}
+          <div className="hidden tablet:block sticky top-[calc(98*var(--fx))] z-30 bg-cream -mt-6 pt-6 pb-8 mb-16">
             <Suspense fallback={<div className="h-14 bg-cream animate-pulse rounded-lg" />}>
               <StoriesFilter
                 countItems={countItems}
@@ -294,8 +295,6 @@ export default async function StoriesPage(props: StoriesPageProps) {
             currentPage={currentPage}
             basePath="/stories"
             scrollTargetId="stories-list"
-            // SP はカードの間隔と同じ 32px（デザインレビュー g_K9Ly369Ab8）。PC は 96px のまま
-            className="mt-8 tablet:mt-24"
             searchParams={
               Object.fromEntries(
                 Object.entries(searchParams).filter(([key]) => key !== 'page')
@@ -315,21 +314,22 @@ export default async function StoriesPage(props: StoriesPageProps) {
         >
           <div className="flex flex-col items-center text-center gap-[1.875rem] tablet:flex-row tablet:items-end tablet:justify-between tablet:text-left">
             <div className="flex flex-col gap-[1.875rem] tablet:gap-4 items-center tablet:items-start justify-center tablet:p-3 tablet:flex-1">
-              {/* 仲 + NAKA-BITO ロゴ */}
-              <div className="h-[3.5rem] w-[16.25rem] relative">
+              {/* 仲 + NAKA-BITO ロゴ。大きさは位置と同じ rem で持つ（px のままだと、993〜1439px で全体を縮めた時に
+                  ロゴだけ縮まず、「仲」と NAKA-BITO・下の文言が重なる）。1440px 以上では文字と同じく大きさを変えない（u-fixed） */}
+              <div className="u-fixed h-[3.5rem] w-[16.25rem] relative">
                 <Image
                   src="/images/nakabito-kanji.svg"
                   alt="仲"
                   width={105}
                   height={56}
-                  className="absolute left-0 top-0"
+                  className="absolute left-0 top-0 w-[6.5625rem] h-[3.5rem]"
                 />
                 <Image
                   src="/images/nakabito-text.svg"
                   alt="NAKA-BITO"
                   width={143}
                   height={11}
-                  className="absolute left-[7.3125rem] top-[1.125rem]"
+                  className="absolute left-[7.3125rem] top-[1.125rem] w-[8.9375rem] h-[0.6875rem]"
                 />
               </div>
               <p className="font-gothic font-medium text-body-m text-black">

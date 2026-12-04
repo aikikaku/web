@@ -6,6 +6,7 @@ import { CustomerVoice } from '@/types/microcms';
 import { useAccordionHeight } from '@/lib/useAccordionHeight';
 import AccordionChevron from '@/components/ui/content/AccordionChevron';
 import { usePresence, presenceClass } from '@/lib/usePresence';
+import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
 const categories = [
   { key: 'all', label: 'すべて' },
@@ -279,12 +280,11 @@ function MobileVoiceFilter({
   const open = () => {
     setDraftKey(activeKey);
     setIsOpen(true);
-    document.body.style.overflow = 'hidden';
   };
-  const close = () => {
-    setIsOpen(false);
-    document.body.style.overflow = '';
-  };
+  const close = () => setIsOpen(false);
+  // 開いている間は後ろをスクロールさせない。開いたまま別のページへ移った時・PC 幅に広げた時も解除する
+  useBodyScrollLock(isOpen);
+  useCloseOnDesktopWidth(isOpen, close);
   const apply = () => {
     onSelect(draftKey);
     close();
@@ -296,7 +296,7 @@ function MobileVoiceFilter({
       <button
         type="button"
         onClick={open}
-        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 inline-flex items-center bg-cream border border-dark-green/10 rounded-full pl-10 pr-5 py-2 shadow-[0_-1px_4px_rgba(0,0,0,0.1)] w-[21.375rem] h-14 transition-opacity duration-300 ${showBar ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 inline-flex items-center bg-cream border border-dark-green/10 rounded-full pl-10 pr-5 py-2 shadow-[0_-1px_4px_rgba(0,0,0,0.1)] w-[21.375rem] max-w-[calc(100vw-2rem)] h-14 transition-opacity duration-300 ${showBar ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         aria-label="カテゴリを絞り込む"
       >
         <span className="flex-1 text-center font-gothic font-medium text-body-s text-dark-green">

@@ -12,6 +12,7 @@ import { useScrollVisibility } from '@/lib/useScrollVisibility';
 import { REGION_OPTIONS, countStories, sameSet, sortLabel, type StoryCountItem } from '@/lib/filterOptions';
 import { usePresence, presenceClass } from '@/lib/usePresence';
 import { startNavigation } from '@/lib/navigation';
+import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
 const categories = [
   { value: 'daily', label: '日々のこと' },
@@ -48,14 +49,15 @@ export default function MobileStoriesFilter({ countItems }: { countItems?: Story
     setLocalRegions(currentRegions);
     setOpenSection(null);
     setIsOpen(true);
-    document.body.style.overflow = 'hidden';
   }, [currentCategory, currentRegions]);
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
     setOpenSection(null);
-    document.body.style.overflow = '';
   }, []);
+  // 開いている間は後ろをスクロールさせない。開いたまま別のページへ移った時・PC 幅に広げた時も解除する
+  useBodyScrollLock(isOpen);
+  useCloseOnDesktopWidth(isOpen, closeModal);
 
   const toggleRegion = (value: string) => {
     setLocalRegions((prev) =>

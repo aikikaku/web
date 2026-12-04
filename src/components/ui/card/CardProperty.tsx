@@ -176,13 +176,14 @@ export default function CardProperty({ property }: CardPropertyProps) {
         {/* PC Buttons */}
         <div className="hidden tablet:flex items-center gap-2.5">
           <div className={`flex items-center w-full ${isSold && property.story ? 'justify-between' : 'gap-2.5'}`}>
-            <div className={`h-[2.75rem] ${isSold && property.story ? 'w-[11.6875rem]' : 'flex-1 min-w-[11rem]'}`}>
+            {/* 高さはボタン（44px 固定）に任せる。枠に rem の高さを持たせると、1440px 以上で枠だけ広がりボタンの下に余白が増える */}
+            <div className={isSold && property.story ? 'w-[11.6875rem]' : 'flex-1 min-w-[11rem]'}>
               <span className="btn-cta btn-outline-fill w-full">
                 物件詳細
               </span>
             </div>
             {isSold && property.story && (
-              <div className="h-[2.75rem] w-[11.6875rem]">
+              <div className="w-[11.6875rem]">
                 <span className="btn-cta btn-outline-fill w-full">
                   <BookIcon />
                   ストーリーを読む

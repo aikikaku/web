@@ -353,11 +353,14 @@
   .card-links-photo {
     transition: transform 0.8s var(--ease-soft);
   }
-  .card-links:has(a:hover) .card-links-photo {
-    transform: scale(1.02);
-  }
-  .card-links:has(a:hover) .btn-outline-hover {
-    @apply bg-dark-green text-white;
+  /* ホバーできる端末だけ（tailwind.config の hoverOnlyWhenSupported と同じ条件。タッチ端末ではタップ後に残るため） */
+  @media (hover: hover) and (pointer: fine) {
+    .card-links:has(a:hover) .card-links-photo {
+      transform: scale(1.02);
+    }
+    .card-links:has(a:hover) .btn-outline-hover {
+      @apply bg-dark-green text-white;
+    }
   }
 
   /* ボタン・タグは、1440px 以上でレイアウトが広がっても大きさを変えない（.u-fixed と同じ。デザインレビュー K8eiAa15hXFS） */

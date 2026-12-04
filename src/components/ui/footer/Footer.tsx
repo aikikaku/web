@@ -176,11 +176,14 @@ export default function Footer() {
           {/* Left: Logo + Company info */}
           <div className="flex flex-col justify-between self-stretch">
             <Link href="/" className="block transition-opacity hover:opacity-70">
+              {/* 大きさは文字と同じ単位で持つ（px のままだと、993〜1439px で全体を縮めた時にロゴだけ縮まない）。
+                  1440px 以上ではヘッダーのロゴと同じく大きさを変えない */}
               <Image
                 src="/images/logo-white.svg"
                 alt="有限会社 アイ企画"
                 width={283}
                 height={46}
+                className="w-[calc(283*var(--fx))] h-auto"
               />
             </Link>
             <div className="flex flex-col gap-1">
