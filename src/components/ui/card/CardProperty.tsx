@@ -18,7 +18,8 @@ export default function CardProperty({ property }: CardPropertyProps) {
   const layoutCell = getPropertyLayoutCell(property);
 
   return (
-    <Link href={`/properties/${property.id}`} className="block group w-full hover:opacity-70 transition-opacity">
+    // ホバーはカードを透過させず、写真を枠の中でゆっくり拡大し、ボタンをアウトライン → 塗りに変える（デザインレビュー rRXYDd1oEuUu）
+    <Link href={`/properties/${property.id}`} className="block group w-full">
       {/* Tags above image — PC のみ。SP では画像内オーバーレイ */}
       <div className="hidden tablet:flex gap-3 items-center pb-3">
         <span className="tag">
@@ -38,7 +39,7 @@ export default function CardProperty({ property }: CardPropertyProps) {
           image={property.mainImage}
           alt={property.title}
           fill
-          className="object-cover"
+          className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
           sizes="(min-width: 1440px) 28.47vw, (max-width: 992px) 100vw, 410px"
         />
         {/* Figma card-propaty-sp: 写真に Paper 40%（SP のみ） */}
@@ -145,10 +146,11 @@ export default function CardProperty({ property }: CardPropertyProps) {
           </span>
         </div>
 
-        {/* SP: ストーリーを読む — PC の第2ボタンと同じ内容をフル幅で表示（PC では非表示のため欠落していた） */}
+        {/* SP: ストーリーを読む — PC の第2ボタンと同じ内容をフル幅で表示（PC では非表示のため欠落していた）。
+            上の要素（最寄駅など）との間隔は 24px = 上の行の pb-2 (8px) + pt-4 (16px)（デザインレビュー nH4itqGO1Ztr） */}
         {isSold && property.story && (
-          <div className="tablet:hidden pb-2">
-            <span className="flex items-center justify-center gap-1 w-full h-[2.75rem] btn-outline-fill text-[1rem] leading-none">
+          <div className="tablet:hidden pt-4 pb-2">
+            <span className="btn-cta btn-outline-fill w-full">
               <BookIcon />
               ストーリーを読む
             </span>
@@ -175,13 +177,13 @@ export default function CardProperty({ property }: CardPropertyProps) {
         <div className="hidden tablet:flex items-center gap-2.5">
           <div className={`flex items-center w-full ${isSold && property.story ? 'justify-between' : 'gap-2.5'}`}>
             <div className={`h-[2.75rem] ${isSold && property.story ? 'w-[11.6875rem]' : 'flex-1 min-w-[11rem]'}`}>
-              <span className="flex items-center justify-center w-full h-full btn-outline-fill text-[1rem] leading-none">
+              <span className="btn-cta btn-outline-fill w-full">
                 物件詳細
               </span>
             </div>
             {isSold && property.story && (
               <div className="h-[2.75rem] w-[11.6875rem]">
-                <span className="flex items-center justify-center gap-1 w-full h-full btn-outline-fill text-[1rem] leading-none">
+                <span className="btn-cta btn-outline-fill w-full">
                   <BookIcon />
                   ストーリーを読む
                 </span>

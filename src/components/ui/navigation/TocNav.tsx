@@ -70,7 +70,7 @@ export default function TocNav({ items }: TocNavProps) {
               />
 
               {/* ドット */}
-              <div className={`w-[0.625rem] h-[0.625rem] rounded-full shrink-0 transition-colors duration-300 ${
+              <div className={`u-fixed w-[0.625rem] h-[0.625rem] rounded-full shrink-0 transition-colors duration-300 ${
                 isActive
                   ? 'bg-dark-green'
                   : i < activeIndex

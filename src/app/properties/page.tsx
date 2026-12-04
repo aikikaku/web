@@ -157,7 +157,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
           {/* PC: 検索バー (フィルター)。ヘッダー(高さ98px)直下に sticky 固定 (#68)。
               スクロール時にカードが透けないよう bg-cream + 上下に余白 */}
           {/* filter → grid は 96px (Figma 4470:14411 gap-96) = pb-8(32) + mb-16(64) */}
-          <div className="hidden tablet:block sticky top-[6.125rem] z-30 bg-cream pt-6 pb-8 mb-16">
+          <div className="hidden tablet:block sticky top-[calc(98*var(--fx))] z-30 bg-cream pt-6 pb-8 mb-16">
             <Suspense fallback={<div className="h-14 bg-cream animate-pulse rounded-lg" />}>
               <PropertyFilter countItems={countItems} />
             </Suspense>

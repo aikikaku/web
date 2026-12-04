@@ -157,7 +157,7 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
           sticky 要素が containing block の height 内に room を持って top-24 で stick する */}
       <aside className="hidden tablet:block tablet:w-[20.1875rem] shrink-0">
         {/* Figma 4470:15692: 各行 h-40、左 40px 幅の列の中央に 10px の丸、テキスト 16px/1.5 */}
-        <div className="sticky top-24 bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
+        <div className="sticky top-[calc(96*var(--fx))] bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
           <nav className="flex flex-col">
             {categories.map((cat) => {
               const isActive = activeCategory === cat.key;
@@ -172,7 +172,7 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
                 >
                   <span className="w-10 h-full flex items-center justify-center shrink-0">
                     <span
-                      className={`w-[0.625rem] h-[0.625rem] rounded-full transition-colors ${
+                      className={`u-fixed w-[0.625rem] h-[0.625rem] rounded-full transition-colors ${
                         isActive ? 'bg-dark-green' : 'bg-dark-green/40'
                       }`}
                     />
@@ -346,7 +346,7 @@ function MobileVoiceFilter({
                           className="flex items-center gap-3 h-10 w-full text-left"
                         >
                           <span
-                            className={`size-[0.625rem] rounded-full shrink-0 transition-colors ${
+                            className={`u-fixed size-[0.625rem] rounded-full shrink-0 transition-colors ${
                               isActive ? 'bg-dark-green' : 'bg-dark-green/40'
                             }`}
                           />

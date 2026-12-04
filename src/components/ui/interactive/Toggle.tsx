@@ -56,7 +56,7 @@ export default function Toggle({
   return (
     <div
       ref={containerRef}
-      className={`relative flex rounded-[3.125rem] border border-dark-green overflow-hidden ${inset ? 'p-[0.125rem]' : ''} ${className}`}
+      className={`u-fixed relative flex rounded-[3.125rem] border border-dark-green overflow-hidden ${inset ? 'p-[0.125rem]' : ''} ${className}`}
     >
       {indicator && (
         <span
@@ -71,7 +71,7 @@ export default function Toggle({
           ref={(el) => { btnRefs.current[option.value] = el; }}
           type="button"
           onClick={() => onChange(option.value)}
-          className={`relative z-10 font-gothic font-medium text-[1rem] leading-none whitespace-nowrap transition-colors duration-300 rounded-[3.125rem] ${buttonClassName} ${
+          className={`relative z-10 btn-label-fix font-gothic font-medium text-[1rem] leading-none whitespace-nowrap transition-colors duration-300 rounded-[3.125rem] ${buttonClassName} ${
             value === option.value ? 'text-white' : 'text-dark-green'
           }`}
         >

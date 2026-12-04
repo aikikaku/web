@@ -17,7 +17,7 @@ export default function Sort({ onClick, disabled, label = '絞り込み', pendin
       disabled={disabled || pending}
       aria-busy={pending}
       // 件数（「絞り込み（12件）」）や「絞り込み中…」で幅が変わらないよう 200px 固定・左右 24px（デザインレビュー3 中田さん指示）
-      className={`h-[3.5rem] w-[12.5rem] px-6 bg-dark-green rounded-lg font-gothic font-medium text-[1rem] leading-none text-white shrink-0 transition-opacity ${
+      className={`u-fixed h-[3.5rem] w-[12.5rem] px-6 bg-dark-green rounded-lg font-gothic font-medium text-[1rem] leading-none text-white shrink-0 transition-opacity ${
         pending
           ? 'opacity-60 cursor-wait animate-pulse'
           : 'hover:opacity-60 cursor-pointer disabled:opacity-20 disabled:cursor-not-allowed'

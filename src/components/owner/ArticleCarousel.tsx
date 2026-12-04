@@ -117,7 +117,7 @@ export default function ArticleCarousel({ articles, href = '/for-owner' }: Props
                       <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
                   </span>
-                  <span className="hidden tablet:inline-flex items-center justify-center w-[11.8125rem] h-11 px-6 border border-dark-green rounded-full font-gothic font-medium text-[1rem] leading-none text-dark-green">
+                  <span className="max-tablet:hidden btn-cta btn-outline-fill w-[11.8125rem]">
                     記事を読む
                   </span>
                 </div>

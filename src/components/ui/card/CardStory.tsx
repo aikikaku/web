@@ -20,7 +20,8 @@ interface CardStoryProps {
 }
 
 const sizeConfig = {
-  l: { imageAspect: 'aspect-[410/308]', imageR: 'rounded-[1.5rem]', titleSize: 'text-heading-32', width: 'w-full' },
+  // タイトルは 24px（Figma は 32px だが、大きいため 24px に統一。デザインレビュー 4FAsOLCbitTx）
+  l: { imageAspect: 'aspect-[410/308]', imageR: 'rounded-[1.5rem]', titleSize: 'text-heading-24', width: 'w-full' },
   s: { imageAspect: 'aspect-[4/3]', imageR: 'rounded-2xl', titleSize: 'text-heading-24', width: 'w-full' },
 };
 
@@ -30,10 +31,8 @@ const sizeConfig = {
 function ReadStoryButton({ isDark }: { isDark: boolean }) {
   return (
     <span
-      className={`inline-flex self-start items-center justify-center gap-1 h-[2.75rem] px-6 border rounded-full font-gothic font-medium text-[1rem] leading-none transition-colors ${
-        isDark
-          ? 'border-white text-white hover:opacity-70'
-          : 'border-dark-green text-dark-green group-hover:bg-dark-green group-hover:border-[rgba(252,255,247,0.3)] group-hover:text-white'
+      className={`btn-cta self-start ${
+        isDark ? 'border border-white rounded-full font-gothic font-medium text-white hover:opacity-70' : 'btn-outline-fill'
       }`}
     >
       {/* 本のアイコンは中央の折り目だけが下に出ていて、文字より約 1px 上に見えるので下げる */}

@@ -327,7 +327,7 @@ export default function AboutPage() {
                       href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center px-3 pt-1.5 pb-2 bg-light-blue text-dark-green text-[0.875rem] leading-none font-gothic font-medium rounded-full shrink-0"
+                      className="u-fixed inline-flex items-center justify-center px-3 pt-1.5 pb-2 bg-light-blue text-dark-green text-[0.875rem] leading-none font-gothic font-medium rounded-full shrink-0"
                     >
                       MAP
                     </a>

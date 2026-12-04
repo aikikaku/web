@@ -284,7 +284,7 @@ export default async function StaffInterviewPage() {
         className="pb-24 px-[2.8125rem] tablet:pr-[4.6875rem] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:pb-[7.5rem]"
       >
         <div className="flex max-tablet:flex-col items-start tablet:justify-between">
-          <div className="hidden tablet:block tablet:w-[20.1875rem] shrink-0 tablet:sticky tablet:top-24">
+          <div className="hidden tablet:block tablet:w-[20.1875rem] shrink-0 tablet:sticky tablet:top-[calc(96*var(--fx))]">
             <div className="bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
               <TocNav items={tocItems} />
             </div>

@@ -71,7 +71,7 @@ export default async function ContactPage(props: { searchParams: Promise<{ categ
             {heading}
             {/* 物件お問い合わせ: 物件カードを左に出し続け、どの物件の問い合わせかを見失わないようにする（10/27 MTG） */}
             <div className="flex flex-col tablet:grid tablet:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)] tablet:gap-16 tablet:items-start">
-              <aside className="mb-12 tablet:mb-0 tablet:sticky tablet:top-[7.5rem]">
+              <aside className="mb-12 tablet:mb-0 tablet:sticky tablet:top-[calc(120*var(--fx))]">
                 <PropertySummary property={found} />
               </aside>
               <div className="min-w-0">

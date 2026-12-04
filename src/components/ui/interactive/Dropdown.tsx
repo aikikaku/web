@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { usePresence, presenceClass } from '@/lib/usePresence';
+import CheckboxMark from '@/components/ui/interactive/CheckboxMark';
 
 interface DropdownProps {
   label: string;
@@ -68,12 +69,13 @@ export default function Dropdown({
 
   return (
     <div className={`relative ${widthClassName}`} ref={ref}>
+      {/* 入力欄と選択肢の寸法は、1440px 以上でも変えない（幅だけ親に合わせて広がる） */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        className={`w-full h-[3.5rem] px-4 border border-dark-green rounded-lg font-gothic font-medium text-[1rem] flex items-center justify-between gap-2 cursor-pointer transition-colors ${triggerBg}`}
+        className={`u-fixed w-full h-[3.5rem] px-4 border border-dark-green rounded-lg font-gothic font-medium text-[1rem] flex items-center justify-between gap-2 cursor-pointer transition-colors ${triggerBg}`}
       >
         {/* placeholder or selected chips */}
         {hasSelection ? (
@@ -135,7 +137,7 @@ export default function Dropdown({
       {list.mounted && (
         <div
           role="listbox"
-          className={`absolute top-[4rem] left-0 w-full bg-cream rounded-lg shadow-[0_0_8px_rgba(0,0,0,0.16)] z-20 px-6 py-4 ${presenceClass(list.visible, 'duration-200')}`}
+          className={`u-fixed absolute top-[4rem] left-0 w-full bg-cream rounded-lg shadow-[0_0_8px_rgba(0,0,0,0.16)] z-20 px-6 py-4 ${presenceClass(list.visible, 'duration-200')}`}
         >
           {/* 「すべて」行: 選択ゼロ（＝絞り込みなし）の時にチェック表示。クリックで全解除 (#66) */}
           {onClear && (
@@ -148,23 +150,7 @@ export default function Dropdown({
               }}
               className="group flex items-center gap-2 h-[2.5rem] w-[calc(100%+1.5rem)] -mx-3 px-3 rounded-md text-left cursor-pointer transition-colors hover:bg-light-green"
             >
-              <span
-                className={`size-[1.125rem] shrink-0 inline-flex items-center justify-center rounded-[0.1875rem] border ${
-                  selected.length === 0 ? 'bg-dark-green border-dark-green' : 'bg-transparent border-dark-green/40 group-hover:border-dark-green'
-                }`}
-              >
-                {selected.length === 0 && (
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path
-                      d="M2.5 6L5 8.5L9.5 3.5"
-                      stroke="white"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-              </span>
+              <CheckboxMark checked={selected.length === 0} />
               <span className="font-gothic font-medium text-body-m text-black">
                 すべて
               </span>
@@ -181,23 +167,7 @@ export default function Dropdown({
                 onClick={() => onToggle(option.value)}
                 className="group flex items-center gap-2 h-[2.5rem] w-[calc(100%+1.5rem)] -mx-3 px-3 rounded-md text-left cursor-pointer transition-colors hover:bg-light-green"
               >
-                <span
-                  className={`size-[1.125rem] shrink-0 inline-flex items-center justify-center rounded-[0.1875rem] border ${
-                    checked ? 'bg-dark-green border-dark-green' : 'bg-transparent border-dark-green/40 group-hover:border-dark-green'
-                  }`}
-                >
-                  {checked && (
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                      <path
-                        d="M2.5 6L5 8.5L9.5 3.5"
-                        stroke="white"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
+                <CheckboxMark checked={checked} />
                 <span className="font-gothic font-medium text-body-m text-black">
                   {option.label}
                 </span>

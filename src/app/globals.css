@@ -10,13 +10,25 @@
 }
 
 @layer base {
-  /* レスポンシブ (#Pd9lJMyO318a): 1440px 基準の比例拡大。
-     ルート font-size を 1440→1920 で 16px→21.33px に可変させ、
-     全 rem 値（レイアウト/文字）を比例拡大。993–1439 は下の指定で比例縮小、<993 は等倍、
-     >1920 は停止。1.1111vw = 16/1440*100。 */
+  /* ─── 画面幅と寸法（PC）───
+     寸法はすべて rem で書き、役割を 2 つに分ける（書き換えは postcss/layout-unit.cjs）。
+       文字（font-size / line-height）… rem のまま = ルートの文字サイズ
+       レイアウト（幅・高さ・余白など）… calc(N * var(--u))
+
+     画面幅ごとの動き:
+       〜992px       SP。等倍（ルート 16px、--u = 1rem）
+       993〜1439px   1440px のデザインを画面幅に合わせて全体を縮小（ルートを 1.1111vw にして、文字もレイアウトも同じ比率で縮める。
+                     デザインレビュー 6tYZdAZc8BGD。参考: iwatetown-sdgs.jp）
+       1440px〜      文字・ボタン・タグ・アイコンは 1440px の時の大きさのまま（ルート 16px）。レイアウトだけ --u で広げ、
+                     1920px で止める（デザインレビュー K8eiAa15hXFS。以前は文字も一緒に拡大していた: Pd9lJMyO318a）
+     1.1111vw = 16 / 1440 * 100。 */
   html {
     scroll-behavior: smooth;
-    font-size: clamp(1rem, 1.1111vw, 1.3333rem);
+    font-size: 100%;
+    /* レイアウト用の単位 */
+    --u: 1rem;
+    /* 文字と同じ単位の 1px（デザイン上の 1px）。px で大きさを決めているアイコンを、文字と同じ比率で縮めるために使う */
+    --fx: 0.0625rem;
   }
 
   body {
@@ -27,15 +39,49 @@
   }
 
   /* レイアウトは SP(<993px) と PC(>=993px) の2層のみ。中間レイアウトは作らない。
-     PC レイアウト(旧 desktop: の 1440px 用レイアウト含む)は tablet:(993px) に統一済み。
-     993–1439px では 1440px 設計の PC を画面幅に合わせて比例縮小する（ルート font-size を
-     1.1111vw にして rem ごと縮める。参考サイト iwatetown-sdgs.jp と同じ考え方。
-     デザインレビュー 6tYZdAZc8BGD。以前は min-width:1440px で横スクロールさせていた）。 */
+     PC レイアウト(旧 desktop: の 1440px 用レイアウト含む)は tablet:(993px) に統一済み。 */
   @media (min-width: 993px) and (max-width: 1439.98px) {
     html {
       font-size: 1.1111vw;
     }
   }
+
+  @media (min-width: 1440px) {
+    html {
+      --u: clamp(1rem, 1.1111vw, 1.3333rem);
+    }
+  }
+
+  /* 大きさを変えない部品（ボタン・タグ・入力欄・ヘッダーの中身など）。この要素と中身の寸法を、文字と同じ単位に戻す。
+     1440px 以上でもレイアウトと一緒に拡大しない */
+  .u-fixed {
+    --u: 1rem;
+  }
+
+  /* アイコン（width / height 属性を px で書いた SVG）を、文字と同じ比率で縮める。
+     属性の px のままだと、993〜1439px で全体を縮めた時にアイコンだけ縮まず、文字に対して大きく見える
+     （デザインレビュー 40Bx-eoLkF0i「本のアイコンがデザインより大きい」の原因）。
+     :where() で詳細度を 0 にして、クラスで大きさを決めている SVG には影響させない */
+  :where(svg[width='10']) { width: calc(10 * var(--fx)); }
+  :where(svg[width='12']) { width: calc(12 * var(--fx)); }
+  :where(svg[width='14']) { width: calc(14 * var(--fx)); }
+  :where(svg[width='16']) { width: calc(16 * var(--fx)); }
+  :where(svg[width='18']) { width: calc(18 * var(--fx)); }
+  :where(svg[width='20']) { width: calc(20 * var(--fx)); }
+  :where(svg[width='21']) { width: calc(21 * var(--fx)); }
+  :where(svg[width='24']) { width: calc(24 * var(--fx)); }
+  :where(svg[width='28']) { width: calc(28 * var(--fx)); }
+  :where(svg[width='32']) { width: calc(32 * var(--fx)); }
+  :where(svg[height='10']) { height: calc(10 * var(--fx)); }
+  :where(svg[height='12']) { height: calc(12 * var(--fx)); }
+  :where(svg[height='14']) { height: calc(14 * var(--fx)); }
+  :where(svg[height='16']) { height: calc(16 * var(--fx)); }
+  :where(svg[height='18']) { height: calc(18 * var(--fx)); }
+  :where(svg[height='20']) { height: calc(20 * var(--fx)); }
+  :where(svg[height='21']) { height: calc(21 * var(--fx)); }
+  :where(svg[height='24']) { height: calc(24 * var(--fx)); }
+  :where(svg[height='28']) { height: calc(28 * var(--fx)); }
+  :where(svg[height='32']) { height: calc(32 * var(--fx)); }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-mincho font-normal;
@@ -109,15 +155,23 @@
     scale: 1.07;
   }
   /* 表示中だけ付く（MotionProvider が出し終わったら外す）。要素自身のホバー用トランジションを上書きし続けないため */
+  /* transform 以降は要素自身のホバー用（写真の拡大 0.8 秒・色の切り替え 0.4 秒）。ここで transition を上書きする間も
+     ホバーが効くよう同じ値を並べる。無いと、表示演出の最中（出てから 1.6〜4.6 秒）にホバーした時だけ
+     写真が一瞬で拡大して「ガクッ」と動く（デザインレビュー YmPyCvL4MyN-） */
   html.motion-ready main .m-anim {
     transition:
       opacity 0.9s var(--ease-fade),
-      scale 1.4s var(--ease-soft);
+      scale 1.4s var(--ease-soft),
+      transform 0.8s var(--ease-soft),
+      color 0.4s var(--ease-soft),
+      background-color 0.4s var(--ease-soft),
+      border-color 0.4s var(--ease-soft);
   }
   html.motion-ready main img.m-large.m-anim {
     transition:
       opacity 0.9s var(--ease-fade),
-      scale 4.2s var(--ease-soft);
+      scale 4.2s var(--ease-soft),
+      transform 0.8s var(--ease-soft);
   }
 
   /* ヒーロー写真の Ken Burns（表示中にゆっくり引いていく。参考: notahotel / hachi-to-waltz） */
@@ -229,16 +283,24 @@
     }
   }
 
-  /* Button L: 18px, lineHeight 1, letterSpacing ~0 */
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3 bg-accent-blue text-white font-gothic font-medium text-lg leading-none tracking-normal rounded-full transition-opacity hover:opacity-80;
+  /* ─── 文字入りの CTA ボタン（アウトライン）─── Figma Button-secondary 4211:26046
+     見た目は 2 つのクラスの組み合わせで決める。ページ側で border や hover を個別に書かない。
+       .btn-cta           … 寸法（高さ 44px・左右 24px・文字 16px・アイコンとの間隔 4px）と、文字の上下位置の補正
+       .btn-outline-fill  … 枠線。カード全体がリンクの時用（親の group のホバーで塗りに変わる）
+       .btn-outline-hover … 枠線。ボタン自体がリンクの時用（ボタンのホバーで塗りに変わる）
+     ホバー時も枠線はダークグリーンのまま（塗りと同じ色。デザインレビュー RGWgiMySGZ5O）。 */
+  .btn-cta {
+    @apply inline-flex items-center justify-center gap-1 h-[2.75rem] px-6 text-[1rem] leading-none whitespace-nowrap;
+  }
+  /* 文字入りのボタン・チップ共通: ゴシック体の字面は行の中央より下に寄って見えるため、下の余白を 2px 足して
+     文字を上下の中央に見せる（デザインレビュー c0t3Fc4dIIp_）。高さが決まっているボタンでは文字が 1px 上がる */
+  .btn-cta,
+  .btn-label-fix {
+    padding-bottom: 0.125rem;
   }
 
-  /* outline→fill セカンダリボタン: 「ストーリーを読む」等で使用（Figma Button Secondary 4211:26046）。
-     枠線+ダークグリーン文字 → hover(親の group) で塗り+白文字に切り替わる。
-     サイズ(高さ/padding/文字サイズ/gap)は呼び出し側で個別指定するため、ここでは含めない。 */
   .btn-outline-fill {
-    @apply border border-dark-green rounded-full font-gothic font-medium text-dark-green transition-colors group-hover:bg-dark-green group-hover:border-[rgba(252,255,247,0.3)] group-hover:text-white;
+    @apply border border-dark-green rounded-full font-gothic font-medium text-dark-green transition-colors group-hover:bg-dark-green group-hover:text-white;
   }
 
   /* Figma の「Paper」パターン塗り（450px の紙テクスチャを敷き詰め）。背景色の上・中身の下に重ねる。
@@ -282,18 +344,40 @@
 
   /* btn-outline-fill と同じ見た目で、ボタン自体のホバーでだけ反転する（カード全体がリンクでない場合用） */
   .btn-outline-hover {
-    @apply border border-dark-green rounded-full font-gothic font-medium text-dark-green transition-colors hover:bg-dark-green hover:border-[rgba(252,255,247,0.3)] hover:text-white;
+    @apply border border-dark-green rounded-full font-gothic font-medium text-dark-green transition-colors hover:bg-dark-green hover:text-white;
+  }
+  /* ─── 写真・タイトル・ボタンが別々のリンクになっているカード（一覧ページの大きいカード）───
+     カード全体はリンクにしていない（空いている所を押しても移動しない）が、ホバーの見え方は全体がリンクのカードとそろえる:
+     どのリンクにホバーしても、写真が枠の中でゆっくり拡大し、ボタンがアウトライン → 塗りになる。透過はさせない
+     （デザインレビュー rRXYDd1oEuUu）。カードに .card-links、拡大させる写真（または写真を包む要素）に .card-links-photo を付ける */
+  .card-links-photo {
+    transition: transform 0.8s var(--ease-soft);
+  }
+  .card-links:has(a:hover) .card-links-photo {
+    transform: scale(1.02);
+  }
+  .card-links:has(a:hover) .btn-outline-hover {
+    @apply bg-dark-green text-white;
   }
 
-  /* 全呼び出し箇所で text-[0.875rem] leading-none px-3 py-1.5 が例外なく上書きされていたため
-     (18箇所で完全一致確認済み)、ベースクラスに統合。
-     Figma Tag (JP/Button S: Zen Kaku Gothic New Medium 14px) に合わせ font-medium(500) を指定 */
+  /* ボタン・タグは、1440px 以上でレイアウトが広がっても大きさを変えない（.u-fixed と同じ。デザインレビュー K8eiAa15hXFS） */
+  .btn-cta,
+  .btn-label-fix,
+  .btn-outline-fill,
+  .btn-outline-hover,
+  .tag,
+  .tag-dark {
+    --u: 1rem;
+  }
+
+  /* タグ。Figma Tag 4211:26218 (JP/Button S: Zen Kaku Gothic New Medium 14px)・高さ 28px。
+     下の余白を上より 2px 多くして（上 6px・下 8px）、文字を上下の中央に見せる（デザインレビュー c0t3Fc4dIIp_） */
   .tag {
-    @apply inline-flex items-center px-3 py-1.5 bg-light-blue text-dark-green font-medium text-[0.875rem] leading-none rounded-full;
+    @apply inline-flex items-center px-3 pt-1.5 pb-2 bg-light-blue text-dark-green font-medium text-[0.875rem] leading-none rounded-full;
   }
 
   .tag-dark {
-    @apply inline-flex items-center px-3 py-1.5 bg-dark-green text-white font-medium text-[0.875rem] leading-none rounded-full;
+    @apply inline-flex items-center px-3 pt-1.5 pb-2 bg-dark-green text-white font-medium text-[0.875rem] leading-none rounded-full;
   }
 
   .section-padding {

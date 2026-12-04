@@ -1,9 +1,9 @@
 /**
  * 目次の index 番目の項目（id="toc-{index}" の要素）へスクロールする。
  *
- * 飛んだ先は、画面上部に固定しているヘッダーのすぐ下に出す。ヘッダーの高さは rem で決まり
- * （PC 6.125rem / SP 3.8rem）、PC では画面幅に合わせて 1440px の 98px から 1920px の 131px まで拡大する。
- * そのため、引く量も rem で渡す（px で引いていた時は、1440px より広い画面で見出しがヘッダーの下に隠れた。高野さんのコメント）
+ * 飛んだ先は、画面上部に固定しているヘッダーのすぐ下に出す。ヘッダーの高さは文字と同じ単位で決まり
+ * （PC 6.125rem / SP 4.5rem）、993〜1439px では画面幅に合わせて縮み、1440px 以上では 98px のまま変わらない
+ * （globals.css「画面幅と寸法」）。そのため、引く量も rem で渡してルートの文字サイズで px に換算する
  */
 export function scrollToToc(index: number, offsetRem: number): void {
   const el = document.getElementById(`toc-${index}`);

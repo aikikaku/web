@@ -27,6 +27,9 @@ const STAGGER_MS = 60; // 同時に画面に入った要素同士のずらし
 const MAX_STAGGER_MS = 240;
 // 動画が再生できない（自動再生ブロック・読み込み失敗等）ときに見えないままにならないための保険
 const VIDEO_FALLBACK_MS = 2500;
+// 写真のデコード（img.decode()）が終わらない時に見えないままにならないための保険。
+// 画面に出ていない写真（切り替え式のスライドの 2 枚目以降など）で、ブラウザによっては終わらないことがある
+const DECODE_FALLBACK_MS = 1500;
 // 「ゆっくり時間が流れる」演出の対象にする大きな写真の下限（カードの小さな写真は落ち着かなくなるので対象外）
 const LARGE_MIN_W = 480;
 const LARGE_MIN_H = 280;
@@ -92,7 +95,14 @@ export default function MotionProvider() {
           const img = el instanceof HTMLImageElement ? el : el.matches('[data-motion-fade]') ? el.querySelector('img') : null;
           if (img && !(img.complete && img.naturalWidth > 0)) {
             const onReady = () => {
-              img.decode().catch(() => {}).finally(() => show(el as HTMLElement, 0));
+              let shown = false;
+              const showOnce = () => {
+                if (shown) return;
+                shown = true;
+                show(el as HTMLElement, 0);
+              };
+              img.decode().catch(() => {}).finally(showOnce);
+              setTimeout(showOnce, DECODE_FALLBACK_MS);
             };
             img.addEventListener('load', onReady, { once: true });
             img.addEventListener('error', () => show(el as HTMLElement, 0), { once: true });

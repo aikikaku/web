@@ -243,9 +243,10 @@ export default async function ForCustomerPage() {
             {features.map((feature, i) => (
               <div
                 key={feature.title}
-                // 区切り線 rgba(42,54,59,.2)。SP (Paragraph-sp 4470:15966) は最後の活動カード直下に線・下余白なし、
+                // 区切り線 rgba(42,54,59,.2)。SP (Paragraph-sp 4470:15966) は最後の活動カード（撮影サービス）の下に 64px あけて線
+                // （Figma では余白が抜けていた。デザインレビュー IE5OJ4-zrcKO / IVZjock67aZw）、
                 // PC (Paragraph 4470:15563) は pb96 の下に線
-                className={`flex flex-col tablet:flex-row gap-8 tablet:gap-[3.625rem] items-start ${i < features.length - 1 ? 'tablet:pb-24 border-b border-dark-green/20' : ''}`}
+                className={`flex flex-col tablet:flex-row gap-8 tablet:gap-[3.625rem] items-start ${i < features.length - 1 ? 'pb-16 tablet:pb-24 border-b border-dark-green/20' : ''}`}
               >
                 {/* Image (PC: テキストと 50:50, 616×461 r12 / SP: 763:508.67 r16, SP 専用トリミング) */}
                 <div className="w-full tablet:flex-1 tablet:min-w-0">

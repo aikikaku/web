@@ -305,7 +305,7 @@ export default async function HomePage() {
           <div className="relative z-10">
             <Link
               href="/contact"
-              className="flex items-center justify-center w-full h-12 rounded-full bg-cream/95 border border-cream shadow-[0_0_16px_rgba(0,0,0,0.16)] font-gothic font-medium text-base text-dark-green hover:opacity-70 transition-opacity"
+              className="btn-label-fix flex items-center justify-center w-full h-12 rounded-full bg-cream/95 border border-cream shadow-[0_0_16px_rgba(0,0,0,0.16)] font-gothic font-medium text-base text-dark-green hover:opacity-70 transition-opacity"
             >
               不動産に関するご相談はこちら
             </Link>

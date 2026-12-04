@@ -29,7 +29,7 @@ export default function ButtonPrimarySp({
 }: Props) {
   // 親要素 (px-4 など) の inner 幅に追従させるため w-full で運用
   const baseInner =
-    `flex items-center justify-center w-full h-12 rounded-full font-gothic font-medium text-[1rem] leading-none ${textColor === 'cream' ? 'text-cream' : 'text-white'} px-6 py-4`;
+    `btn-label-fix flex items-center justify-center w-full h-12 rounded-full font-gothic font-medium text-[1rem] leading-none ${textColor === 'cream' ? 'text-cream' : 'text-white'} px-6`;
 
   if (disabled) {
     return (

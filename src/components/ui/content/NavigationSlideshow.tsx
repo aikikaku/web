@@ -33,6 +33,7 @@ interface Props {
  *
  * ドット部分は [[SliderDots]](Figma「Slider Dots」)を内部利用。
  * 矢印アイコンは stroke 1.5 (Figma 4470:14108 / 4470:14806 Icon - 24px)。
+ * 矢印・ドットは操作する部品なので、1440px 以上でレイアウトが広がっても大きさを変えない（u-fixed）。
  * MoreProperties / VoiceCarousel / PropertyCarousel など複数の carousel から再利用する想定。
  */
 export default function NavigationSlideshow({
@@ -47,6 +48,8 @@ export default function NavigationSlideshow({
   variant = 'light',
 }: Props) {
   const arrowColor = variant === 'dark' ? 'text-cream' : 'text-dark-green';
+  // ホバー時は青ではなく、押せない時（Disabled）と同じグレー（20%）にする（デザインレビュー wtRLpcn7wQ0J）
+  const arrowHover = variant === 'dark' ? 'hover:text-cream/20' : 'hover:text-dark-green/20';
 
   // SP は専用 props があればそれを使い、なければ PC と同じ
   const spActive = spActivePage ?? activePage;
@@ -63,13 +66,13 @@ export default function NavigationSlideshow({
       {/* PC ナビ: 矢印 + dots(左) + すべて見る(右) を justify-between */}
       <div className="hidden tablet:flex items-center justify-between">
         {totalPages > 1 ? (
-          <div className="flex items-center gap-3">
+          <div className="u-fixed flex items-center gap-3">
             <button
               type="button"
               onClick={handlePrev}
               disabled={activePage === 0}
               aria-label="前へ"
-              className={`size-6 inline-flex items-center justify-center ${arrowColor} transition-colors hover:text-accent-blue disabled:opacity-20 disabled:cursor-not-allowed`}
+              className={`size-6 inline-flex items-center justify-center ${arrowColor} transition-colors ${arrowHover} disabled:opacity-20 disabled:cursor-not-allowed`}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                 <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -88,7 +91,7 @@ export default function NavigationSlideshow({
               onClick={handleNext}
               disabled={activePage >= totalPages - 1}
               aria-label="次へ"
-              className={`size-6 inline-flex items-center justify-center ${arrowColor} transition-colors hover:text-accent-blue disabled:opacity-20 disabled:cursor-not-allowed`}
+              className={`size-6 inline-flex items-center justify-center ${arrowColor} transition-colors ${arrowHover} disabled:opacity-20 disabled:cursor-not-allowed`}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                 <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

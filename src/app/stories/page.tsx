@@ -60,7 +60,7 @@ function StoryCardLarge({ story }: { story: Story }) {
 
       {/* PC: 既存（画像の下にテキスト） */}
       {/* カード全体はリンクにせず、写真・タイトル・ボタンだけをリンクにする（空いている所のクリックで遷移しない） */}
-      <div className="hidden tablet:flex w-full flex-col items-start">
+      <div className="card-links hidden tablet:flex w-full flex-col items-start">
         <Link
           href={`/stories/${story.id}`}
           aria-label={story.title}
@@ -70,7 +70,7 @@ function StoryCardLarge({ story }: { story: Story }) {
             image={story.thumbnail}
             alt={story.title}
             fill
-            className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
+            className="card-links-photo object-cover"
             sizes="(min-width: 1440px) 28.47vw, 410px"
           />
         </Link>
@@ -87,17 +87,18 @@ function StoryCardLarge({ story }: { story: Story }) {
               )}
             </div>
             <h3
-              className="font-mincho text-heading-32 text-dark-green line-clamp-2"
+              // 24px（Figma は 32px だが、大きいため 24px に統一。上の大きいカードだけ 32px。デザインレビュー 4FAsOLCbitTx）
+              className="font-mincho text-heading-24 text-dark-green line-clamp-2"
               style={{ fontFeatureSettings: "'palt' 1" }}
             >
-              <Link href={`/stories/${story.id}`} className="hover:opacity-70 transition-opacity">
+              <Link href={`/stories/${story.id}`}>
                 {story.title}
               </Link>
             </h3>
           </div>
           <Link
             href={`/stories/${story.id}`}
-            className="inline-flex items-center gap-1 h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none"
+            className="btn-cta btn-outline-hover"
           >
             <BookIcon />
             ストーリーを読む
@@ -113,7 +114,7 @@ function FeaturedStoryCard({ story }: { story: Story }) {
 
   return (
     // カード全体はリンクにせず、写真・タイトル・ボタンだけをリンクにする（空いている所のクリックで遷移しない）
-    <div className="w-full">
+    <div className="card-links w-full">
       {/* #22: 詳細ページのヒーローと同じレイアウト(1440px時)。画像 675×640 / テキスト左89・右60
           (Figma 4470:15360 PC / 4470:15097 SP: SP は画像→テキスト gap-30) */}
       <div className="flex flex-col tablet:flex-row gap-[1.875rem] tablet:gap-0 items-stretch">
@@ -127,7 +128,7 @@ function FeaturedStoryCard({ story }: { story: Story }) {
             image={story.thumbnail}
             alt={story.title}
             fill
-            className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
+            className="card-links-photo object-cover"
             sizes="(min-width: 1440px) 46.88vw, (max-width: 992px) 100vw, 675px"
             priority
           />
@@ -151,7 +152,7 @@ function FeaturedStoryCard({ story }: { story: Story }) {
               className="font-mincho text-[2rem] leading-[1.4] text-dark-green"
               style={{ fontFeatureSettings: "'palt' 1" }}
             >
-              <Link href={`/stories/${story.id}`} className="hover:opacity-70 transition-opacity">
+              <Link href={`/stories/${story.id}`}>
                 {story.title}
               </Link>
             </h3>
@@ -159,7 +160,7 @@ function FeaturedStoryCard({ story }: { story: Story }) {
 
           <Link
             href={`/stories/${story.id}`}
-            className="inline-flex items-center gap-2 h-[2.75rem] px-4 btn-outline-hover text-[0.875rem] leading-[1.25rem] tracking-[0.00625rem]"
+            className="inline-flex items-center gap-2 h-[2.75rem] px-4 btn-outline-hover btn-label-fix text-[0.875rem] leading-[1.25rem] tracking-[0.00625rem]"
           >
             <BookIcon size={20} />
             ストーリーを読む
@@ -293,6 +294,8 @@ export default async function StoriesPage(props: StoriesPageProps) {
             currentPage={currentPage}
             basePath="/stories"
             scrollTargetId="stories-list"
+            // SP はカードの間隔と同じ 32px（デザインレビュー g_K9Ly369Ab8）。PC は 96px のまま
+            className="mt-8 tablet:mt-24"
             searchParams={
               Object.fromEntries(
                 Object.entries(searchParams).filter(([key]) => key !== 'page')

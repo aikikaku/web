@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Select from '@/components/ui/interactive/Select';
+import CheckboxMark from '@/components/ui/interactive/CheckboxMark';
 import Toggle from '@/components/ui/interactive/Toggle';
 import {
   FORMS,
@@ -29,9 +30,17 @@ const TAB_QUERY: Record<FormKind, string> = { general: '', buy: '?category=buy',
 
 const inputClass = (hasError: boolean) =>
   `w-full px-5 py-4 bg-cream border rounded-xl font-gothic text-body-m text-dark-green placeholder:text-dark-green/30 outline-none transition-colors ${
-    hasError ? 'border-red-400 focus:border-red-400' : 'border-dark-green/20 focus:border-accent-blue'
+    // 選択中の枠はダークグリーン（青はほかのページで使っていない。デザインレビュー j_ehU9d96VPT）
+    hasError ? 'border-red-400 focus:border-red-400' : 'border-dark-green/20 focus:border-dark-green'
   }`;
 
+
+// フォームのボタン。青地 + 白文字は PC では使わない形なので、ほかのページと同じダークグリーンのアウトライン
+// （ホバーで塗り）にする（デザインレビュー fOPxe4neULbV）。幅は最低 200px
+const FORM_BUTTON = 'btn-cta btn-outline-hover min-w-[12.5rem]';
+
+// 隠した input にキーボードで移動した時、見えているチェックボックスに枠を出す
+const CHECKBOX_FOCUS = 'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-dark-green';
 
 function RequiredMark({ required }: { required: boolean }) {
   return required ? <span className="ml-2 text-body-s text-red-500">必須</span> : <span className="ml-2 text-body-s text-dark-green/50">任意</span>;
@@ -68,14 +77,15 @@ function FieldInput({
         </legend>
         <div className="grid grid-cols-1 tablet:grid-cols-2 gap-x-6 gap-y-3">
           {field.options!.map((option, i) => (
-            <label key={option} className="flex items-center gap-3 font-gothic text-body-m text-dark-green cursor-pointer">
+            <label key={option} className="group flex items-center gap-2 font-gothic text-body-m text-dark-green cursor-pointer">
               <input
                 type="checkbox"
                 id={`${field.name}-${i}`}
                 checked={picked.includes(option)}
                 onChange={(e) => onChange(e.target.checked ? [...picked, option] : picked.filter((p) => p !== option))}
-                className="w-5 h-5 shrink-0 accent-accent-blue"
+                className="peer sr-only"
               />
+              <CheckboxMark checked={picked.includes(option)} className={CHECKBOX_FOCUS} />
               {option}
             </label>
           ))}
@@ -202,7 +212,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
 
   if (status === 'sent') {
     return (
-      <div ref={screenTopRef} className="bg-light-green rounded-3xl p-8 tablet:p-16 text-center scroll-mt-28" role="status">
+      <div ref={screenTopRef} className="bg-light-green rounded-3xl p-8 tablet:p-16 text-center scroll-mt-[calc(112*var(--fx))]" role="status">
         <h2 className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green mb-6" style={{ fontFeatureSettings: "'palt' 1" }}>
           お問い合わせを受け付けました
         </h2>
@@ -222,7 +232,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
 
   if ((status === 'confirming' || status === 'sending' || status === 'failed') && confirmed) {
     return (
-      <div ref={screenTopRef} className="flex flex-col gap-8 scroll-mt-28">
+      <div ref={screenTopRef} className="flex flex-col gap-8 scroll-mt-[calc(112*var(--fx))]">
         <div className="flex flex-col gap-2">
           <h2 className="font-mincho text-heading-24 text-dark-green">入力内容の確認</h2>
           <p className="text-body-m font-gothic text-dark-green/70">以下の内容で送信します。よろしければ「送信する」を押してください。</p>
@@ -251,7 +261,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
             type="button"
             onClick={() => setStatus('editing')}
             disabled={status === 'sending'}
-            className="min-w-[12.5rem] h-14 rounded-full border border-dark-green font-gothic font-medium text-dark-green disabled:opacity-50"
+            className={`${FORM_BUTTON} disabled:opacity-50`}
           >
             入力画面に戻る
           </button>
@@ -259,7 +269,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
             type="button"
             onClick={handleSend}
             disabled={status === 'sending'}
-            className="btn-primary min-w-[12.5rem] h-14 disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${FORM_BUTTON} disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {status === 'sending' ? '送信しています…' : '送信する'}
           </button>
@@ -269,7 +279,8 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
   }
 
   return (
-    <form onSubmit={handleConfirm} noValidate className="flex flex-col gap-8">
+    // 入力欄・ボタンの寸法は、1440px 以上でレイアウトが広がっても変えない（u-fixed）
+    <form onSubmit={handleConfirm} noValidate className="u-fixed flex flex-col gap-8">
       {!property && (
         <div className="flex flex-col gap-3">
           <p className="font-gothic font-medium text-body-m text-dark-green">お問い合わせの種類</p>
@@ -304,7 +315,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <label className="flex items-center gap-3 font-gothic text-body-m text-dark-green cursor-pointer">
+        <label className="group flex items-center gap-2 font-gothic text-body-m text-dark-green cursor-pointer">
           <input
             type="checkbox"
             id="consent"
@@ -315,8 +326,9 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
             }}
             aria-invalid={!!errors.consent}
             aria-describedby={errors.consent ? 'consent-error' : undefined}
-            className="w-5 h-5 accent-accent-blue"
+            className="peer sr-only"
           />
+          <CheckboxMark checked={consent} className={CHECKBOX_FOCUS} />
           <span>
             <Link href="/privacy-policy" target="_blank" className="underline underline-offset-4 hover:opacity-60">
               プライバシーポリシー
@@ -328,7 +340,7 @@ export default function ContactForm({ initialKind, property }: ContactFormProps)
       </div>
 
       <div className="flex justify-center">
-        <button type="submit" className="btn-primary min-w-[12.5rem] h-14">
+        <button type="submit" className={FORM_BUTTON}>
           入力内容を確認する
         </button>
       </div>

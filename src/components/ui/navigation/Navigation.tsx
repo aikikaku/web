@@ -108,6 +108,25 @@ export default function Navigation() {
     setDropdownOpen(false);
   };
 
+  // SP メニューを開いている間は、後ろのページをスクロールさせない
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
+  // 画面を PC 幅に広げたら SP メニューは閉じる（スクロールを止めたままにしない）
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const mq = window.matchMedia('(min-width: 993px)');
+    const close = () => mq.matches && setMobileOpen(false);
+    mq.addEventListener('change', close);
+    return () => mq.removeEventListener('change', close);
+  }, [mobileOpen]);
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
@@ -132,10 +151,12 @@ export default function Navigation() {
       className="sticky top-0 z-50 bg-cream"
     >
       {/* ナビゲーションバー */}
-      <nav className="px-[2.8125rem] py-[1.875rem] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:py-4">
+      {/* 上下の余白 30px は文字と同じ単位（--fx）で持ち、1440px 以上でもヘッダーの高さ（98px）を変えない */}
+      <nav className="px-[2.8125rem] py-[calc(30*var(--fx))] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:py-4">
         <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="block shrink-0 transition-opacity hover:opacity-70">
+          {/* Logo。ヘッダーの中身（ロゴ・ナビの文字・項目の間隔）は、1440px 以上でも大きさを変えない（u-fixed）。
+              ヘッダーの左右の余白と最大幅だけ、ページのレイアウトと一緒に広がる */}
+          <Link href="/" className="u-fixed block shrink-0 transition-opacity hover:opacity-70">
             <Image
               src="/images/logo-dark.svg"
               alt="有限会社 アイ企画"
@@ -150,7 +171,7 @@ export default function Navigation() {
               「アイ企画を知る」以外を 40% に透過する (Figma Header Type=Open 4470:13222 の表現。
               2026-10-14 MTG でホバーにも適用)。クリック範囲は文字だけにするため項目に padding は持たせず、
               項目間 32px は gap で取る (Figma の各ボタン左右 padding 16px 相当)。 */}
-          <div className="group/nav hidden tablet:flex items-center gap-8">
+          <div className="u-fixed group/nav hidden tablet:flex items-center gap-8">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
@@ -299,9 +320,17 @@ export default function Navigation() {
         </div>
       )}
 
-      {/* Mobile menu (Figma 4211:25413 SP_nav_open 準拠: bg-light-green, px-56/py-80, gap-32) */}
+      {/* Mobile menu (Figma 4211:25413 SP_nav_open 準拠: bg-light-green, px-56/py-80, gap-32)。
+          ヘッダーの下から画面の下端までを覆い、ページの上に重ねて出す（ヘッダーの中に並べない）。
+          以前はヘッダーの中に並べていたため、開くとヘッダーが 680px に伸び、
+          - 画面の下にページが見えたまま（下に余白）になり、開いたままページがスクロールできた（デザインレビュー eGgWV_nAQSRI）
+          - その状態で別ページへ移ると、Next.js が「新しいページの先頭はもう画面内にある」と判定して先頭へ戻さず、
+            メニューが消えた後にページの途中が表示された（スクロールの自動補正が無い Safari で発生。デザインレビュー ejcKMbDAaNEZ）
+          高さは「画面の高さ − ヘッダーの高さ」。中身が収まらない時はメニューの中だけをスクロールする */}
       {mobileMenu.mounted && (
-        <div className={`tablet:hidden bg-light-green paper-texture paper-texture-light px-[3.5rem] py-[5rem] flex flex-col gap-8 ${presenceClass(mobileMenu.visible, 'duration-[400ms]')}`}>
+        <div
+          className={`tablet:hidden absolute inset-x-0 top-full h-[calc(100vh-100%)] supports-[height:100dvh]:h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain bg-light-green paper-texture paper-texture-light px-[3.5rem] py-[5rem] flex flex-col gap-8 ${presenceClass(mobileMenu.visible, 'duration-[400ms]')}`}
+        >
           {allNavItems.map((item) =>
             'children' in item && item.children ? (
               <div key={item.label} className="flex flex-col gap-4">
