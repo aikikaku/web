@@ -142,7 +142,7 @@ export default async function ForCustomerPage() {
                 fill
                 className="object-cover hidden tablet:block"
                 priority
-                sizes="675px"
+                sizes="(min-width: 1440px) 46.88vw, 675px"
               />
             </div>
           </div>
@@ -218,7 +218,7 @@ export default async function ForCustomerPage() {
       </Reveal>
 
       {/* アイ企画での物件探しの特徴 (Figma SP 4211:11803 - 左寄せ・余白調整) */}
-      <Reveal as="section" className="bg-light-green py-[3.75rem] tablet:py-24">
+      <Reveal as="section" className="bg-light-green paper-texture paper-texture-light py-[3.75rem] tablet:py-24">
         <div className="page-container">
           {/* Section heading */}
           <div className="flex flex-col gap-2 mb-6 tablet:mb-8">
@@ -243,9 +243,10 @@ export default async function ForCustomerPage() {
             {features.map((feature, i) => (
               <div
                 key={feature.title}
-                // 区切り線 rgba(42,54,59,.2)。SP (Paragraph-sp 4470:15966) は最後の活動カード直下に線・下余白なし、
+                // 区切り線 rgba(42,54,59,.2)。SP (Paragraph-sp 4470:15966) は最後の活動カード（撮影サービス）の下に 64px あけて線
+                // （Figma では余白が抜けていた。デザインレビュー IE5OJ4-zrcKO / IVZjock67aZw）、
                 // PC (Paragraph 4470:15563) は pb96 の下に線
-                className={`flex flex-col tablet:flex-row gap-8 tablet:gap-[3.625rem] items-start ${i < features.length - 1 ? 'tablet:pb-24 border-b border-dark-green/20' : ''}`}
+                className={`flex flex-col tablet:flex-row gap-8 tablet:gap-[3.625rem] items-start ${i < features.length - 1 ? 'pb-16 tablet:pb-24 border-b border-dark-green/20' : ''}`}
               >
                 {/* Image (PC: テキストと 50:50, 616×461 r12 / SP: 763:508.67 r16, SP 専用トリミング) */}
                 <div className="w-full tablet:flex-1 tablet:min-w-0">
@@ -262,7 +263,7 @@ export default async function ForCustomerPage() {
                       alt={feature.title}
                       fill
                       className="object-cover hidden tablet:block"
-                      sizes="616px"
+                      sizes="(min-width: 1440px) 42.78vw, 616px"
                     />
                   </div>
                 </div>
@@ -364,7 +365,7 @@ export default async function ForCustomerPage() {
       {/* お客様の声 (Figma 4211:11890 / 11447) */}
       {voices.contents.length > 0 && (
         // Figma PC 4470:13405 (pt96 / pb64 / 見出し→カード 64) / SP 4470:13745 (py60 / 32)
-        <Reveal as="section" className="bg-light-green py-[3.75rem] tablet:pt-24 tablet:pb-16">
+        <Reveal as="section" className="bg-light-green paper-texture paper-texture-light py-[3.75rem] tablet:pt-24 tablet:pb-16">
           <div className="px-4 tablet:px-[4.6875rem] max-w-[90rem] mx-auto mb-8 tablet:mb-16">
             <h2 className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
               お客様の声

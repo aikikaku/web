@@ -16,38 +16,64 @@ const slides = [
 const DISPLAY_MS = 4500; // 各画像の表示時間
 const FADE_MS = 1000; // クロスフェード時間
 
+// 指で横に動かした時、これより大きければスライドを切り替える
+const SWIPE_MIN_PX = 40;
+
+type Slide = { activeIndex: number; prevIndex: number | null };
+/** index 番目（範囲外は先頭・末尾へ回す）を表示中にし、今の写真を「直前」として残す */
+function show(s: Slide, index: number): Slide {
+  const next = (index + slides.length) % slides.length;
+  return next === s.activeIndex ? s : { activeIndex: next, prevIndex: s.activeIndex };
+}
+
 /**
  * SP ヒーロースライドショー (デザインレビュー VEz1nsZDWbIP)。
  * - 画像切り替えはスライドではなくクロスフェード（ふわっと）。
- * - 自動再生。右下のボタンで停止/再生できる。
- * - prefers-reduced-motion 時は自動再生せず、フェードも無効（即時切替）。
+ * - 自動再生。指で左右にスワイプするか、下のドットを押しても切り替わる（デザインレビュー mFdVGTSaj7dE「切り替わらない」）。
+ *   手で切り替えた後は、その写真を DISPLAY_MS 見せてから自動再生を続ける。
+ * - 停止ボタンは置かない（1 周が短いため。デザインレビュー mFdVGTSaj7dE）。
+ * - prefers-reduced-motion 時は自動再生せず、フェードも無効（即時切替）。スワイプとドットでは切り替えられる。
  */
 export default function HeroSlideshowSP() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  // 表示中の写真と、その直前に表示していた写真（フェードで消えていく間も拡大の動きを続けるために持つ）
+  const [{ activeIndex, prevIndex }, setSlide] = useState<Slide>({ activeIndex: 0, prevIndex: null });
   const [reduced, setReduced] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setReduced(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   }, []);
 
+  // 写真が替わるたびに数え直す（手で切り替えた直後に、すぐ次へ進まないように）
   useEffect(() => {
-    if (!playing || reduced) return;
-    timerRef.current = setInterval(() => {
-      setActiveIndex((i) => (i + 1) % slides.length);
-    }, DISPLAY_MS);
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [playing, reduced]);
+    if (reduced) return;
+    const timer = setTimeout(() => setSlide((s) => show(s, s.activeIndex + 1)), DISPLAY_MS);
+    return () => clearTimeout(timer);
+  }, [activeIndex, reduced]);
 
-  const goTo = (index: number) => setActiveIndex(index);
+  const goTo = (index: number) => setSlide((s) => show(s, index));
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    // 縦のスクロールは切り替えにしない
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy)) return;
+    goTo(activeIndex + (dx < 0 ? 1 : -1));
+  };
 
   return (
     // 画像→ドットの間隔は 32px (Figma 4470:14732: component→Navigation-Slideshow gap-32)
     <div className="flex flex-col gap-8 tablet:hidden">
-      <div className="relative h-[22.125rem] tablet:h-[32rem]">
+      {/* touch-pan-y: 縦のスクロールはブラウザに任せ、横の動き（スワイプ）はここで受ける */}
+      <div className="relative h-[22.125rem] tablet:h-[32rem] touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {/* 画像は右へ 16px はみ出す rounded-l-3xl コンテナ内でクロスフェード */}
         <div className="relative h-full w-full -mr-4 tablet:mr-0 rounded-l-3xl tablet:rounded-3xl overflow-hidden">
           {slides.map((src, i) => (
@@ -60,41 +86,24 @@ export default function HeroSlideshowSP() {
               }}
               aria-hidden={i === activeIndex ? undefined : true}
             >
-              <Image
-                src={src}
-                alt={`三島の風景 ${i + 1}`}
-                fill
-                className="object-cover"
-                priority={i === 0}
-                sizes="100vw"
-              />
+              {/* 表示中の写真はゆっくり引いていく（Ken Burns）。表示のたびに最初から。
+                  消えていく写真にも付けたままにする（切り替えの瞬間に外すと、拡大率が 1.06 → 1 に一瞬で戻り、写真が縮んで見える。PC の HeroSets と同じ扱い） */}
+              <div className={`absolute inset-0 ${(i === activeIndex || i === prevIndex) && !reduced ? 'ken-burns' : ''}`}>
+                <Image
+                  src={src}
+                  alt={`三島の風景 ${i + 1}`}
+                  fill
+                  className="object-cover"
+                  // 2・3 枚目も最初から読み込む（遅延読み込みだと、切り替わった時にまだ届いておらず空の枠が出ることがある）
+                  priority={i === 0}
+                  loading={i === 0 ? undefined : 'eager'}
+                  // PC（993px 以上）ではこの部品は表示しない。最小の画像だけを取らせ、画面幅いっぱいの写真を 3 枚読み込ませない
+                  sizes="(min-width: 993px) 1px, 100vw"
+                />
+              </div>
             </div>
           ))}
         </div>
-
-        {/* 再生/停止ボタン: component frame 右端 0px / bottom 12px（Figma 4211:10610 のアイコン位置を踏襲） */}
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? '自動再生を停止' : '自動再生を再生'}
-          aria-pressed={playing}
-          className="absolute right-3 bottom-3 size-6 inline-flex items-center justify-center active:scale-95 transition-transform"
-          style={{ filter: 'drop-shadow(0 0 8px rgba(0,0,0,0.16))' }}
-        >
-          <svg viewBox="0 0 24 24" fill="none" className="size-full">
-            <circle cx="12" cy="12" r="12" className="fill-cream" fillOpacity="0.5" />
-            {playing ? (
-              // 一時停止（2本線）
-              <g fill="#27333B">
-                <rect x="9" y="8" width="2" height="8" rx="1" />
-                <rect x="13" y="8" width="2" height="8" rx="1" />
-              </g>
-            ) : (
-              // 再生（三角）
-              <path d="M10 8.5v7l6-3.5-6-3.5Z" fill="#27333B" />
-            )}
-          </svg>
-        </button>
       </div>
 
       {/* dots */}

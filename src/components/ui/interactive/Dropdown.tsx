@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { usePresence, presenceClass } from '@/lib/usePresence';
+import { endNavigation } from '@/lib/navigation';
+import CheckboxMark from '@/components/ui/interactive/CheckboxMark';
 
 interface DropdownProps {
   label: string;
@@ -35,6 +38,7 @@ export default function Dropdown({
   widthClassName = 'w-full tablet:w-[22.5rem]',
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const list = usePresence(isOpen, 200);
   const ref = useRef<HTMLDivElement>(null);
 
   // 開いている時の外側クリックは「閉じるだけ」にする。閉じるつもりで空いている所をクリックしても、
@@ -44,8 +48,10 @@ export default function Dropdown({
     function swallowClick(e: MouseEvent) {
       e.preventDefault();
       e.stopPropagation();
+      // リンクの上だった時、NavigationProgress は先に「移動が始まった」と記録している。移動はしないので取り消す
+      endNavigation();
     }
-    function handleMouseDown(e: MouseEvent) {
+    function handleMouseDown(e: Event) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setIsOpen(false);
         document.addEventListener('click', swallowClick, { capture: true, once: true });
@@ -53,8 +59,9 @@ export default function Dropdown({
         setTimeout(() => document.removeEventListener('click', swallowClick, { capture: true }), 600);
       }
     }
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    // pointerdown: iOS は、押せる要素以外をタップしても mousedown を出さないことがある
+    document.addEventListener('pointerdown', handleMouseDown);
+    return () => document.removeEventListener('pointerdown', handleMouseDown);
   }, [isOpen]);
 
   const hasSelection = selected.length > 0;
@@ -66,12 +73,13 @@ export default function Dropdown({
 
   return (
     <div className={`relative ${widthClassName}`} ref={ref}>
+      {/* 入力欄と選択肢の寸法は、1440px 以上でも変えない（幅だけ親に合わせて広がる） */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        className={`w-full h-[3.5rem] px-4 border border-dark-green rounded-lg font-gothic font-medium text-[1rem] flex items-center justify-between gap-2 cursor-pointer transition-colors ${triggerBg}`}
+        className={`u-fixed w-full h-[3.5rem] px-4 border border-dark-green rounded-lg font-gothic font-medium text-[1rem] flex items-center justify-between gap-2 cursor-pointer transition-colors ${triggerBg}`}
       >
         {/* placeholder or selected chips */}
         {hasSelection ? (
@@ -130,10 +138,10 @@ export default function Dropdown({
         </svg>
       </button>
 
-      {isOpen && (
+      {list.mounted && (
         <div
           role="listbox"
-          className="absolute top-[4rem] left-0 w-full bg-cream rounded-lg shadow-[0_0_8px_rgba(0,0,0,0.16)] z-20 px-6 py-4"
+          className={`u-fixed absolute top-[4rem] left-0 w-full bg-cream rounded-lg shadow-[0_0_8px_rgba(0,0,0,0.16)] z-20 px-6 py-4 ${presenceClass(list.visible, 'duration-200')}`}
         >
           {/* 「すべて」行: 選択ゼロ（＝絞り込みなし）の時にチェック表示。クリックで全解除 (#66) */}
           {onClear && (
@@ -146,23 +154,7 @@ export default function Dropdown({
               }}
               className="group flex items-center gap-2 h-[2.5rem] w-[calc(100%+1.5rem)] -mx-3 px-3 rounded-md text-left cursor-pointer transition-colors hover:bg-light-green"
             >
-              <span
-                className={`size-[1.125rem] shrink-0 inline-flex items-center justify-center rounded-[0.1875rem] border ${
-                  selected.length === 0 ? 'bg-dark-green border-dark-green' : 'bg-transparent border-dark-green/40 group-hover:border-dark-green'
-                }`}
-              >
-                {selected.length === 0 && (
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path
-                      d="M2.5 6L5 8.5L9.5 3.5"
-                      stroke="white"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-              </span>
+              <CheckboxMark checked={selected.length === 0} />
               <span className="font-gothic font-medium text-body-m text-black">
                 すべて
               </span>
@@ -179,23 +171,7 @@ export default function Dropdown({
                 onClick={() => onToggle(option.value)}
                 className="group flex items-center gap-2 h-[2.5rem] w-[calc(100%+1.5rem)] -mx-3 px-3 rounded-md text-left cursor-pointer transition-colors hover:bg-light-green"
               >
-                <span
-                  className={`size-[1.125rem] shrink-0 inline-flex items-center justify-center rounded-[0.1875rem] border ${
-                    checked ? 'bg-dark-green border-dark-green' : 'bg-transparent border-dark-green/40 group-hover:border-dark-green'
-                  }`}
-                >
-                  {checked && (
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                      <path
-                        d="M2.5 6L5 8.5L9.5 3.5"
-                        stroke="white"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
+                <CheckboxMark checked={checked} />
                 <span className="font-gothic font-medium text-body-m text-black">
                   {option.label}
                 </span>

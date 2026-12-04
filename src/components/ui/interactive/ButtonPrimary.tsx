@@ -34,7 +34,7 @@ export default function ButtonPrimary({
     return (
       <span
         aria-disabled="true"
-        className={`inline-flex items-center justify-between w-[11.625rem] font-gothic font-medium text-[1.125rem] leading-none tracking-[0.00112rem] ${textColor} cursor-not-allowed ${className ?? ''}`}
+        className={`u-fixed inline-flex items-center justify-between w-[11.625rem] font-gothic font-medium text-[1.125rem] leading-none tracking-[0.00112rem] ${textColor} cursor-not-allowed ${className ?? ''}`}
       >
         <span className="px-6 py-[0.8125rem] whitespace-nowrap opacity-40">{label}</span>
         <Arrow variant="disabled" />
@@ -45,7 +45,7 @@ export default function ButtonPrimary({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center justify-between w-[11.625rem] font-gothic font-medium text-[1.125rem] leading-none tracking-[0.00112rem] ${textColor} active:scale-95 transition-transform ${className ?? ''}`}
+      className={`u-fixed group inline-flex items-center justify-between w-[11.625rem] font-gothic font-medium text-[1.125rem] leading-none tracking-[0.00112rem] ${textColor} active:scale-95 transition-transform ${className ?? ''}`}
     >
       <span className="px-6 py-[0.8125rem] whitespace-nowrap transition-opacity group-hover:opacity-60">
         {label}

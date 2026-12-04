@@ -27,11 +27,12 @@ export default function Select({ id, value, options, onChange, placeholder = '�
 
   useEffect(() => {
     if (!open) return;
-    function handleMouseDown(e: MouseEvent) {
+    function handleMouseDown(e: Event) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    // pointerdown: iOS は、押せる要素以外をタップしても mousedown を出さないことがある
+    document.addEventListener('pointerdown', handleMouseDown);
+    return () => document.removeEventListener('pointerdown', handleMouseDown);
   }, [open]);
 
   function openList() {
@@ -84,7 +85,7 @@ export default function Select({ id, value, options, onChange, placeholder = '�
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleKeyDown}
         className={`w-full flex items-center justify-between gap-3 px-5 py-4 bg-cream border rounded-xl font-gothic text-body-m text-left outline-none transition-colors ${
-          invalid ? 'border-red-400' : open ? 'border-accent-blue' : 'border-dark-green/20 hover:border-dark-green/40 focus-visible:border-accent-blue'
+          invalid ? 'border-red-400' : open ? 'border-dark-green' : 'border-dark-green/20 hover:border-dark-green/40 focus-visible:border-dark-green'
         }`}
       >
         <span className={value ? 'text-dark-green' : 'text-dark-green/30'}>{value || placeholder}</span>

@@ -1,6 +1,13 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // hover: / group-hover: は、ホバーできる端末（マウス・トラックパッド）だけに効かせる。
+  // タッチ端末はタップした要素に :hover が残り続けるため、ページ送りやカルーセルの矢印が
+  // 「押せない時と同じグレー」のまま残ったり、アウトラインのボタンが塗りのまま残ったりする
+  // （実測: SP でページ送りの「次へ」をタップした後、矢印が 20% のグレーのまま）
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -8,6 +15,14 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // ホバー等の切り替えを既定 150ms → 400ms に（「パキッと」した印象をやわらげる）。
+      // カーブは表示演出と同じ expo-out 系（globals.css の --ease-soft）に統一
+      transitionDuration: {
+        DEFAULT: '400ms',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
       colors: {
         'dark-green': '#2a363b',
         'cream': '#fcfff7',

@@ -16,9 +16,9 @@ export default function PropertySummary({ property }: { property: Property }) {
   return (
     <div className="bg-light-green rounded-[2rem] p-6 flex flex-col gap-4">
       <p className="font-gothic font-medium text-body-s text-dark-green/70">お問い合わせの物件</p>
-      <Link href={`/properties/${property.id}`} className="flex tablet:flex-col gap-4 hover:opacity-70 transition-opacity">
+      <Link href={`/properties/${property.id}`} className="group flex tablet:flex-col gap-4">
         <div className="relative w-28 tablet:w-full shrink-0 aspect-[4/3] rounded-xl overflow-hidden">
-          <CmsImage image={property.mainImage} alt={property.title} fill className="object-cover" sizes="(max-width: 992px) 112px, 360px" />
+          <CmsImage image={property.mainImage} alt={property.title} fill className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]" sizes="(max-width: 992px) 112px, 360px" />
         </div>
         <div className="flex flex-col gap-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2">

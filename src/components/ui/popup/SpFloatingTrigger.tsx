@@ -16,7 +16,7 @@ export default function SpFloatingTrigger({ onClick, visible, ariaLabel, childre
     <button
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-[#f4faf0] border border-dark-green/10 rounded-full w-[21.375rem] h-14 transition-opacity duration-300 ${
+      className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-[#f4faf0] border border-dark-green/10 rounded-full w-[21.375rem] max-w-[calc(100vw-2rem)] h-14 transition-opacity duration-300 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       } ${className}`}
     >

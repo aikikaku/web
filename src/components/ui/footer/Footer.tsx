@@ -44,7 +44,7 @@ export default function Footer() {
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
 
   return (
-    <footer className="bg-dark-green text-white">
+    <footer className="bg-dark-green text-white paper-texture">
       {/* Mobile: single column, px-4, pt-16, pb-8 */}
       {/* Desktop: two columns side-by-side, px-[4.6875rem], py-[6rem] */}
       <div className="px-4 pt-16 pb-8 tablet:px-[4.6875rem] tablet:py-[6rem] max-w-[90rem] mx-auto">
@@ -142,7 +142,7 @@ export default function Footer() {
                 href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center border border-white rounded-full px-4 pt-0.5 pb-1 text-xs text-white leading-[1.8] hover:opacity-70 transition-opacity"
+                className="u-fixed inline-flex items-center justify-center border border-white rounded-full px-4 pt-0.5 pb-1 text-xs text-white leading-[1.8] hover:opacity-70 transition-opacity"
               >
                 Google Maps
               </a>
@@ -176,11 +176,14 @@ export default function Footer() {
           {/* Left: Logo + Company info */}
           <div className="flex flex-col justify-between self-stretch">
             <Link href="/" className="block transition-opacity hover:opacity-70">
+              {/* 大きさは文字と同じ単位で持つ（px のままだと、993〜1439px で全体を縮めた時にロゴだけ縮まない）。
+                  1440px 以上ではヘッダーのロゴと同じく大きさを変えない */}
               <Image
                 src="/images/logo-white.svg"
                 alt="有限会社 アイ企画"
                 width={283}
                 height={46}
+                className="w-[calc(283*var(--fx))] h-auto"
               />
             </Link>
             <div className="flex flex-col gap-1">
@@ -192,7 +195,7 @@ export default function Footer() {
                   href="https://maps.app.goo.gl/mXHkwJVthkgMEsu19"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center border border-white rounded-full px-4 pt-0.5 pb-1 text-xs text-white leading-[1.8] hover:opacity-70 transition-opacity"
+                  className="u-fixed inline-flex items-center justify-center border border-white rounded-full px-4 pt-0.5 pb-1 text-xs text-white leading-[1.8] hover:opacity-70 transition-opacity"
                 >
                   Google Maps
                 </a>

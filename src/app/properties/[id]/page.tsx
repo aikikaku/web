@@ -296,7 +296,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     <div className="tablet:hidden pb-6">
                       <a
                         href="#property-detail-body"
-                        className="inline-flex items-center justify-center gap-1 h-[2.75rem] px-6 border border-dark-green rounded-full font-gothic font-medium text-[1rem] leading-none text-dark-green transition-colors hover:bg-dark-green hover:text-white"
+                        className="btn-cta btn-outline-hover"
                       >
                         詳しく見る
                         <ScrollDownIcon />
@@ -325,7 +325,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                   <div className="hidden tablet:block">
                     <a
                       href="#property-detail-body"
-                      className="inline-flex items-center justify-center gap-1 h-[2.75rem] px-6 border border-dark-green rounded-full font-gothic font-medium text-[1rem] leading-none text-dark-green transition-colors hover:bg-dark-green hover:text-white"
+                      className="btn-cta btn-outline-hover"
                     >
                       詳しく見る
                       <ScrollDownIcon />
@@ -342,11 +342,11 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
       <PageNavSp items={tocItems} />
 
       {/* メインコンテンツ - 2カラムレイアウト。id は ヒーローカード「物件詳細」ボタンのアンカー先 */}
-      <section id="property-detail-body" data-mobile-toc-start className="px-4 tablet:pl-[2.8125rem] tablet:pr-[4.6875rem] py-16 tablet:py-24 max-w-[90rem] mx-auto scroll-mt-20">
+      <section id="property-detail-body" data-mobile-toc-start className="px-4 tablet:pl-[2.8125rem] tablet:pr-[4.6875rem] py-16 tablet:py-24 max-w-[90rem] mx-auto scroll-mt-[calc(80*var(--fx))]">
         <div className="flex flex-col tablet:flex-row gap-8 tablet:gap-0 tablet:justify-between">
           {/* 左サイドバー - 目次ナビ（PC のみ、SP では floating bar） */}
           <aside className="hidden tablet:block w-[20.1875rem] shrink-0">
-            <div className="bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem] sticky top-[7.5rem]">
+            <div className="bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem] sticky top-[calc(120*var(--fx))]">
               <TocNav items={tocItems} />
             </div>
           </aside>
@@ -458,8 +458,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     image={property.story.thumbnail}
                     alt={property.story.title}
                     fill
-                    className="object-cover transition-transform group-hover:scale-[1.02]"
-                    sizes="352px"
+                    className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
+                    sizes="(min-width: 1440px) 24.44vw, 352px"
                   />
                 )}
               </div>
@@ -484,7 +484,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                   </div>
                 </div>
                 {/* button-secondary: ストーリーを読む */}
-                <span className="inline-flex items-center gap-1 h-[2.75rem] px-6 btn-outline-fill text-[1rem] leading-none w-fit">
+                <span className="btn-cta btn-outline-fill w-fit">
                   <BookIcon />
                   ストーリーを読む
                 </span>

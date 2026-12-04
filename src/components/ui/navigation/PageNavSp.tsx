@@ -4,7 +4,9 @@ import { useState, useEffect } from 'react';
 import SpFloatingTrigger from '@/components/ui/popup/SpFloatingTrigger';
 import SpModalBackdrop from '@/components/ui/popup/SpModalBackdrop';
 import SpModalCloseButton from '@/components/ui/popup/SpModalCloseButton';
+import { usePresence, presenceClass } from '@/lib/usePresence';
 import { scrollToToc } from '@/lib/tocScroll';
+import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
 interface Props {
   items: string[];
@@ -17,6 +19,8 @@ interface Props {
  */
 export default function PageNavSp({ items }: Props) {
   const [isOpen, setIsOpen] = useState(false);
+  // 開く時も閉じる時もふわっと（背景とパネルを一緒にフェード）
+  const modal = usePresence(isOpen, 300);
   const [showBar, setShowBar] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -58,14 +62,11 @@ export default function PageNavSp({ items }: Props) {
     };
   }, [items]);
 
-  const open = () => {
-    setIsOpen(true);
-    document.body.style.overflow = 'hidden';
-  };
-  const close = () => {
-    setIsOpen(false);
-    document.body.style.overflow = '';
-  };
+  const open = () => setIsOpen(true);
+  const close = () => setIsOpen(false);
+  // 開いている間は後ろをスクロールさせない。開いたまま別のページへ移った時・PC 幅に広げた時も解除する
+  useBodyScrollLock(isOpen);
+  useCloseOnDesktopWidth(isOpen, close);
 
   const handleClick = (index: number) => {
     close();
@@ -93,8 +94,8 @@ export default function PageNavSp({ items }: Props) {
       </SpFloatingTrigger>
 
       {/* Open: 右寄せ x ボタン + 縦リスト */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50">
+      {modal.mounted && (
+        <div className={`fixed inset-0 z-50 ${presenceClass(modal.visible)}`}>
           <SpModalBackdrop onClick={close} />
           <div className="absolute bottom-6 right-4 left-4 flex flex-col items-end gap-2">
             <SpModalCloseButton onClick={close} className="inline-flex" />

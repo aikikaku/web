@@ -43,6 +43,8 @@ export default function ContactCtaBanner({
         {/* PC: pl60 / pr30 / py96。SP: px16 / pt32 / pb60、h-425 */}
         <div className="relative flex flex-col h-[26.5625rem] tablet:h-auto px-4 pt-8 pb-[3.75rem] tablet:pl-[3.75rem] tablet:pr-[1.875rem] tablet:py-[6rem]">
           <Image src={bgImage} alt="" fill className="object-cover" />
+          {/* Figma banner-contact: 写真に Paper 40% */}
+          <div aria-hidden className="paper-overlay" />
           {/* PC gradient (4470:15577) */}
           <div
             className="absolute inset-0 hidden tablet:block"
@@ -77,7 +79,7 @@ export default function ContactCtaBanner({
                 <Link
                   key={i}
                   href={cta.href}
-                  className="group bg-cream/[0.96] rounded-full border border-cream shadow-[0px_0px_16px_0px_rgba(0,0,0,0.16)] tablet:rounded-3xl tablet:border-0 tablet:shadow-none h-12 tablet:h-auto px-6 tablet:px-[1.875rem] tablet:pt-[2.5rem] tablet:pb-[1.875rem] flex tablet:flex-col items-center justify-center tablet:gap-[1.875rem] w-full tablet:w-[16.5rem]"
+                  className="group max-tablet:pb-0.5 bg-cream/[0.96] rounded-full border border-cream shadow-[0px_0px_16px_0px_rgba(0,0,0,0.16)] tablet:rounded-3xl tablet:border-0 tablet:shadow-none h-12 tablet:h-auto px-6 tablet:px-[1.875rem] tablet:pt-[2.5rem] tablet:pb-[1.875rem] flex tablet:flex-col items-center justify-center tablet:gap-[1.875rem] w-full tablet:w-[16.5rem]"
                 >
                   <span className="font-gothic font-medium text-[1rem] tablet:text-[1.25rem] leading-none tablet:leading-[1.6] text-dark-green text-center">
                     {cta.label}

@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { CustomerVoice } from '@/types/microcms';
 import { useAccordionHeight } from '@/lib/useAccordionHeight';
 import AccordionChevron from '@/components/ui/content/AccordionChevron';
+import { usePresence, presenceClass } from '@/lib/usePresence';
+import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
 const categories = [
   { key: 'all', label: 'すべて' },
@@ -79,7 +81,7 @@ function VoiceItem({
                   alt=""
                   fill
                   className="object-cover"
-                  sizes="(min-width: 992px) 704px, 100vw"
+                  sizes="(min-width: 1440px) 48.89vw, (min-width: 992px) 704px, 100vw"
                 />
               </div>
             )}
@@ -156,7 +158,7 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
           sticky 要素が containing block の height 内に room を持って top-24 で stick する */}
       <aside className="hidden tablet:block tablet:w-[20.1875rem] shrink-0">
         {/* Figma 4470:15692: 各行 h-40、左 40px 幅の列の中央に 10px の丸、テキスト 16px/1.5 */}
-        <div className="sticky top-24 bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
+        <div className="sticky top-[calc(96*var(--fx))] bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
           <nav className="flex flex-col">
             {categories.map((cat) => {
               const isActive = activeCategory === cat.key;
@@ -171,7 +173,7 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
                 >
                   <span className="w-10 h-full flex items-center justify-center shrink-0">
                     <span
-                      className={`w-[0.625rem] h-[0.625rem] rounded-full transition-colors ${
+                      className={`u-fixed w-[0.625rem] h-[0.625rem] rounded-full transition-colors ${
                         isActive ? 'bg-dark-green' : 'bg-dark-green/40'
                       }`}
                     />
@@ -243,6 +245,8 @@ function MobileVoiceFilter({
   onSelect: (key: CategoryKey) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  // 開く時も閉じる時もふわっと（背景とパネルを一緒にフェード）
+  const modal = usePresence(isOpen, 300);
   const [showBar, setShowBar] = useState(false);
   const [draftKey, setDraftKey] = useState<CategoryKey>(activeKey);
 
@@ -276,12 +280,11 @@ function MobileVoiceFilter({
   const open = () => {
     setDraftKey(activeKey);
     setIsOpen(true);
-    document.body.style.overflow = 'hidden';
   };
-  const close = () => {
-    setIsOpen(false);
-    document.body.style.overflow = '';
-  };
+  const close = () => setIsOpen(false);
+  // 開いている間は後ろをスクロールさせない。開いたまま別のページへ移った時・PC 幅に広げた時も解除する
+  useBodyScrollLock(isOpen);
+  useCloseOnDesktopWidth(isOpen, close);
   const apply = () => {
     onSelect(draftKey);
     close();
@@ -293,7 +296,7 @@ function MobileVoiceFilter({
       <button
         type="button"
         onClick={open}
-        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 inline-flex items-center bg-cream border border-dark-green/10 rounded-full pl-10 pr-5 py-2 shadow-[0_-1px_4px_rgba(0,0,0,0.1)] w-[21.375rem] h-14 transition-opacity duration-300 ${showBar ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 inline-flex items-center bg-cream border border-dark-green/10 rounded-full pl-10 pr-5 py-2 shadow-[0_-1px_4px_rgba(0,0,0,0.1)] w-[21.375rem] max-w-[calc(100vw-2rem)] h-14 transition-opacity duration-300 ${showBar ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         aria-label="カテゴリを絞り込む"
       >
         <span className="flex-1 text-center font-gothic font-medium text-body-s text-dark-green">
@@ -312,8 +315,8 @@ function MobileVoiceFilter({
       </button>
 
       {/* Open: 全画面モーダル (Figma 4211:12157) */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50">
+      {modal.mounted && (
+        <div className={`fixed inset-0 z-50 ${presenceClass(modal.visible)}`}>
           <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={close} />
           <div className="absolute inset-0 flex items-center justify-center px-6 py-12">
             <div className="flex flex-col items-end gap-2 w-full max-w-[21.375rem]">
@@ -343,7 +346,7 @@ function MobileVoiceFilter({
                           className="flex items-center gap-3 h-10 w-full text-left"
                         >
                           <span
-                            className={`size-[0.625rem] rounded-full shrink-0 transition-colors ${
+                            className={`u-fixed size-[0.625rem] rounded-full shrink-0 transition-colors ${
                               isActive ? 'bg-dark-green' : 'bg-dark-green/40'
                             }`}
                           />
