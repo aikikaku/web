@@ -476,14 +476,28 @@
   }
 
   /* 縦長の写真は切り抜かず、img の width・height 属性の縦横比のまま出す（高野さんのコメント）。
-     PC は本文の幅いっぱいだと高さが 1,000px を超えるので、幅を 6 割にして中央に置く。
-     キャプションも写真の左端にそろえる（左右の余白は 2 割ずつ） */
-  .rich-content img.rich-portrait {
-    @apply tablet:w-[60%] tablet:mx-auto;
+     SP は横幅いっぱい。PC は本文の左端にそろえ、高さを横長の写真（本文の幅 × 509/763。1440px で 490px）と
+     同じにする。幅は写真の縦横比から決まる。キャプションの位置は横長の写真と同じ（我妻さんの指示）。
+     本文の幅は .rich-content を container にして cqw で取る。cqw が使えないブラウザは幅 6 割で出す。
+     .rich-portrait-frame はスタッフインタビューの写真の枠（next/image の fill を入れた div） */
+  .rich-content {
+    container-type: inline-size;
   }
 
-  .rich-content figure:has(> img.rich-portrait) + p:has(> em:only-child) {
-    @apply tablet:ml-[20%];
+  @media (min-width: 993px) {
+    .rich-content img.rich-portrait,
+    .rich-content .rich-portrait-frame {
+      width: 60%;
+    }
+
+    @supports (height: 1cqw) {
+      .rich-content img.rich-portrait,
+      .rich-content .rich-portrait-frame {
+        width: auto;
+        max-width: 100%;
+        height: calc(100cqw * 509 / 763);
+      }
+    }
   }
 
   /* 画像キャプション: img の直後の em を含む p (Figma SP Image + Caption-sp: gap-4, pl-8, pb-8, text-12 dark-green regular /
