@@ -35,6 +35,10 @@ function VoiceItem({
 }) {
   const open = isOpen;
   const { contentRef, maxHeight } = useAccordionHeight(open, [voice.content, voice.image]);
+  // Figma は見出しが一言、下の行が名前。見出しが空の時は名前を見出しに出すので、下の行では名前を繰り返さない
+  // （microCMS の 55 件中 49 件は見出しが空で、名前が 2 回並んでいた）
+  const place = [voice.location, voice.propertyType].filter(Boolean).join(' / ');
+  const subline = [voice.title ? voice.customerName : '', place].filter(Boolean).join('　');
 
   // Figma 4211:11537: 質問アコーディオン (FaqAccordion) と同パターン
   // border-b + py-6 + smooth max-h transition (duration-500 ease-in-out)
@@ -53,11 +57,7 @@ function VoiceItem({
           <p className="font-gothic font-medium text-body-m text-dark-green tablet:text-black">
             {voice.title || voice.customerName}
           </p>
-          <p className="font-gothic font-medium text-body-s text-dark-green/60">
-            {voice.customerName}
-            {voice.location && `　${voice.location}`}
-            {voice.propertyType && ` / ${voice.propertyType}`}
-          </p>
+          {subline && <p className="font-gothic font-medium text-body-s text-dark-green/60">{subline}</p>}
         </div>
         <AccordionChevron isOpen={open} className="mt-0.5" />
       </button>
