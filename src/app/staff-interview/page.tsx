@@ -10,8 +10,10 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
 import { getStaffInterview } from '@/lib/microcms/queries';
 import {
+  isPortraitImage,
   staffInterviewFromCms,
   type StaffInterviewArticle,
+  type StaffInterviewImage,
   type StaffInterviewQuote,
   type StaffInterviewSpeaker,
 } from '@/lib/staffInterview';
@@ -56,7 +58,7 @@ const articleSections: ArticleSection[] = [
       '誰かが新しい店を始めれば、昔から街にいる人たちが受け入れ、若い世代の挑戦を面白がり、ときには世話を焼きながら見守る。',
       '新しいものを拒むのでも、ただ流行を追いかけるのでもない。\nそんな人と人との距離感が、この街には残っている。',
     ],
-    image: '/images/staff-interview/photo-body-1.jpg',
+    image: { url: '/images/staff-interview/photo-body-1.jpg' },
   },
   {
     heading: '中途半端だからこその、豊かさ。',
@@ -81,7 +83,7 @@ const articleSections: ArticleSection[] = [
       { speaker: 'daichi', text: '基本的には、お客さんファーストです。それが巡り巡って次の出会い、仕事にもつながっていくと思っているので' },
       '目先の利益よりも、その先にある生活を考える。\nそれが、アイ企画の仕事の根底にあるように感じた。',
     ],
-    image: '/images/staff-interview/photo-body-2.jpg',
+    image: { url: '/images/staff-interview/photo-body-2.jpg' },
   },
   {
     heading: '残せるものは残し、使えるものは使う。',
@@ -199,6 +201,48 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/**
+ * 本文の写真。横長・正方形・寸法が分からない写真は今までどおり 763:509 に切り抜く。
+ * 縦長（microCMS の height > width）は、物件・暮らしを知るの本文と同じく、
+ * スマホは横幅いっぱい、PC は本文の幅の 6 割で中央、元の縦横比のまま出す。
+ */
+function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
+  if (isPortraitImage(image)) {
+    return (
+      <div className="w-full tablet:w-[60%] tablet:mx-auto mb-8 tablet:mb-12">
+        <div
+          className="relative w-full overflow-hidden rounded-2xl tablet:rounded-3xl"
+          style={{ aspectRatio: `${image.width} / ${image.height}` }}
+        >
+          {/* rich-portrait を付けて、.rich-content img の 763:509 切り抜きをこの img には当てない */}
+          <CmsImage
+            image={image}
+            alt=""
+            fill
+            className="object-cover rich-portrait"
+            // 横長の写真（本文の幅 51.0vw / 734px）の 6 割
+            sizes="(min-width: 1440px) 30.6vw, (min-width: 992px) 440px, 100vw"
+            quality={90}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full aspect-[763/509] rounded-2xl tablet:rounded-3xl overflow-hidden mb-8 tablet:mb-12">
+      <CmsImage
+        image={image}
+        alt=""
+        fill
+        className="object-cover"
+        sizes="(min-width: 1440px) 51.0vw, (min-width: 992px) 734px, 100vw"
+        quality={90}
+      />
+    </div>
+  );
+}
+
 /** 句の途中で改行されないよう、句ごとに inline-block で並べる（幅が足りない句だけ中で折り返す） */
 function BreakPhrases({ phrases }: { phrases: string[] }) {
   return (
@@ -313,18 +357,7 @@ export default async function StaffInterviewPage() {
                       <QuoteBubble key={pIdx} quote={paragraph} />
                     ),
                   )}
-                  {section.image && (
-                    <div className="relative w-full aspect-[763/509] rounded-2xl tablet:rounded-3xl overflow-hidden mb-8 tablet:mb-12">
-                      <CmsImage
-                        image={{ url: section.image }}
-                        alt=""
-                        fill
-                        className="object-cover"
-                        sizes="(min-width: 1440px) 51.0vw, (min-width: 992px) 734px, 100vw"
-                        quality={90}
-                      />
-                    </div>
-                  )}
+                  {section.image && <InterviewBodyPhoto image={section.image} />}
                 </div>
               ))}
             </div>

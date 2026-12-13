@@ -5,7 +5,7 @@ export { speakerFromStaff } from './richTextHtml';
 interface RichTextProps {
   content: string;
   speaker?: CommentSpeaker;
-  /** 縦長の写真を横長に切り抜かず、縦のまま出す（物件の本文で使う） */
+  /** 縦長の写真を横長に切り抜かず、縦のまま出す（物件と暮らしを知るの本文で使う） */
   keepPortrait?: boolean;
 }
 
