@@ -1,10 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { CustomerVoice } from '@/types/microcms';
 import { useAccordionHeight } from '@/lib/useAccordionHeight';
 import AccordionChevron from '@/components/ui/content/AccordionChevron';
+import SortSp from '@/components/ui/interactive/SortSp';
+import SortClearSp from '@/components/ui/interactive/SortClearSp';
+import SpFloatingTrigger from '@/components/ui/popup/SpFloatingTrigger';
+import SpModalBackdrop from '@/components/ui/popup/SpModalBackdrop';
+import SpModalCloseButton from '@/components/ui/popup/SpModalCloseButton';
+import { sortLabel } from '@/lib/filterOptions';
+import { useScrollVisibility } from '@/lib/useScrollVisibility';
 import { usePresence, presenceClass } from '@/lib/usePresence';
 import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
 
@@ -148,10 +155,24 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
     }
   };
 
+  // SP の絞り込み（PC は左の欄で各カテゴリへ移動するので、PC では全件を出したまま）
+  const [spFilter, setSpFilter] = useState<CategoryKey>('all');
+  const counts: Record<CategoryKey, number> = {
+    all: voices.length,
+    inherited: grouped.inherited.length,
+    found: grouped.found.length,
+    other: grouped.other.length,
+  };
+  const applySpFilter = (key: CategoryKey) => {
+    setSpFilter(key);
+    // 一覧の先頭から見せる（絞り込み後の一覧は短くなり、今の位置のままだと途中や一覧の外になる）
+    requestAnimationFrame(() => handleClick('all'));
+  };
+
   return (
     <div ref={containerRef} className="flex flex-col tablet:flex-row tablet:gap-8 tablet:justify-between">
-      {/* SP: floating 検索バー (Figma 4211:12143/12157) — 別コンポーネント MobileVoiceFilter で実装 */}
-      <MobileVoiceFilter activeKey={activeCategory} onSelect={handleClick} />
+      {/* SP: 下の「絞り込む」（Figma 4470:16292 / 4470:16307） */}
+      <MobileVoiceFilter selected={spFilter} counts={counts} onApply={applySpFilter} />
 
       {/* PC: 左サイドバー (sticky, scroll 連動).
           sticky の containing block を「PC では tablet:w-[20.1875rem]」「flex row stretch で tall」にすると、
@@ -200,7 +221,11 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
           const list = grouped[key];
           if (list.length === 0) return null;
           return (
-            <section key={key} id={`voice-cat-${key}`} className="tablet:pt-16 tablet:first:pt-0">
+            <section
+              key={key}
+              id={`voice-cat-${key}`}
+              className={`tablet:pt-16 tablet:first:pt-0 ${spFilter !== 'all' && spFilter !== key ? 'max-tablet:hidden' : ''}`}
+            >
               {/* Figma SP 4211:11177 はカテゴリ見出し非表示。SP 用ナビは MobileVoiceFilter (絞り込みモーダル) で代替 */}
               <h2 className="hidden tablet:block font-mincho text-[1.5rem] leading-[1.5] tracking-[0.04em] text-dark-green mb-6">
                 {cat.label}
@@ -217,6 +242,12 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
           );
         })}
 
+        {spFilter !== 'all' && counts[spFilter] === 0 && (
+          <p className="tablet:hidden font-gothic text-[1rem] text-dark-green/60 py-12">
+            このカテゴリのお客様の声はまだありません
+          </p>
+        )}
+
         {voices.length === 0 && (
           <p className="font-gothic text-[1rem] text-dark-green/60 py-12">
             まだお客様の声はありません
@@ -230,78 +261,54 @@ export default function VoiceContent({ voices }: { voices: CustomerVoice[] }) {
 }
 
 /**
- * SP 用の floating カテゴリ絞り込みボタン + モーダル。
- * Figma 4211:12143 (closed) / 4211:12157 (open) 準拠。
+ * SP 用の「絞り込む」ボタン + モーダル。Figma 4470:16292（閉じた状態）/ 4470:16307（開いた状態）。
  *
- * - bottom-4 中央に「絞り込む + filter icon」のピル
- * - クリックで全画面モーダル表示 → カテゴリ radio リスト + 「絞り込み」ボタン + ×
- * - 「絞り込み」 = 選択カテゴリへ smooth scroll、× = キャンセル
+ * - 下の中央に「絞り込む」のピル。押すとカテゴリ（すべて / 不動産を継承した方 / 不動産を見つけた方 / その他）を選ぶモーダル
+ * - 「絞り込み」で、選んだカテゴリのお客様の声だけを一覧に出す（我妻さんの指示。以前はその位置へスクロールするだけで、
+ *   SP はカテゴリの見出しを出さないため、どこからが選んだカテゴリか分からなかった）。× は選択を「すべて」に戻す
+ * - ピル・モーダルの殻・「絞り込み」「×」は、物件・暮らしを知るの SP 絞り込みと同じ部品
  */
 function MobileVoiceFilter({
-  activeKey,
-  onSelect,
+  selected,
+  counts,
+  onApply,
 }: {
-  activeKey: CategoryKey;
-  onSelect: (key: CategoryKey) => void;
+  selected: CategoryKey;
+  counts: Record<CategoryKey, number>;
+  onApply: (key: CategoryKey) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  // 開く時も閉じる時もふわっと（背景とパネルを一緒にフェード）
-  const modal = usePresence(isOpen, 300);
-  const [showBar, setShowBar] = useState(false);
-  const [draftKey, setDraftKey] = useState<CategoryKey>(activeKey);
+  const [draftKey, setDraftKey] = useState<CategoryKey>(selected);
+  // [data-voice-filter-start] が画面に入ってから [data-voice-filter-end] を抜けるまでの間だけピルを出す
+  const showBar = useScrollVisibility('[data-voice-filter-start]', '[data-voice-filter-end]');
 
-  // /properties や /staff-interview と同じパターン:
-  // [data-voice-filter-start] が viewport に入ってから [data-voice-filter-end] を抜けるまでの間だけ floating bar を表示
-  useEffect(() => {
-    const start = document.querySelector('[data-voice-filter-start]');
-    const end = document.querySelector('[data-voice-filter-end]');
-    if (!start) return;
-
-    const checkVisibility = () => {
-      const startRect = start.getBoundingClientRect();
-      const isPastStart = startRect.top < window.innerHeight * 0.8;
-      let isBeforeEnd = true;
-      if (end) {
-        const endRect = end.getBoundingClientRect();
-        isBeforeEnd = endRect.top > window.innerHeight * 0.5;
-      }
-      setShowBar(isPastStart && isBeforeEnd);
-    };
-
-    checkVisibility();
-    window.addEventListener('scroll', checkVisibility, { passive: true });
-    window.addEventListener('resize', checkVisibility, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', checkVisibility);
-      window.removeEventListener('resize', checkVisibility);
-    };
-  }, []);
-
-  const open = () => {
-    setDraftKey(activeKey);
+  const openModal = () => {
+    setDraftKey(selected);
     setIsOpen(true);
   };
-  const close = () => setIsOpen(false);
+  const closeModal = useCallback(() => setIsOpen(false), []);
+  // 開く時も閉じる時もふわっと（背景とパネルを一緒にフェード）
+  const modal = usePresence(isOpen, 300);
   // 開いている間は後ろをスクロールさせない。開いたまま別のページへ移った時・PC 幅に広げた時も解除する
   useBodyScrollLock(isOpen);
-  useCloseOnDesktopWidth(isOpen, close);
+  useCloseOnDesktopWidth(isOpen, closeModal);
+
   const apply = () => {
-    onSelect(draftKey);
-    close();
+    onApply(draftKey);
+    closeModal();
   };
+  // 絞り込みボタン: 今の表示と違うカテゴリを選んだ時だけ押せる。押した後の件数を出す（物件・暮らしを知ると同じ）
+  const hasPendingChange = draftKey !== selected;
 
   return (
     <div className="tablet:hidden">
-      {/* Closed: 中央寄せピル (Figma 4211:12143 358×56) — voice list 範囲内のみ表示 */}
-      <button
-        type="button"
-        onClick={open}
-        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 inline-flex items-center bg-cream border border-dark-green/10 rounded-full pl-10 pr-5 py-2 shadow-[0_-1px_4px_rgba(0,0,0,0.1)] w-[21.375rem] max-w-[calc(100vw-2rem)] h-14 transition-opacity duration-300 ${showBar ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        aria-label="カテゴリを絞り込む"
+      <SpFloatingTrigger
+        onClick={openModal}
+        visible={showBar}
+        ariaLabel="カテゴリを絞り込む"
+        className="flex items-center justify-between gap-3 pl-10 pr-5 py-2 shadow-[0_-1px_4px_rgba(0,0,0,0.1)]"
       >
-        <span className="flex-1 text-center font-gothic font-medium text-body-s text-dark-green">
-          絞り込む
-        </span>
+        <span className="flex-1 text-center font-gothic font-medium text-body-s text-dark-green">絞り込む</span>
         <span className="size-5 inline-flex items-center justify-center shrink-0">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M3 5h14" className="stroke-dark-green" strokeWidth="1.5" strokeLinecap="round" />
@@ -312,36 +319,26 @@ function MobileVoiceFilter({
             <circle cx="9" cy="15" r="1.5" className="fill-cream stroke-dark-green" strokeWidth="1.5" />
           </svg>
         </span>
-      </button>
+      </SpFloatingTrigger>
 
-      {/* Open: 全画面モーダル (Figma 4211:12157) */}
       {modal.mounted && (
         <div className={`fixed inset-0 z-50 ${presenceClass(modal.visible)}`}>
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={close} />
+          <SpModalBackdrop onClick={closeModal} />
           <div className="absolute inset-0 flex items-center justify-center px-6 py-12">
             <div className="flex flex-col items-end gap-2 w-full max-w-[21.375rem]">
-              {/* close (×) right-top */}
-              <button
-                type="button"
-                onClick={close}
-                className="size-11 rounded-full bg-dark-green flex items-center justify-center shrink-0"
-                aria-label="閉じる"
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M12 4L4 12M4 4l8 8" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              </button>
+              <SpModalCloseButton onClick={closeModal} />
 
-              {/* main panel */}
+              {/* Figma popup-filter-list-sp 4470:16315: カテゴリの一覧 + 絞り込み / × */}
               <div className="bg-cream rounded-3xl shadow-[0_0_8px_rgba(0,0,0,0.16)] w-full px-6 py-8 flex flex-col gap-8">
-                {/* category radio list */}
-                <ul className="flex flex-col gap-1">
+                <ul className="flex flex-col gap-1" role="radiogroup" aria-label="カテゴリ">
                   {categories.map((cat) => {
                     const isActive = draftKey === cat.key;
                     return (
-                      <li key={cat.key}>
+                      <li key={cat.key} role="none">
                         <button
                           type="button"
+                          role="radio"
+                          aria-checked={isActive}
                           onClick={() => setDraftKey(cat.key)}
                           className="flex items-center gap-3 h-10 w-full text-left"
                         >
@@ -350,34 +347,20 @@ function MobileVoiceFilter({
                               isActive ? 'bg-dark-green' : 'bg-dark-green/40'
                             }`}
                           />
-                          <span className="font-gothic font-medium text-body-s text-dark-green">
-                            {cat.label}
-                          </span>
+                          <span className="font-gothic font-medium text-body-s text-dark-green">{cat.label}</span>
                         </button>
                       </li>
                     );
                   })}
                 </ul>
 
-                {/* action: 絞り込み + × clear */}
-                <div className="flex gap-2 h-10 shrink-0">
-                  <button
-                    type="button"
+                <div className="flex gap-2 h-11 shrink-0">
+                  <SortSp
                     onClick={apply}
-                    className="flex-1 h-full bg-dark-green text-white rounded-lg font-gothic font-medium text-[0.875rem] leading-none"
-                  >
-                    絞り込み
-                  </button>
-                  <button
-                    type="button"
-                    onClick={close}
-                    className="w-[3.8125rem] h-full border border-dark-green rounded-lg flex items-center justify-center shrink-0"
-                    aria-label="キャンセル"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                      <path d="M13.5 4.5L4.5 13.5M4.5 4.5l9 9" className="stroke-dark-green" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                  </button>
+                    disabled={!hasPendingChange}
+                    label={sortLabel(hasPendingChange ? counts[draftKey] : undefined)}
+                  />
+                  <SortClearSp onClick={() => setDraftKey('all')} disabled={draftKey === 'all'} />
                 </div>
               </div>
             </div>
