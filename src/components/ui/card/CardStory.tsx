@@ -51,7 +51,7 @@ export default function CardStory({ story, size = 's', variant = 'light' }: Card
   if (size === 'm') {
     return (
       <Link href={`/stories/${story.id}`} className="flex gap-[1.875rem] group">
-        <div className="relative w-[16.5rem] h-[22rem] shrink-0 overflow-hidden rounded-2xl">
+        <div className="relative w-[16.5rem] h-[22rem] shrink-0 overflow-hidden rounded-2xl img-skeleton">
           <CmsImage
             image={story.thumbnail}
             alt={story.title}
@@ -88,7 +88,7 @@ export default function CardStory({ story, size = 's', variant = 'light' }: Card
   return (
     <Link href={`/stories/${story.id}`} className={`block group ${cfg.width}`}>
       {/* Image */}
-      <div className={`${cfg.imageAspect} relative overflow-hidden ${cfg.imageR}`}>
+      <div className={`${cfg.imageAspect} relative overflow-hidden img-skeleton ${cfg.imageR}`}>
         <CmsImage
           image={story.thumbnail}
           alt={story.title}

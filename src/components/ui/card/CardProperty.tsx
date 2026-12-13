@@ -34,7 +34,7 @@ export default function CardProperty({ property }: CardPropertyProps) {
 
       {/* Image - SP: rounded-[1rem] aspect-[294/220] にラベル overlay
           Figma 4211:11989 準拠: sold 時は画像全体に dark-green 50% の暗転オーバーレイ */}
-      <div className="relative aspect-[294/220] tablet:aspect-auto tablet:h-[18.3125rem] w-full rounded-2xl tablet:rounded-lg overflow-hidden">
+      <div className="relative aspect-[294/220] tablet:aspect-auto tablet:h-[18.3125rem] w-full rounded-2xl tablet:rounded-lg overflow-hidden img-skeleton">
         <CmsImage
           image={property.mainImage}
           alt={property.title}

@@ -120,7 +120,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
       <section className="pt-12 pb-24 px-[2.8125rem] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:py-[3.75rem]">
         <div className="flex max-tablet:flex-col gap-0 max-tablet:gap-8">
           {/* 左: 画像 */}
-          <div className="max-tablet:order-2 tablet:w-[42.1875rem] shrink-0 h-[40rem] max-tablet:h-auto max-tablet:aspect-square rounded-3xl overflow-hidden relative">
+          <div className="max-tablet:order-2 tablet:w-[42.1875rem] shrink-0 h-[40rem] max-tablet:h-auto max-tablet:aspect-square rounded-3xl overflow-hidden relative img-skeleton">
             <CmsImage
               image={story.thumbnail}
               alt={story.title}

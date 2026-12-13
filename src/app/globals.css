@@ -485,18 +485,52 @@
   }
 
   @media (min-width: 993px) {
-    .rich-content img.rich-portrait,
+    /* cqw が使えないブラウザ: 枠（本文は figure）を幅 6 割にし、写真はその幅いっぱい */
+    .rich-content figure:has(> img.rich-portrait),
     .rich-content .rich-portrait-frame {
       width: 60%;
     }
 
     @supports (height: 1cqw) {
+      /* figure は写真の幅まで縮める（読み込み中のスケルトンを写真と同じ大きさにする） */
+      .rich-content figure:has(> img.rich-portrait) {
+        width: fit-content;
+        max-width: 100%;
+      }
+
       .rich-content img.rich-portrait,
       .rich-content .rich-portrait-frame {
         width: auto;
         max-width: 100%;
         height: calc(100cqw * 509 / 763);
       }
+    }
+  }
+
+  /* 写真の読み込み中に出すスケルトン（我妻さんの指示。物件詳細・暮らしを知るの詳細・スタッフインタビュー）。
+     写真の枠に付け、読み込みが終わった写真はこの上にフェードで出る（MotionProvider）。
+     色は light-green より少し濃くする（物件詳細の上の段は背景が light-green で、同じ色だと見えない）。読み込み中だけゆっくり明滅し、
+     写真に data-loaded が付いたら止まる（ImageLoadMarker）。動きを減らす設定では明滅しない。
+     本文の写真（microCMS の figure > img）は figure をスケルトンにする。キャプション入りの figure は対象外 */
+  .img-skeleton,
+  .rich-content figure:has(> img:only-child) {
+    background-color: #e8efe5;
+  }
+
+  .rich-content figure:has(> img:only-child) {
+    @apply rounded-2xl tablet:rounded-3xl;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .img-skeleton:has(img:not([data-loaded])),
+    .rich-content figure:has(> img:only-child:not([data-loaded])) {
+      animation: img-skeleton 1.2s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes img-skeleton {
+    to {
+      background-color: #dce5d9;
     }
   }
 

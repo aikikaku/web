@@ -452,7 +452,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
               href={`/stories/${property.story.id}`}
               className="hidden tablet:flex flex-1 gap-[3.75rem] items-start group"
             >
-              <div className="w-[22rem] h-[29.375rem] shrink-0 relative rounded-2xl overflow-hidden">
+              <div className="w-[22rem] h-[29.375rem] shrink-0 relative rounded-2xl overflow-hidden img-skeleton">
                 {property.story.thumbnail && (
                   <CmsImage
                     image={property.story.thumbnail}

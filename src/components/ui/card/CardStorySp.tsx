@@ -29,7 +29,7 @@ export default function CardStorySp({ story, className }: Props) {
 
   return (
     <Link href={`/stories/${story.id}`} className={`block group ${className ?? ''}`}>
-      <div className="relative aspect-[341/442] w-full overflow-hidden rounded-[1.5rem]">
+      <div className="relative aspect-[341/442] w-full overflow-hidden rounded-[1.5rem] img-skeleton">
         <CmsImage
           image={story.thumbnail}
           alt={story.title}

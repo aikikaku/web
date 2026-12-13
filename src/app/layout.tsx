@@ -5,6 +5,7 @@ import Navigation from '@/components/ui/navigation/Navigation';
 import Footer from '@/components/ui/footer/Footer';
 import { Analytics } from '@vercel/analytics/next';
 import MotionProvider from '@/components/common/MotionProvider';
+import ImageLoadMarker from '@/components/common/ImageLoadMarker';
 import { COMPANY, SITE_URL } from '@/lib/site';
 import { Suspense } from 'react';
 import { PaginationScrollRestorer } from '@/components/common/Pagination';
@@ -122,6 +123,8 @@ export default function RootLayout({
         <Navigation />
         <main className="min-h-screen">{children}</main>
         <MotionProvider />
+        {/* 写真の読み込みが終わったら印を付け、写真の枠のスケルトンの明滅を止める */}
+        <ImageLoadMarker />
         <Suspense fallback={null}>
           <PaginationScrollRestorer />
           <NavigationProgress />

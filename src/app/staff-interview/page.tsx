@@ -211,7 +211,7 @@ function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
     return (
       // 枠の大きさは globals.css の .rich-portrait-frame（SP は横幅いっぱい、PC は左寄せで横長の写真と同じ高さ）
       <div
-        className="rich-portrait-frame relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12"
+        className="rich-portrait-frame img-skeleton relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12"
         style={{ aspectRatio: `${image.width} / ${image.height}` }}
       >
         {/* rich-portrait を付けて、.rich-content img の 763:509 切り抜きをこの img には当てない */}
@@ -229,7 +229,7 @@ function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
   }
 
   return (
-    <div className="relative w-full aspect-[763/509] rounded-2xl tablet:rounded-3xl overflow-hidden mb-8 tablet:mb-12">
+    <div className="relative w-full aspect-[763/509] rounded-2xl tablet:rounded-3xl overflow-hidden mb-8 tablet:mb-12 img-skeleton">
       <CmsImage
         image={image}
         alt=""
@@ -287,7 +287,7 @@ export default async function StaffInterviewPage() {
       <section className="pt-12 pb-24 px-[2.8125rem] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:py-[3.75rem]">
         <div className="flex max-tablet:flex-col gap-0 max-tablet:gap-8">
           {/* 写真は二人が横に並んだ横長のため、ストーリーの正方形に近い枠だと端の人が切れる。元写真と同じ 3:2 で見せる */}
-          <div className="max-tablet:order-2 tablet:w-[42.1875rem] shrink-0 aspect-[3/2] rounded-3xl overflow-hidden relative">
+          <div className="max-tablet:order-2 tablet:w-[42.1875rem] shrink-0 aspect-[3/2] rounded-3xl overflow-hidden relative img-skeleton">
             <CmsImage
               image={{ url: article.heroImage }}
               alt={article.staffProfiles.map((staff) => staff.name).join('と')}
