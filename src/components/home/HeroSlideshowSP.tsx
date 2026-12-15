@@ -71,9 +71,11 @@ export default function HeroSlideshowSP() {
 
   return (
     // 画像→ドットの間隔は 32px (Figma 4470:14732: component→Navigation-Slideshow gap-32)
-    <div className="flex flex-col gap-8 tablet:hidden">
-      {/* touch-pan-y: 縦のスクロールはブラウザに任せ、横の動き（スワイプ）はここで受ける */}
-      <div className="relative h-[22.125rem] tablet:h-[32rem] touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    // 横長の画面では見出しの右に置く。幅は写真の枠に合わせ（ドットを写真の真ん中に置くため）、収まらなければ縮む
+    <div className="flex flex-col gap-8 tablet:hidden landscape:gap-4 landscape:ml-auto landscape:min-w-0">
+      {/* touch-pan-y: 縦のスクロールはブラウザに任せ、横の動き（スワイプ）はここで受ける。
+          枠の高さは globals.css の hero-sp-frame（幅の広い画面・横長の画面で、写真が帯に切り抜かれないようにする） */}
+      <div className="hero-sp-frame relative touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {/* 画像は右へ 16px はみ出す rounded-l-3xl コンテナ内でクロスフェード */}
         <div className="relative h-full w-full -mr-4 tablet:mr-0 rounded-l-3xl tablet:rounded-3xl overflow-hidden">
           {slides.map((src, i) => (
