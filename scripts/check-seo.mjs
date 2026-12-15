@@ -3,6 +3,8 @@ import path from 'node:path';
 
 const APP_DIR = path.resolve('.next/server/app');
 const MIN_DESCRIPTION_LENGTH = 50;
+// ページ送り（?page=2）のある一覧は意図的に canonical を出していない（src/lib/pageMetadata.ts）
+const NO_CANONICAL_ROUTES = new Set(['/properties', '/stories']);
 
 function walkHtmlFiles(dir) {
   const results = [];
@@ -15,6 +17,13 @@ function walkHtmlFiles(dir) {
     }
   }
   return results.sort();
+}
+
+function isInternalNextRoute(filePath) {
+  return path
+    .relative(APP_DIR, filePath)
+    .split(path.sep)
+    .some((segment) => segment.startsWith('_'));
 }
 
 function toRoute(filePath) {
@@ -72,7 +81,8 @@ function extractJsonLd(html) {
 }
 
 function extractHeadingLevels(html) {
-  const cleaned = html
+  const body = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html)?.[1] ?? html;
+  const cleaned = body
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
@@ -81,14 +91,15 @@ function extractHeadingLevels(html) {
 
 function checkPage(route, html) {
   const errors = [];
+  const head = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html)?.[1] ?? html;
 
-  const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(head);
   const title = titleMatch ? decodeHtmlEntities(titleMatch[1]).trim() : '';
   if (!title) {
     errors.push('<title> が空です');
   }
 
-  const description = findMetaContent(html, 'name', 'description')?.trim() ?? '';
+  const description = findMetaContent(head, 'name', 'description')?.trim() ?? '';
   if (!description) {
     errors.push('<meta name="description"> がありません');
   } else if (description.length < MIN_DESCRIPTION_LENGTH) {
@@ -97,12 +108,14 @@ function checkPage(route, html) {
     );
   }
 
-  const canonical = findCanonical(html)?.trim();
-  if (!canonical) {
-    errors.push('<link rel="canonical"> がありません');
+  if (!NO_CANONICAL_ROUTES.has(route)) {
+    const canonical = findCanonical(head)?.trim();
+    if (!canonical) {
+      errors.push('<link rel="canonical"> がありません');
+    }
   }
 
-  const ogUrl = findMetaContent(html, 'property', 'og:url')?.trim();
+  const ogUrl = findMetaContent(head, 'property', 'og:url')?.trim();
   if (!ogUrl) {
     errors.push('<meta property="og:url"> がありません');
   }
@@ -157,7 +170,7 @@ if (!fs.existsSync(APP_DIR)) {
   process.exit(1);
 }
 
-const files = walkHtmlFiles(APP_DIR).filter((file) => !path.basename(file).startsWith('_'));
+const files = walkHtmlFiles(APP_DIR).filter((file) => !isInternalNextRoute(file));
 if (files.length === 0) {
   console.error(`検査対象の HTML が 0 件です: ${APP_DIR}`);
   process.exit(1);
