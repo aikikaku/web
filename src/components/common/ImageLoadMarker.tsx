@@ -15,7 +15,7 @@ export default function ImageLoadMarker() {
     const watched = new WeakSet<HTMLImageElement>();
     const mark = (img: HTMLImageElement) => img.setAttribute('data-loaded', '');
     /** 元の画像に切り替える。切り替えたら true */
-    const useRaw = (img: HTMLImageElement) => {
+    const switchToRaw = (img: HTMLImageElement) => {
       const raw = img.getAttribute('data-raw-src');
       if (!raw) return false;
       img.removeAttribute('data-raw-src');
@@ -28,13 +28,13 @@ export default function ImageLoadMarker() {
       if (watched.has(img)) return;
       watched.add(img);
       // 読み込みに失敗済み（complete で幅 0）なら、元の画像に切り替えて待つ
-      if (img.complete && !(img.naturalWidth === 0 && useRaw(img))) {
+      if (img.complete && !(img.naturalWidth === 0 && switchToRaw(img))) {
         mark(img);
         return;
       }
       img.addEventListener('load', () => mark(img), { once: true });
       const onError = () => {
-        if (useRaw(img)) return;
+        if (switchToRaw(img)) return;
         img.removeEventListener('error', onError);
         mark(img);
       };
