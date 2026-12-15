@@ -210,7 +210,7 @@ export async function generateMetadata(): Promise<Metadata> {
 function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
   if (isPortraitImage(image)) {
     return (
-      // 枠の大きさは globals.css の .rich-portrait-frame（SP は横幅いっぱい、PC は左寄せで横長の写真と同じ高さ）
+      // 枠の大きさは globals.css の .rich-portrait-frame（SP は横幅いっぱい、PC は左寄せで本文の幅の 6 割）
       <div
         className="rich-portrait-frame img-skeleton relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12"
         style={{ aspectRatio: `${image.width} / ${image.height}` }}
@@ -221,7 +221,7 @@ function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
           alt=""
           fill
           className="object-cover rich-portrait"
-          // PC の幅は高さ（横長の写真と同じ）× 縦横比。本文の幅（51.0vw / 734px）の 6 割を超えない
+          // PC の幅は本文の幅（51.0vw / 734px）の 6 割
           sizes={imageSizes({ wide: '30.6vw', pc: '440px', sp: '100vw' })}
           quality={90}
         />

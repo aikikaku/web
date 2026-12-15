@@ -499,34 +499,16 @@
   }
 
   /* 縦長の写真は切り抜かず、img の width・height 属性の縦横比のまま出す（高野さんのコメント）。
-     SP は横幅いっぱい。PC は本文の左端にそろえ、高さを横長の写真（本文の幅 × 509/763。1440px で 490px）と
-     同じにする。幅は写真の縦横比から決まる。キャプションの位置は横長の写真と同じ（我妻さんの指示）。
-     本文の幅は .rich-content を container にして cqw で取る。cqw が使えないブラウザは幅 6 割で出す。
+     SP は横幅いっぱい。PC は本文の左端にそろえ、幅を本文の 6 割（1440px で 441px）にする。高さは写真の縦横比から決まる
+     （デザインレビュー 2026-12-15、Figma「本文の縦長の写真_2026-12-15」。以前は高さを横長の写真にそろえていた）。
+     キャプションの位置は横長の写真と同じ（我妻さんの指示）。
+     本文の写真は figure の幅を決め、写真はその幅いっぱいにする（読み込み中のスケルトンも同じ大きさになる）。
      .rich-portrait-frame はスタッフインタビューの写真の枠（next/image の fill を入れた div） */
-  .rich-content {
-    container-type: inline-size;
-  }
-
   @media (min-width: 993px) {
-    /* cqw が使えないブラウザ: 枠（本文は figure）を幅 6 割にし、写真はその幅いっぱい */
     .rich-content figure:has(> img.rich-portrait),
+    .rich-content :not(figure, .rich-portrait-frame) > img.rich-portrait,
     .rich-content .rich-portrait-frame {
       width: 60%;
-    }
-
-    @supports (height: 1cqw) {
-      /* figure は写真の幅まで縮める（読み込み中のスケルトンを写真と同じ大きさにする） */
-      .rich-content figure:has(> img.rich-portrait) {
-        width: fit-content;
-        max-width: 100%;
-      }
-
-      .rich-content img.rich-portrait,
-      .rich-content .rich-portrait-frame {
-        width: auto;
-        max-width: 100%;
-        height: calc(100cqw * 509 / 763);
-      }
     }
   }
 
