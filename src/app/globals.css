@@ -491,24 +491,28 @@
     object-fit: cover;
   }
 
-  /* 写真は 763:509 の枠に切り抜く。縦長の写真（rich-portrait。keepPortrait を付けた本文で richTextHtml.ts が付ける）は除く */
+  /* 写真は 763:509 の枠に切り抜く。縦長の写真（rich-portrait。src/lib/portraitImage.ts で付ける）は除く */
   .rich-content img:not(.rich-portrait) {
     aspect-ratio: 763 / 509;
   }
 
-  /* 縦長の写真は切り抜かず、img の width・height 属性の縦横比のまま出す（高野さんのコメント）。
+  .rich-content .rich-portrait img {
+    aspect-ratio: auto;
+  }
+
+  /* 縦長の写真は切り抜かず、元の縦横比のまま出す（高野さんのコメント）。
      SP は横幅いっぱい。PC は本文の左端にそろえ、高さを横長の写真（本文の幅 × 509/763。1440px で 490px）と
      同じにする。幅は写真の縦横比から決まる。キャプションの位置は横長の写真と同じ（我妻さんの指示）。
      本文の幅は .rich-content を container にして cqw で取る。cqw が使えないブラウザは幅 6 割で出す。
-     .rich-portrait-frame はスタッフインタビューの写真の枠（next/image の fill を入れた div） */
+     本文は img.rich-portrait、スタッフインタビューは div.rich-portrait（next/image の fill を入れた枠）を使う */
   .rich-content {
     container-type: inline-size;
   }
 
   @media (min-width: 993px) {
-    /* cqw が使えないブラウザ: 枠（本文は figure）を幅 6 割にし、写真はその幅いっぱい */
+    /* cqw が使えないブラウザ: 枠（本文は figure、スタッフインタビューは div.rich-portrait）を幅 6 割にする */
     .rich-content figure:has(> img.rich-portrait),
-    .rich-content .rich-portrait-frame {
+    .rich-content :where(div).rich-portrait {
       width: 60%;
     }
 
@@ -519,8 +523,7 @@
         max-width: 100%;
       }
 
-      .rich-content img.rich-portrait,
-      .rich-content .rich-portrait-frame {
+      .rich-content .rich-portrait {
         width: auto;
         max-width: 100%;
         height: calc(100cqw * 509 / 763);

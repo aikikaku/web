@@ -9,8 +9,8 @@ import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
 import { getStaffInterview } from '@/lib/microcms/queries';
+import { isPortraitImage, PORTRAIT_IMAGE_CLASS } from '@/lib/portraitImage';
 import {
-  isPortraitImage,
   staffInterviewFromCms,
   type StaffInterviewArticle,
   type StaffInterviewImage,
@@ -209,17 +209,16 @@ export async function generateMetadata(): Promise<Metadata> {
 function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
   if (isPortraitImage(image)) {
     return (
-      // 枠の大きさは globals.css の .rich-portrait-frame（SP は横幅いっぱい、PC は左寄せで横長の写真と同じ高さ）
+      // 枠の大きさは globals.css の .rich-portrait（SP は横幅いっぱい、PC は左寄せで横長の写真と同じ高さ）
       <div
-        className="rich-portrait-frame img-skeleton relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12"
+        className={`${PORTRAIT_IMAGE_CLASS} img-skeleton relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12`}
         style={{ aspectRatio: `${image.width} / ${image.height}` }}
       >
-        {/* rich-portrait を付けて、.rich-content img の 763:509 切り抜きをこの img には当てない */}
         <CmsImage
           image={image}
           alt=""
           fill
-          className="object-cover rich-portrait"
+          className="object-cover"
           // PC の幅は高さ（横長の写真と同じ）× 縦横比。本文の幅（51.0vw / 734px）の 6 割を超えない
           sizes="(min-width: 1440px) 30.6vw, (min-width: 992px) 440px, 100vw"
           quality={90}
