@@ -17,6 +17,7 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        oxc: { jsx: { runtime: 'automatic' } },
         test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] },
       },
       {
