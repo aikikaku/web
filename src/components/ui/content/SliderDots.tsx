@@ -36,14 +36,15 @@ export default function SliderDots({
     variant === 'dark' ? 'bg-cream/30' : size === 'sm' ? 'bg-dark-green/50' : 'bg-dark-green/20';
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`u-fixed flex items-center gap-2 ${className}`}>
       {Array.from({ length: count }).map((_, i) => (
         <button
           key={i}
           type="button"
           aria-label={`${labelPrefix}${i + 1}`}
           onClick={() => onDotClick(i)}
-          className={`${dotSize} rounded-full transition-colors ${i === activeIndex ? active : inactive}`}
+          // 見た目は 4px / 8px のまま、押せる範囲だけ左右 4px・上下 12px 広げる（SP で指で押せるように）
+          className={`relative ${dotSize} rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] ${i === activeIndex ? active : inactive}`}
         />
       ))}
     </div>

@@ -14,7 +14,7 @@ interface Props {
  */
 export default function ButtonSecondary({ href, label = 'テキスト', disabled = false, className }: Props) {
   const inner =
-    'inline-flex items-center gap-1 h-11 px-3 border border-dark-green rounded-full font-gothic font-medium text-[1rem] leading-none transition-colors';
+    'btn-cta border border-dark-green rounded-full font-gothic font-medium transition-colors';
 
   if (disabled) {
     return (
@@ -31,7 +31,7 @@ export default function ButtonSecondary({ href, label = 'テキスト', disabled
   return (
     <Link
       href={href}
-      className={`${inner} text-dark-green hover:bg-dark-green hover:border-cream/30 hover:text-white ${className ?? ''}`}
+      className={`${inner} text-dark-green hover:bg-dark-green hover:text-white ${className ?? ''}`}
     >
       <BookIcon />
       {label}

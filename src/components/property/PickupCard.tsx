@@ -30,10 +30,9 @@ export default function PickupCard({ property }: Props) {
     // カード全体はリンクにせず、写真・タイトル・ボタンだけをリンクにする（文字や写真の外ではポインターにならない）。
     // ボタンはボタン自体のホバーでだけ反転する
     <div
-      data-mobile-filter-start
       // Figma 4211:10721: section bg-light-green px-16 py-32。
       // SP は Figma Handoff 4470:14849 通り緑背景を全幅 (角丸なし) にするため、親の px-4 を -mx-4 で打ち消す
-      className="block bg-light-green -mx-4 tablet:mx-0 tablet:rounded-[2rem] py-8 px-4 tablet:p-[1.875rem]"
+      className="card-links block bg-light-green paper-texture paper-texture-light -mx-4 tablet:mx-0 tablet:rounded-[2rem] py-8 px-4 tablet:p-[1.875rem]"
     >
       {/* SP: 縦積み image → thumbs → details / PC: 横並び image | details(thumbs下) */}
       <div className="flex flex-col tablet:flex-row tablet:gap-[3.75rem] tablet:items-stretch">
@@ -42,19 +41,25 @@ export default function PickupCard({ property }: Props) {
           <Link
             href={detailHref}
             aria-label={property.title}
+            data-motion-fade
             className="block aspect-[294/220] tablet:aspect-[646/485] relative overflow-hidden rounded-2xl tablet:rounded-[1.5rem]"
           >
-            {allImages.map((img, i) => (
-              <CmsImage
-                key={i}
-                image={img}
-                alt={property.title}
-                fill
-                className={`object-cover transition-opacity duration-300 ease-out ${i === activeIndex ? 'opacity-100' : 'opacity-0'}`}
-                sizes="(max-width: 992px) 100vw, 646px"
-                priority={i === 0}
-              />
-            ))}
+            {/* ホバーで拡大するのは写真を包むこの要素（写真自体は切り替えのフェードに transition を使っている） */}
+            <div className="card-links-photo absolute inset-0">
+              {allImages.map((img, i) => (
+                <CmsImage
+                  key={i}
+                  image={img}
+                  alt={property.title}
+                  fill
+                  className={`object-cover transition-opacity duration-300 ease-out ${i === activeIndex ? 'opacity-100' : 'opacity-0'}`}
+                  sizes="(min-width: 1440px) 44.86vw, (max-width: 992px) 100vw, 646px"
+                  priority={i === 0}
+                />
+              ))}
+            </div>
+            {/* Figma card-story-xl-sp: 写真に Paper 40%（SP のみ） */}
+            <div aria-hidden className="paper-overlay paper-overlay-sp" style={{ '--paper-opacity': 0.4 } as React.CSSProperties} />
             {/* Figma 4211:10721: 画像上端の暗グラデ（ラベル可読性のため）。to top: 73.6% transparent → 92.7% rgba(0,0,0,0.2)
                 SP のみ（PC 4470:14410 は画像上にラベルが無くグラデも無し） */}
             <div
@@ -148,7 +153,7 @@ export default function PickupCard({ property }: Props) {
                 className="font-mincho text-[1.5rem] tablet:text-[2rem] leading-[1.6] tablet:leading-[1.5] tracking-[0.04em] text-black"
                 style={{ fontFeatureSettings: "'palt' 1" }}
               >
-                <Link href={detailHref} className="hover:opacity-70 transition-opacity">
+                <Link href={detailHref}>
                   {property.title}
                 </Link>
               </h3>
@@ -190,7 +195,7 @@ export default function PickupCard({ property }: Props) {
             {/* SP: 物件詳細ボタン（station の前） */}
             {!isSold && (
               <div className="tablet:hidden pb-6">
-                <Link href={detailHref} className="inline-flex items-center justify-center h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none">
+                <Link href={detailHref} className="btn-cta btn-outline-hover">
                   物件詳細
                 </Link>
               </div>
@@ -198,10 +203,10 @@ export default function PickupCard({ property }: Props) {
             {/* SP: 成約済み+ストーリーありの場合は物件詳細+ストーリーを読むの2ボタン（CardProperty.tsxと同じパターン） */}
             {isSold && property.story && (
               <div className="tablet:hidden pb-6 flex items-center gap-2.5">
-                <Link href={detailHref} className="flex-1 inline-flex items-center justify-center h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none">
+                <Link href={detailHref} className="btn-cta btn-outline-hover flex-1">
                   物件詳細
                 </Link>
-                <Link href={`/stories/${property.story!.id}`} className="flex-1 inline-flex items-center justify-center gap-1 h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none">
+                <Link href={`/stories/${property.story!.id}`} className="btn-cta btn-outline-hover flex-1">
                   <BookIcon />
                   ストーリーを読む
                 </Link>
@@ -225,7 +230,7 @@ export default function PickupCard({ property }: Props) {
             {/* PC: 物件詳細ボタン */}
             {!isSold && (
               <div className="hidden tablet:block mt-10">
-                <Link href={detailHref} className="inline-flex items-center justify-center h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none">
+                <Link href={detailHref} className="btn-cta btn-outline-hover">
                   物件詳細
                 </Link>
               </div>
@@ -233,10 +238,10 @@ export default function PickupCard({ property }: Props) {
             {/* PC: 成約済み+ストーリーありの場合は物件詳細+ストーリーを読むの2ボタン */}
             {isSold && property.story && (
               <div className="hidden tablet:flex items-center gap-2.5 mt-10">
-                <Link href={detailHref} className="inline-flex items-center justify-center h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none">
+                <Link href={detailHref} className="btn-cta btn-outline-hover">
                   物件詳細
                 </Link>
-                <Link href={`/stories/${property.story!.id}`} className="inline-flex items-center justify-center gap-1 h-[2.75rem] px-6 btn-outline-hover text-[1rem] leading-none">
+                <Link href={`/stories/${property.story!.id}`} className="btn-cta btn-outline-hover">
                   <BookIcon />
                   ストーリーを読む
                 </Link>

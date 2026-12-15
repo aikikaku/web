@@ -50,7 +50,7 @@ export default function PropertyDetailClient({
   }, []);
 
   const thumbClass = (index: number) =>
-    `relative overflow-hidden transition-opacity ${
+    `relative overflow-hidden img-skeleton transition-opacity ${
       index === selectedIndex ? 'opacity-100' : 'opacity-[0.15] hover:opacity-50'
     } ${!ready ? 'pointer-events-none opacity-40 cursor-wait' : ''}`;
 
@@ -58,39 +58,37 @@ export default function PropertyDetailClient({
     <div className="flex flex-col tablet:flex-row tablet:gap-[3.75rem] w-full">
       {/* 画像 + (SP のみ) サムネイル */}
       <div className="w-full tablet:w-[40.375rem] tablet:shrink-0">
-        <div ref={wrapRef} className="relative aspect-[646/485] rounded-2xl tablet:rounded-3xl overflow-hidden bg-light-green">
-          {/* 全画像をスタックし opacity で切り替え → クリック時に即時切替（都度ロード待ちが無い） */}
-          {allImages.map((image, i) => (
-            <CmsImage
-              key={i}
-              image={image}
-              alt={i === selectedIndex ? title : ''}
-              fill
-              className={`object-cover transition-opacity duration-300 ease-out ${i === selectedIndex ? 'opacity-100' : 'opacity-0'}`}
-              sizes="(max-width: 992px) 100vw, 646px"
-              priority={i === 0}
-              onLoad={i === 0 ? () => setReady(true) : undefined}
+        {/* 読み込み中のスケルトン。写真の枠（data-motion-fade）は 1 枚目が読み込み終わるまで枠ごと透明なので、
+            スケルトンは枠の外側に置く。枠の中も、選んだ写真がまだ読み込み中の時のためにスケルトンにする */}
+        <div className="img-skeleton rounded-2xl tablet:rounded-3xl">
+          <div ref={wrapRef} data-motion-fade className="relative aspect-[646/485] rounded-2xl tablet:rounded-3xl overflow-hidden img-skeleton">
+            {/* 全画像をスタックし opacity で切り替え → クリック時に即時切替（都度ロード待ちが無い） */}
+            {allImages.map((image, i) => (
+              <CmsImage
+                key={i}
+                image={image}
+                alt={i === selectedIndex ? title : ''}
+                fill
+                className={`object-cover transition-opacity duration-300 ease-out ${i === selectedIndex ? 'opacity-100' : 'opacity-0'}`}
+                sizes="(min-width: 1440px) 44.86vw, (max-width: 992px) 100vw, 646px"
+                priority={i === 0}
+                onLoad={i === 0 ? () => setReady(true) : undefined}
+              />
+            ))}
+            {/* SP: 画像上端の暗グラデ（ラベル可読性のため。Figma 4470:14927 / PickupCard と同値） */}
+            <div
+              aria-hidden
+              className="tablet:hidden absolute inset-0 z-10 pointer-events-none"
+              style={{ backgroundImage: 'linear-gradient(to top, rgba(0,0,0,0) 73.635%, rgba(0,0,0,0.2) 92.755%)' }}
             />
-          ))}
-          {/* SP: 画像上端の暗グラデ（ラベル可読性のため。Figma 4470:14927 / PickupCard と同値） */}
-          <div
-            aria-hidden
-            className="tablet:hidden absolute inset-0 z-10 pointer-events-none"
-            style={{ backgroundImage: 'linear-gradient(to top, rgba(0,0,0,0) 73.635%, rgba(0,0,0,0.2) 92.755%)' }}
-          />
-          {/* 成約時は写真をブラックアウト (#33) */}
-          {isSold && <div aria-hidden className="absolute inset-0 z-10 bg-black/55" />}
-          {spLabelsSlot && (
-            <div className="tablet:hidden absolute inset-x-0 top-0 z-20 p-2.5">
-              {spLabelsSlot}
-            </div>
-          )}
-          {/* メイン画像ロード中のローディング表示 */}
-          {!ready && (
-            <div aria-hidden className="absolute inset-0 z-30 grid place-items-center bg-light-green">
-              <span className="size-8 rounded-full border-2 border-dark-green/20 border-t-dark-green animate-spin" />
-            </div>
-          )}
+            {/* 成約時は写真をブラックアウト (#33) */}
+            {isSold && <div aria-hidden className="absolute inset-0 z-10 bg-black/55" />}
+            {spLabelsSlot && (
+              <div className="tablet:hidden absolute inset-x-0 top-0 z-20 p-2.5">
+                {spLabelsSlot}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* SP サムネイル: 52px・角丸 8・上 16 / 下 24 (Figma 4470:14927 thumbs) */}

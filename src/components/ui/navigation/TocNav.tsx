@@ -48,7 +48,9 @@ export default function TocNav({ items }: TocNavProps) {
   const handleClick = (index: number) => scrollToToc(index, 6.25);
 
   return (
-    <nav className="flex flex-col">
+    // 丸・線・行の余白は、1440px 以上でレイアウトが広がっても大きさを変えない（u-fixed）。
+    // 丸だけを固定にすると線と余白だけが広がり、丸が 1 行目の中心からずれる
+    <nav className="u-fixed flex flex-col">
       {items.map((item, i, arr) => {
         const isActive = i === activeIndex;
 

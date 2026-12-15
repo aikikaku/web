@@ -50,13 +50,19 @@ export default function Toggle({
       setIndicator({ left: el.offsetLeft, width });
     };
     measure();
-    return () => cancelAnimationFrame(frame);
+    // 幅が変わった時（画面の向き・幅の変更、文字の読み込み後）も測り直す。選択が変わった時だけだと、古い幅の塗りが残る
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    if (containerRef.current) observer?.observe(containerRef.current);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
   }, [value, options]);
 
   return (
     <div
       ref={containerRef}
-      className={`relative flex rounded-[3.125rem] border border-dark-green overflow-hidden ${inset ? 'p-[0.125rem]' : ''} ${className}`}
+      className={`u-fixed relative flex rounded-[3.125rem] border border-dark-green overflow-hidden ${inset ? 'p-[0.125rem]' : ''} ${className}`}
     >
       {indicator && (
         <span
@@ -71,7 +77,7 @@ export default function Toggle({
           ref={(el) => { btnRefs.current[option.value] = el; }}
           type="button"
           onClick={() => onChange(option.value)}
-          className={`relative z-10 font-gothic font-medium text-[1rem] leading-none whitespace-nowrap transition-colors duration-300 rounded-[3.125rem] ${buttonClassName} ${
+          className={`relative z-10 btn-label-fix font-gothic font-medium text-[1rem] leading-none whitespace-nowrap transition-colors duration-300 rounded-[3.125rem] ${buttonClassName} ${
             value === option.value ? 'text-white' : 'text-dark-green'
           }`}
         >

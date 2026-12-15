@@ -1,5 +1,8 @@
 'use client';
 
+import { usePresence, presenceClass } from '@/lib/usePresence';
+import CheckboxMark from '@/components/ui/interactive/CheckboxMark';
+
 interface Option {
   value: string;
   label: string;
@@ -30,6 +33,7 @@ export default function DropdownSp({
   onClear,
   placeholder,
 }: Props) {
+  const list = usePresence(isOpen, 200);
   const firstSelectedLabel = options.find((o) => o.value === selected[0])?.label ?? selected[0];
 
   return (
@@ -92,30 +96,14 @@ export default function DropdownSp({
           />
         </svg>
       </button>
-      {isOpen && (
-        <div className="bg-cream rounded-lg shadow-[0_0_8px_rgba(0,0,0,0.16)] py-4 flex flex-col">
+      {list.mounted && (
+        <div className={`bg-cream rounded-lg shadow-[0_0_8px_rgba(0,0,0,0.16)] py-4 flex flex-col ${presenceClass(list.visible, 'duration-200')}`}>
           <button
             type="button"
             onClick={onClear}
-            className="flex items-center gap-2 h-8 pl-4 pr-2 hover:bg-light-green/50 text-left"
+            className="group flex items-center gap-2 h-8 pl-4 pr-2 hover:bg-light-green/50 text-left"
           >
-            <span
-              className={`size-[1.125rem] inline-flex items-center justify-center rounded border shrink-0 ${
-                selected.length === 0 ? 'bg-dark-green border-dark-green' : 'border-dark-green/40'
-              }`}
-            >
-              {selected.length === 0 && (
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path
-                    d="M3 7l3 3 5-6"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </span>
+            <CheckboxMark checked={selected.length === 0} />
             <span className="font-gothic font-medium text-body-s text-black">すべて</span>
           </button>
           {options.map((opt) => {
@@ -125,25 +113,9 @@ export default function DropdownSp({
                 key={opt.value}
                 type="button"
                 onClick={() => onChange(opt.value)}
-                className="flex items-center gap-2 h-8 pl-4 pr-2 hover:bg-light-green/50 text-left"
+                className="group flex items-center gap-2 h-8 pl-4 pr-2 hover:bg-light-green/50 text-left"
               >
-                <span
-                  className={`size-[1.125rem] inline-flex items-center justify-center rounded border shrink-0 ${
-                    checked ? 'bg-dark-green border-dark-green' : 'border-dark-green/40'
-                  }`}
-                >
-                  {checked && (
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path
-                        d="M3 7l3 3 5-6"
-                        stroke="white"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
+                <CheckboxMark checked={checked} />
                 <span className="font-gothic font-medium text-body-s text-black">
                   {opt.label}
                 </span>

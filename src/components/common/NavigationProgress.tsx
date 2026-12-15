@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { endNavigation, isNavigating, startNavigation, subscribeNavigation } from '@/lib/navigation';
 
 // 応答が速い時に一瞬だけ出て消える点滅を避けるため、これより早く終わる移動ではバーを出さない
@@ -30,22 +30,47 @@ export default function NavigationProgress() {
   const [phase, setPhase] = useState<'idle' | 'running' | 'done'>('idle');
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+  // リンクを押して別のページへ移った時は、必ずページの先頭から表示する。
+  // Next.js は「新しいページの先頭がもう画面内にある」と判定すると先頭へ戻さないため、少しだけスクロールした状態で
+  // 移ると、その分だけ途中から表示される（デザインレビュー ejcKMbDAaNEZ）。戻る/進むは元の位置に戻すので対象外
+  const scrollTopOnArrive = useRef(false);
+  // いま表示しているページ（パス + クエリ）。# だけが変わる移動を見分けるために持つ
+  const shownUrl = useRef('');
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]');
-      if (a instanceof HTMLAnchorElement && isInternalNavigation(e, a)) startNavigation();
+      if (a instanceof HTMLAnchorElement && isInternalNavigation(e, a)) {
+        const url = new URL(a.href, location.href);
+        scrollTopOnArrive.current = url.pathname !== location.pathname && !url.hash;
+        startNavigation();
+      }
+    };
+    const onPopState = () => {
+      // ページ内リンク（「詳しく見る」など # だけが変わる移動）でも popstate は起きる。ページは変わらず、
+      // 下の「URL が変わった」も動かないので、ここで始めるとバーが 15 秒出たままになる
+      if (location.pathname + location.search === shownUrl.current) return;
+      scrollTopOnArrive.current = false;
+      startNavigation();
     };
     document.addEventListener('click', onClick, true);
-    window.addEventListener('popstate', startNavigation);
+    window.addEventListener('popstate', onPopState);
     return () => {
       document.removeEventListener('click', onClick, true);
-      window.removeEventListener('popstate', startNavigation);
+      window.removeEventListener('popstate', onPopState);
     };
   }, []);
 
+  // 新しいページが差し込まれた直後・描画の前に先頭へ（Next.js のスクロール処理の後に動く）
+  useLayoutEffect(() => {
+    if (!scrollTopOnArrive.current) return;
+    scrollTopOnArrive.current = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+
   // URL が変わった＝新しいページに切り替わった
   useEffect(() => {
+    shownUrl.current = location.pathname + location.search;
     endNavigation();
   }, [pathname, searchParams]);
 

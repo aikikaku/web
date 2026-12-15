@@ -120,13 +120,13 @@ export default async function StoryPage({ params }: StoryPageProps) {
       <section className="pt-12 pb-24 px-[2.8125rem] max-w-[90rem] mx-auto max-tablet:px-4 max-tablet:py-[3.75rem]">
         <div className="flex max-tablet:flex-col gap-0 max-tablet:gap-8">
           {/* 左: 画像 */}
-          <div className="max-tablet:order-2 tablet:w-[42.1875rem] shrink-0 h-[40rem] max-tablet:h-auto max-tablet:aspect-square rounded-3xl overflow-hidden relative">
+          <div className="max-tablet:order-2 tablet:w-[42.1875rem] shrink-0 h-[40rem] max-tablet:h-auto max-tablet:aspect-square rounded-3xl overflow-hidden relative img-skeleton">
             <CmsImage
               image={story.thumbnail}
               alt={story.title}
               fill
               className="object-cover"
-              sizes="(max-width: 992px) 100vw, 675px"
+              sizes="(min-width: 1440px) 46.88vw, (max-width: 992px) 100vw, 675px"
               priority
             />
           </div>
@@ -176,7 +176,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
         <div className="flex max-tablet:flex-col items-start tablet:justify-between">
           {/* 左: 目次サイドバー（PC のみ） */}
           {tocItems.length > 0 && (
-            <div className="hidden tablet:block tablet:w-[20.1875rem] shrink-0 tablet:sticky tablet:top-24">
+            <div className="hidden tablet:block tablet:w-[20.1875rem] shrink-0 tablet:sticky tablet:top-[calc(96*var(--fx))]">
               <div className="bg-light-green rounded-[2rem] px-[1.875rem] py-[2.8125rem]">
                 <TocNav items={tocItems} />
               </div>
