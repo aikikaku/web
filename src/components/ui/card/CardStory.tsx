@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Story } from '@/types/microcms';
 import CmsImage from '@/components/common/CmsImage';
 import { BookIcon } from '@/components/ui/icons/icons';
+import { imageSizes } from '@/lib/breakpoints';
 
 const categoryLabels: Record<string, string> = {
   daily: '日々のこと',
@@ -94,7 +95,7 @@ export default function CardStory({ story, size = 's', variant = 'light' }: Card
           alt={story.title}
           fill
           className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
-          sizes="(min-width: 1440px) 44.86vw, (max-width: 992px) 100vw, 646px"
+          sizes={imageSizes({ wide: '44.86vw', pc: '646px', sp: '100vw' })}
         />
       </div>
 

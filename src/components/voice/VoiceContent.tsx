@@ -14,6 +14,7 @@ import { sortLabel } from '@/lib/filterOptions';
 import { useScrollVisibility } from '@/lib/useScrollVisibility';
 import { usePresence, presenceClass } from '@/lib/usePresence';
 import { useBodyScrollLock, useCloseOnDesktopWidth } from '@/lib/useBodyScrollLock';
+import { imageSizes } from '@/lib/breakpoints';
 
 const categories = [
   { key: 'all', label: 'すべて' },
@@ -88,7 +89,7 @@ function VoiceItem({
                   alt=""
                   fill
                   className="object-cover"
-                  sizes="(min-width: 1440px) 48.89vw, (min-width: 992px) 704px, 100vw"
+                  sizes={imageSizes({ wide: '48.89vw', pc: '704px', sp: '100vw' })}
                 />
               </div>
             )}

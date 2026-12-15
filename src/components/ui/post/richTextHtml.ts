@@ -1,3 +1,4 @@
+import { imageSizes } from '@/lib/breakpoints';
 import { isMicrocmsImage, microcmsLoader } from '@/lib/microcms/loader';
 
 /** 吹き出しの話し手。物件の担当者を選んだ時はその人、選んでいない時・ストーリーは「アイ企画」 */
@@ -41,8 +42,8 @@ const RICH_IMAGE_WIDTHS = [640, 960, 1280, 1600, 2048];
 const RICH_IMAGE_FALLBACK_WIDTH = 1280;
 /** 本文の幅（globals.css の .rich-content。1440px 以上は画面の 51%、PC は 734px、SP は画面幅） */
 const RICH_BODY = { wide: 0.51, pc: 734 };
-/** 横長の写真の枠（763:509）の高さと幅の比。PC の縦長の写真は、この高さに合わせて幅が決まる */
-const LANDSCAPE_RATIO = 509 / 763;
+/** PC の縦長の写真の幅（本文の幅に対する割合。globals.css の .rich-portrait。1440px で 441px） */
+const PORTRAIT_WIDTH = 0.6;
 /** 画像 API で縮める写真の拡張子（GIF・SVG はそのまま） */
 const RESIZABLE = /\.(jpe?g|png|webp)$/i;
 
@@ -51,7 +52,7 @@ const RESIZABLE = /\.(jpe?g|png|webp)$/i;
  * microCMS のリッチエディタは元の画像（1 枚 1MB 前後、3000px 超）の URL をそのまま返すので、
  * 写真の多い記事ではページを開くだけで数十 MB になっていた。
  *   srcset … RICH_IMAGE_WIDTHS のうち元の幅以下と、元の幅（WebP・品質 75。next/image の microcmsLoader と同じ指定）
- *   sizes  … 本文の幅。PC の縦長の写真（rich-portrait）は、横長の写真と同じ高さにした時の幅
+ *   sizes  … 本文の幅（imageSizes。PC は折りたたみを開いた画面などの横長の画面も含む）。PC の縦長の写真（rich-portrait）は本文の幅の 6 割
  *   loading="lazy"・decoding="async" … 画面に近づいてから読み込む
  *   data-raw-src … 画像 API が失敗した時に切り替える元の画像（ImageLoadMarker）
  * URL に ? が付いている写真（エディタで指定済み）と、microCMS 以外の画像は変えない。
@@ -63,16 +64,15 @@ export function optimizeRichImages(html: string): string {
     const src = srcMatch[1];
     if (!isMicrocmsImage(src) || src.includes('?') || !RESIZABLE.test(src)) return tag;
     const width = Number(/\swidth="(\d+)"/i.exec(tag)?.[1]) || 0;
-    const height = Number(/\sheight="(\d+)"/i.exec(tag)?.[1]) || 0;
     // 元の幅以下の幅だけにし、元の幅が候補の間にある時は元の幅も足す（1172px の写真を 960px で止めない）
     const fits = RICH_IMAGE_WIDTHS.filter((w) => !width || w <= width);
     const largest = RICH_IMAGE_WIDTHS[RICH_IMAGE_WIDTHS.length - 1];
     const widths = width && width < largest && width > (fits.at(-1) ?? 0) ? [...fits, width] : fits;
     const at = (w: number) => microcmsLoader({ src, width: w, quality: 75 }).replace(/&/g, '&amp;');
     const fallback = widths.filter((w) => w <= RICH_IMAGE_FALLBACK_WIDTH).at(-1) ?? widths[0];
-    const portrait = /\sclass="[^"]*\brich-portrait\b/i.test(tag) && width > 0 && height > 0;
-    const scale = portrait ? LANDSCAPE_RATIO * (width / height) : 1;
-    const sizes = `(min-width: 1440px) ${Math.round(RICH_BODY.wide * scale * 1000) / 10}vw, (min-width: 993px) ${Math.round(RICH_BODY.pc * scale)}px, 100vw`;
+    const portrait = /\sclass="[^"]*\brich-portrait\b/i.test(tag);
+    const scale = portrait ? PORTRAIT_WIDTH : 1;
+    const sizes = imageSizes({ wide: `${Math.round(RICH_BODY.wide * scale * 1000) / 10}vw`, pc: `${Math.round(RICH_BODY.pc * scale)}px`, sp: '100vw' });
     const extra = [
       `srcset="${widths.map((w) => `${at(w)} ${w}w`).join(', ')}"`,
       `sizes="${sizes}"`,

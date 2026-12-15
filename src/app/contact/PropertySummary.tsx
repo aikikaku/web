@@ -3,6 +3,7 @@ import CmsImage from '@/components/common/CmsImage';
 import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice } from '@/lib/propertyDisplay';
 import { getPriceLabel } from '@/components/property/propertyCells';
 import type { Property } from '@/types/microcms';
+import { imageSizes } from '@/lib/breakpoints';
 
 /**
  * 物件お問い合わせの左カラムに出し続ける物件カード。
@@ -18,7 +19,7 @@ export default function PropertySummary({ property }: { property: Property }) {
       <p className="font-gothic font-medium text-body-s text-dark-green/70">お問い合わせの物件</p>
       <Link href={`/properties/${property.id}`} className="group flex tablet:flex-col gap-4">
         <div className="relative w-28 tablet:w-full shrink-0 aspect-[4/3] rounded-xl overflow-hidden">
-          <CmsImage image={property.mainImage} alt={property.title} fill className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]" sizes="(max-width: 992px) 112px, 360px" />
+          <CmsImage image={property.mainImage} alt={property.title} fill className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]" sizes={imageSizes({ pc: '360px', sp: '112px' })} />
         </div>
         <div className="flex flex-col gap-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2">

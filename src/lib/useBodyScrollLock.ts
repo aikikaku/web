@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { PC_MEDIA } from '@/lib/breakpoints';
 
 // 固定を求めている部品の数。複数（SP メニューと絞り込みなど）が同時に求めても、最後の 1 つが外れるまで固定を保つ
 let locks = 0;
@@ -27,13 +28,13 @@ export function useBodyScrollLock(active: boolean) {
 }
 
 /**
- * SP 専用の部品（メニュー・絞り込み・目次）を開いたまま画面を PC 幅（993px 以上）に広げた時に閉じる。
+ * SP 専用の部品（メニュー・絞り込み・目次）を開いたまま画面を PC 幅（993px 以上。折りたたみを開いた画面などの横長の画面は 768px 以上）に広げた時に閉じる。
  * PC 幅では部品が表示されないので、閉じないとスクロールの固定だけが残る（タブレットを横向きにした時など）。
  */
 export function useCloseOnDesktopWidth(active: boolean, close: () => void) {
   useEffect(() => {
     if (!active) return;
-    const mq = window.matchMedia('(min-width: 993px)');
+    const mq = window.matchMedia(PC_MEDIA);
     const onChange = () => mq.matches && close();
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);

@@ -62,7 +62,7 @@ describe('本文の写真を縮めて読み込む', () => {
     const html = optimizeRichImages(`<figure><img src="${RAW}" alt="" width="3696" height="2456"></figure>`);
     expect(attr(html, 'src')).toBe(at(1280));
     expect(attr(html, 'srcset')).toBe([640, 960, 1280, 1600, 2048].map((w) => `${at(w)} ${w}w`).join(', '));
-    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 51vw, (min-width: 993px) 734px, 100vw');
+    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 51vw, (min-width: 993px) 734px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 734px, 100vw');
     expect(attr(html, 'loading')).toBe('lazy');
     expect(attr(html, 'decoding')).toBe('async');
     // 画像 API が失敗した時に切り替える元の画像。width・height・alt は残す
@@ -78,10 +78,10 @@ describe('本文の写真を縮めて読み込む', () => {
     expect(attr(tiny, 'srcset')).toBe(`${at(300)} 300w`);
   });
 
-  test('PC の縦長の写真は、横長の写真と同じ高さにした時の幅を sizes にする', () => {
+  test('PC の縦長の写真は、本文の幅の 6 割を sizes にする', () => {
     const html = optimizeRichImages(markPortraitImages(`<img src="${RAW}" width="1359" height="2048">`));
-    // 734 × 509/763 × 1359/2048 ≒ 325px、1440px 以上は 51% × 同じ比率
-    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 22.6vw, (min-width: 993px) 325px, 100vw');
+    // 734 × 0.6 ≒ 440px、1440px 以上は 51% × 0.6
+    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 30.6vw, (min-width: 993px) 440px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 440px, 100vw');
   });
 
   test('microCMS 以外の画像・URL に ? がある写真・GIF と SVG はそのまま', () => {

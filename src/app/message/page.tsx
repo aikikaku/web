@@ -6,6 +6,7 @@ import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { breadcrumbJsonLd } from '@/lib/jsonLd';
+import { imageSizes } from '@/lib/breakpoints';
 
 export const metadata: Metadata = pageMetadata({
   title: 'ご挨拶',
@@ -226,7 +227,7 @@ export default function MessagePage() {
                     alt={section.imageAlt}
                     fill
                     className="object-cover"
-                    sizes="(min-width: 1440px) 50.0vw, (max-width: 992px) 100vw, 720px"
+                    sizes={imageSizes({ wide: '50.0vw', pc: '720px', sp: '100vw' })}
                   />
                 </div>
               </div>
