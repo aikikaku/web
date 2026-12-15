@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { imageSizes, SP_MEDIA } from '@/lib/breakpoints';
 
 /**
  * Figma 4211:11595 / 4211:11618 「card-story」レイアウト。
@@ -47,7 +48,7 @@ export default function HeroCardStory({
     const right = rightRef.current;
     if (!container || !left || !right) return;
 
-    const mql = window.matchMedia('(max-width: 992px)');
+    const mql = window.matchMedia(SP_MEDIA);
     let raf = 0;
     let baseScrollY: number | null = null;
 
@@ -110,7 +111,7 @@ export default function HeroCardStory({
             fill
             className="object-cover"
             priority={priority}
-            sizes="(max-width: 992px) 100vw, 0px"
+            sizes={imageSizes({ pc: '0px', sp: '100vw' })}
           />
         </div>
         {/* 左下の縦長写真 (32, 300, 119×159)。パララックス付きのため登場は opacity のみ */}
@@ -142,7 +143,7 @@ export default function HeroCardStory({
             alt=""
             fill
             className="object-cover"
-            sizes="(min-width: 1440px) 19.44vw, (min-width: 992px) 280px, 0px"
+            sizes={imageSizes({ wide: '19.44vw', pc: '280px', sp: '0px' })}
           />
         </div>
         {/* 中央メインは -translate-x-1/2 で中央寄せ。登場アニメの transform と競合するため
@@ -155,7 +156,7 @@ export default function HeroCardStory({
               fill
               className="object-cover"
               priority={priority}
-              sizes="(min-width: 1440px) 48.89vw, (min-width: 992px) 704px, 0px"
+              sizes={imageSizes({ wide: '48.89vw', pc: '704px', sp: '0px' })}
             />
           </div>
         </div>
@@ -165,7 +166,7 @@ export default function HeroCardStory({
             alt=""
             fill
             className="object-cover"
-            sizes="(min-width: 1440px) 19.44vw, (min-width: 992px) 280px, 0px"
+            sizes={imageSizes({ wide: '19.44vw', pc: '280px', sp: '0px' })}
           />
         </div>
       </div>

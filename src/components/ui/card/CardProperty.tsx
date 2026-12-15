@@ -5,6 +5,7 @@ import { BookIcon } from '@/components/ui/icons/icons';
 import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice } from '@/lib/propertyDisplay';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
+import { imageSizes } from '@/lib/breakpoints';
 
 interface CardPropertyProps {
   property: Property;
@@ -40,7 +41,7 @@ export default function CardProperty({ property }: CardPropertyProps) {
           alt={property.title}
           fill
           className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
-          sizes="(min-width: 1440px) 28.47vw, (max-width: 992px) 100vw, 410px"
+          sizes={imageSizes({ wide: '28.47vw', pc: '410px', sp: '100vw' })}
         />
         {/* Figma card-propaty-sp: 写真に Paper 40%（SP のみ） */}
         <div aria-hidden className="paper-overlay paper-overlay-sp" style={{ '--paper-opacity': 0.4 } as React.CSSProperties} />

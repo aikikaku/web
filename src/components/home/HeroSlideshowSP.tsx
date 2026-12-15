@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import SliderDots from '@/components/ui/content/SliderDots';
+import { imageSizes } from '@/lib/breakpoints';
 
 const slides = [
   // 1枚目は Figma 4470:14736 の切り出し (hero-1.jpg を w191.51%/left-45.76%/top4.24% で拡大・下揃え)
@@ -72,7 +73,7 @@ export default function HeroSlideshowSP() {
   return (
     // 画像→ドットの間隔は 32px (Figma 4470:14732: component→Navigation-Slideshow gap-32)
     // 横長の画面では見出しの右に置く。幅は写真の枠に合わせ（ドットを写真の真ん中に置くため）、収まらなければ縮む
-    <div className="flex flex-col gap-8 tablet:hidden landscape:gap-4 landscape:ml-auto landscape:min-w-0">
+    <div className="flex flex-col gap-8 tablet:hidden sp-landscape:gap-4 sp-landscape:ml-auto sp-landscape:min-w-0">
       {/* touch-pan-y: 縦のスクロールはブラウザに任せ、横の動き（スワイプ）はここで受ける。
           枠の高さは globals.css の hero-sp-frame（幅の広い画面・横長の画面で、写真が帯に切り抜かれないようにする） */}
       <div className="hero-sp-frame relative touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -99,8 +100,8 @@ export default function HeroSlideshowSP() {
                   // 2・3 枚目も最初から読み込む（遅延読み込みだと、切り替わった時にまだ届いておらず空の枠が出ることがある）
                   priority={i === 0}
                   loading={i === 0 ? undefined : 'eager'}
-                  // PC（993px 以上）ではこの部品は表示しない。最小の画像だけを取らせ、画面幅いっぱいの写真を 3 枚読み込ませない
-                  sizes="(min-width: 993px) 1px, 100vw"
+                  // PC（993px 以上と、折りたたみを開いた画面などの横長の画面）ではこの部品は表示しない。最小の画像だけを取らせ、画面幅いっぱいの写真を 3 枚読み込ませない
+                  sizes={imageSizes({ pc: '1px', sp: '100vw' })}
                 />
               </div>
             </div>

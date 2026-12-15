@@ -6,6 +6,7 @@ import { MicroCMSImage } from '@/types/microcms';
 import { getImageUrl } from '@/lib/microcms/image';
 import CmsImage from '@/components/common/CmsImage';
 import { GALLERY_MAX_IMAGES } from '@/lib/propertyDisplay';
+import { imageSizes } from '@/lib/breakpoints';
 
 interface PropertyDetailClientProps {
   allImages: MicroCMSImage[];
@@ -70,7 +71,7 @@ export default function PropertyDetailClient({
                 alt={i === selectedIndex ? title : ''}
                 fill
                 className={`object-cover transition-opacity duration-300 ease-out ${i === selectedIndex ? 'opacity-100' : 'opacity-0'}`}
-                sizes="(min-width: 1440px) 44.86vw, (max-width: 992px) 100vw, 646px"
+                sizes={imageSizes({ wide: '44.86vw', pc: '646px', sp: '100vw' })}
                 priority={i === 0}
                 onLoad={i === 0 ? () => setReady(true) : undefined}
               />

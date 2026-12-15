@@ -1,3 +1,4 @@
+import { imageSizes } from '@/lib/breakpoints';
 import { isMicrocmsImage, microcmsLoader } from '@/lib/microcms/loader';
 
 /** 吹き出しの話し手。物件の担当者を選んだ時はその人、選んでいない時・ストーリーは「アイ企画」 */
@@ -51,7 +52,7 @@ const RESIZABLE = /\.(jpe?g|png|webp)$/i;
  * microCMS のリッチエディタは元の画像（1 枚 1MB 前後、3000px 超）の URL をそのまま返すので、
  * 写真の多い記事ではページを開くだけで数十 MB になっていた。
  *   srcset … RICH_IMAGE_WIDTHS のうち元の幅以下と、元の幅（WebP・品質 75。next/image の microcmsLoader と同じ指定）
- *   sizes  … 本文の幅。PC の縦長の写真（rich-portrait）は、横長の写真と同じ高さにした時の幅
+ *   sizes  … 本文の幅（imageSizes。PC は折りたたみを開いた画面などの横長の画面も含む）。PC の縦長の写真（rich-portrait）は、横長の写真と同じ高さにした時の幅
  *   loading="lazy"・decoding="async" … 画面に近づいてから読み込む
  *   data-raw-src … 画像 API が失敗した時に切り替える元の画像（ImageLoadMarker）
  * URL に ? が付いている写真（エディタで指定済み）と、microCMS 以外の画像は変えない。
@@ -72,7 +73,7 @@ export function optimizeRichImages(html: string): string {
     const fallback = widths.filter((w) => w <= RICH_IMAGE_FALLBACK_WIDTH).at(-1) ?? widths[0];
     const portrait = /\sclass="[^"]*\brich-portrait\b/i.test(tag) && width > 0 && height > 0;
     const scale = portrait ? LANDSCAPE_RATIO * (width / height) : 1;
-    const sizes = `(min-width: 1440px) ${Math.round(RICH_BODY.wide * scale * 1000) / 10}vw, (min-width: 993px) ${Math.round(RICH_BODY.pc * scale)}px, 100vw`;
+    const sizes = imageSizes({ wide: `${Math.round(RICH_BODY.wide * scale * 1000) / 10}vw`, pc: `${Math.round(RICH_BODY.pc * scale)}px`, sp: '100vw' });
     const extra = [
       `srcset="${widths.map((w) => `${at(w)} ${w}w`).join(', ')}"`,
       `sizes="${sizes}"`,
