@@ -1,3 +1,5 @@
+import { isMicrocmsImage, microcmsLoader } from '@/lib/microcms/loader';
+
 /** 吹き出しの話し手。物件の担当者を選んだ時はその人、選んでいない時・ストーリーは「アイ企画」 */
 export interface CommentSpeaker {
   name: string;
@@ -30,6 +32,56 @@ export function markPortraitImages(html: string): string {
     const height = Number(/\sheight="(\d+)"/i.exec(tag)?.[1]);
     if (!width || !height || height <= width) return tag;
     return /\sclass="/i.test(tag) ? tag.replace(/\sclass="/i, ' class="rich-portrait ') : tag.replace(/^<img/i, '<img class="rich-portrait"');
+  });
+}
+
+/** 本文の写真の srcset の幅（SP 390px × DPR 3 ≒ 1170、PC 1920px の本文 979px × DPR 2 ≒ 1958 まで） */
+const RICH_IMAGE_WIDTHS = [640, 960, 1280, 1600, 2048];
+/** srcset を読めないブラウザ向けの src の幅 */
+const RICH_IMAGE_FALLBACK_WIDTH = 1280;
+/** 本文の幅（globals.css の .rich-content。1440px 以上は画面の 51%、PC は 734px、SP は画面幅） */
+const RICH_BODY = { wide: 0.51, pc: 734 };
+/** 横長の写真の枠（763:509）の高さと幅の比。PC の縦長の写真は、この高さに合わせて幅が決まる */
+const LANDSCAPE_RATIO = 509 / 763;
+/** 画像 API で縮める写真の拡張子（GIF・SVG はそのまま） */
+const RESIZABLE = /\.(jpe?g|png|webp)$/i;
+
+/**
+ * 本文の写真（microCMS の画像 CDN）を、表示する幅に合わせて縮めた画像で読み込ませる。
+ * microCMS のリッチエディタは元の画像（1 枚 1MB 前後、3000px 超）の URL をそのまま返すので、
+ * 写真の多い記事ではページを開くだけで数十 MB になっていた。
+ *   srcset … RICH_IMAGE_WIDTHS のうち元の幅以下と、元の幅（WebP・品質 75。next/image の microcmsLoader と同じ指定）
+ *   sizes  … 本文の幅。PC の縦長の写真（rich-portrait）は、横長の写真と同じ高さにした時の幅
+ *   loading="lazy"・decoding="async" … 画面に近づいてから読み込む
+ *   data-raw-src … 画像 API が失敗した時に切り替える元の画像（ImageLoadMarker）
+ * URL に ? が付いている写真（エディタで指定済み）と、microCMS 以外の画像は変えない。
+ */
+export function optimizeRichImages(html: string): string {
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    const srcMatch = /\ssrc="([^"]+)"/i.exec(tag);
+    if (!srcMatch) return tag;
+    const src = srcMatch[1];
+    if (!isMicrocmsImage(src) || src.includes('?') || !RESIZABLE.test(src)) return tag;
+    const width = Number(/\swidth="(\d+)"/i.exec(tag)?.[1]) || 0;
+    const height = Number(/\sheight="(\d+)"/i.exec(tag)?.[1]) || 0;
+    // 元の幅以下の幅だけにし、元の幅が候補の間にある時は元の幅も足す（1172px の写真を 960px で止めない）
+    const fits = RICH_IMAGE_WIDTHS.filter((w) => !width || w <= width);
+    const largest = RICH_IMAGE_WIDTHS[RICH_IMAGE_WIDTHS.length - 1];
+    const widths = width && width < largest && width > (fits.at(-1) ?? 0) ? [...fits, width] : fits;
+    const at = (w: number) => microcmsLoader({ src, width: w, quality: 75 }).replace(/&/g, '&amp;');
+    const fallback = widths.filter((w) => w <= RICH_IMAGE_FALLBACK_WIDTH).at(-1) ?? widths[0];
+    const portrait = /\sclass="[^"]*\brich-portrait\b/i.test(tag) && width > 0 && height > 0;
+    const scale = portrait ? LANDSCAPE_RATIO * (width / height) : 1;
+    const sizes = `(min-width: 1440px) ${Math.round(RICH_BODY.wide * scale * 1000) / 10}vw, (min-width: 993px) ${Math.round(RICH_BODY.pc * scale)}px, 100vw`;
+    const extra = [
+      `srcset="${widths.map((w) => `${at(w)} ${w}w`).join(', ')}"`,
+      `sizes="${sizes}"`,
+      /\sloading=/i.test(tag) ? '' : 'loading="lazy"',
+      /\sdecoding=/i.test(tag) ? '' : 'decoding="async"',
+      `data-raw-src="${src}"`,
+    ].filter(Boolean);
+    const withoutSrcset = tag.replace(/\s(srcset|sizes)="[^"]*"/gi, '');
+    return withoutSrcset.replace(srcMatch[0], ` src="${at(fallback)}" ${extra.join(' ')}`);
   });
 }
 
@@ -114,12 +166,13 @@ function spotifyTarget(href: string): { type: string; id: string } | undefined {
  *   blockquote → コメント吹き出し（アバター付き。話し手は speaker、未指定なら「アイ企画」）
  *   img        → keepPortrait を指定した時だけ、縦長の写真に目印を付ける（markPortraitImages）
  *   p          → 中身が Spotify のリンクだけの段落は、公式の埋め込みプレーヤーにする
+ *   img        → microCMS の写真は、表示する幅に合わせて縮めた画像で、画面に近づいてから読み込む（optimizeRichImages）
  */
 export function toRichTextHtml(content: string, speaker?: CommentSpeaker, { keepPortrait = false }: { keepPortrait?: boolean } = {}): string {
   // h5 は目次のラベル。toc 用の id を付け（既存の id は置き換える）、見出しではない <p class="rich-label"> にする。
   // h3 は本文の見出しなので <h2> にする（h1 の次が h5・h3 だと、見出しの段階が飛ぶ）。見た目は globals.css で同じにしている
   let h5Index = 0;
-  const withToc = (keepPortrait ? markPortraitImages(content) : content)
+  const withToc = optimizeRichImages(keepPortrait ? markPortraitImages(content) : content)
     .replace(/<h5([^>]*)>/gi, (_, attrs) => {
       const rest = (attrs as string).replace(/\s*id="[^"]*"/gi, '').replace(/\s*class="[^"]*"/gi, '');
       return `<p class="rich-label"${rest} id="toc-${h5Index++}">`;
