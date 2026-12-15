@@ -53,6 +53,111 @@ describe('縦長の写真', () => {
   });
 });
 
+describe('Spotify の埋め込み', () => {
+  const album = '7sScYIMy44GyOll7TpWcak';
+  const track = '4cOdK2wGLETKBW3PvgPWqT';
+  const playlist = '37i9dQZF1DXcBWIGoYBM5M';
+  const episode = '0Q86acNRm6V9GYx55SXKwf';
+  const show = '6kAsbP8pxwaU2kPibKTuHE';
+  const artist = '7w29T9mEjGJqTwnRhM6iq8';
+  const link = (href: string, text = href) =>
+    `<p><a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a></p>`;
+
+  test('段落に Spotify のリンクだけがあるときは、公式のプレーヤーにする', () => {
+    const out = toRichTextHtml(link(`https://open.spotify.com/album/${album}`));
+    expect(out).toContain('class="rich-spotify"');
+    expect(out).toContain(`src="https://open.spotify.com/embed/album/${album}"`);
+    expect(out).toContain('width="100%"');
+    expect(out).toContain('height="352"');
+    expect(out).toContain('loading="lazy"');
+    expect(out).toContain('allowfullscreen=""');
+    expect(out).toContain('allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"');
+    expect(out).not.toContain('<a ');
+    expect(out).not.toContain('target=');
+  });
+
+  test('曲・エピソード・番組は高さ 152、プレイリストとアーティストは 352', () => {
+    expect(toRichTextHtml(link(`https://open.spotify.com/track/${track}`, '曲'))).toContain(
+      `src="https://open.spotify.com/embed/track/${track}" width="100%" height="152"`,
+    );
+    expect(toRichTextHtml(link(`https://open.spotify.com/episode/${episode}`))).toContain(
+      `src="https://open.spotify.com/embed/episode/${episode}" width="100%" height="152"`,
+    );
+    expect(toRichTextHtml(link(`https://open.spotify.com/show/${show}`))).toContain(
+      `src="https://open.spotify.com/embed/show/${show}" width="100%" height="152"`,
+    );
+    expect(toRichTextHtml(link(`https://open.spotify.com/playlist/${playlist}`))).toContain(
+      `src="https://open.spotify.com/embed/playlist/${playlist}" width="100%" height="352"`,
+    );
+    expect(toRichTextHtml(link(`https://open.spotify.com/artist/${artist}`))).toContain(
+      `src="https://open.spotify.com/embed/artist/${artist}" width="100%" height="352"`,
+    );
+  });
+
+  test('同じ段落にリンクが二つあるときは、そのまま', () => {
+    const html = `<p><a href="https://open.spotify.com/album/${album}">A</a> <a href="https://open.spotify.com/track/${track}">B</a></p>`;
+    expect(toRichTextHtml(html)).toBe(html);
+  });
+
+  test('文の途中のリンクと、Spotify 以外のリンクは、そのまま', () => {
+    const inline = `<p>ジャケットは<a href="https://open.spotify.com/album/${album}">Vespertine</a>です。</p>`;
+    const instagram = '<p><a href="https://www.instagram.com/summit_saito/" target="_blank" rel="noopener noreferrer">https://www.instagram.com/summit_saito/</a></p>';
+    const sentence = `<p>Instagram：<a href="https://www.instagram.com/summit_saito/">https://www.instagram.com/summit_saito/</a></p>`;
+    expect(toRichTextHtml(inline)).toBe(inline);
+    expect(toRichTextHtml(instagram)).toBe(instagram);
+    expect(toRichTextHtml(sentence)).toBe(sentence);
+  });
+
+  test('言語やクエリ、すでに embed の URL、http でも、embed のパスだけを組み立てる', () => {
+    const intl = toRichTextHtml(
+      link(`https://open.spotify.com/intl-ja/album/${album}?si=abc&amp;utm_source=copy-link`),
+    );
+    expect(intl).toContain(`src="https://open.spotify.com/embed/album/${album}"`);
+    expect(intl).not.toContain('si=');
+    expect(intl).not.toContain('utm_source');
+
+    const already = toRichTextHtml(link(`https://open.spotify.com/embed/playlist/${playlist}?utm_source=generator`));
+    expect(already).toContain(`src="https://open.spotify.com/embed/playlist/${playlist}"`);
+
+    const http = toRichTextHtml(link(`http://open.spotify.com/track/${track}`));
+    expect(http).toContain(`src="https://open.spotify.com/embed/track/${track}"`);
+  });
+
+  test('open.spotify.com の embed 以外はプレーヤーにしない', () => {
+    const cases = [
+      `https://evil.example/embed/album/${album}`,
+      `https://open.spotify.com.evil.example/album/${album}`,
+      `https://open.spotify.com/search/vespertine`,
+      `https://notspotify.com/track/${track}`,
+      `javascript:alert('https://open.spotify.com/track/${track}')`,
+      `https://open.spotify.com/user/spotify/playlist/${playlist}`,
+    ];
+    for (const href of cases) {
+      const html = link(href, 'x');
+      expect(toRichTextHtml(html)).toBe(html);
+    }
+  });
+
+  test('リンク先の属性やクエリは、組み立てた iframe にコピーしない', () => {
+    const html = `<p><a href="https://open.spotify.com/album/${album}?x=1" onclick="alert(1)" target="_blank">x</a></p>`;
+    const out = toRichTextHtml(html);
+    expect(out).toContain(`src="https://open.spotify.com/embed/album/${album}"`);
+    expect(out).not.toContain('onclick');
+    expect(out).not.toContain('alert');
+    expect(out).not.toContain('?x=');
+  });
+
+  test('URL だけの段落もプレーヤーにし、前後の本文はそのまま', () => {
+    const before = '<p>デザインを志すきっかけとなったのは、意外にも音楽でした。</p>';
+    const bare = `<p>https://open.spotify.com/album/${album}</p>`;
+    const after = '<p>帰国後に、多摩美術大学グラフィックデザイン科へ入学した齋藤さん。</p>';
+    const out = toRichTextHtml(before + bare + after);
+    expect(out.startsWith(before)).toBe(true);
+    expect(out.endsWith(after)).toBe(true);
+    expect(out).toContain(`src="https://open.spotify.com/embed/album/${album}"`);
+  });
+});
+
 describe('見出しの段階', () => {
   const content = '<h5>住まい</h5><h3>家族の手で仕上げた、リノベの家。</h3><p>本文</p><h5 id="x" class="y">移住の決め手</h5><h3 style="text-align:center">東京の子育て</h3>';
 
