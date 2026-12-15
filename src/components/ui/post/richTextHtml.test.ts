@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { markPortraitImages, speakerFromStaff, toRichTextHtml } from './richTextHtml';
+import { markPortraitImages, optimizeRichImages, speakerFromStaff, toRichTextHtml } from './richTextHtml';
 
 const html = (staff: string[] | undefined) => toRichTextHtml('<blockquote><p>静かな住宅地です。</p></blockquote>', speakerFromStaff(staff));
 
@@ -48,8 +48,57 @@ describe('縦長の写真', () => {
 
   test('目印を付けるのは keepPortrait を指定した時だけ', () => {
     // 物件と暮らしを知る（/stories/[id]）の本文は keepPortrait を渡す。渡さない呼び出しは切り抜いたまま
-    expect(toRichTextHtml(portrait + landscape, undefined, { keepPortrait: true })).toBe(markPortraitImages(portrait) + landscape);
-    expect(toRichTextHtml(portrait + landscape)).toBe(portrait + landscape);
+    expect(toRichTextHtml(portrait + landscape, undefined, { keepPortrait: true })).toBe(optimizeRichImages(markPortraitImages(portrait) + landscape));
+    expect(toRichTextHtml(portrait + landscape)).toBe(optimizeRichImages(portrait + landscape));
+  });
+});
+
+describe('本文の写真を縮めて読み込む', () => {
+  const RAW = 'https://images.microcms-assets.io/a/yoko.jpg';
+  const at = (w: number) => `${RAW}?w=${w}&amp;fm=webp&amp;q=75&amp;fit=crop`;
+  const attr = (html: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(html)?.[1];
+
+  test('元の幅以下の srcset と本文の幅の sizes を付け、src は 1280 にし、画面に近づいてから読み込む', () => {
+    const html = optimizeRichImages(`<figure><img src="${RAW}" alt="" width="3696" height="2456"></figure>`);
+    expect(attr(html, 'src')).toBe(at(1280));
+    expect(attr(html, 'srcset')).toBe([640, 960, 1280, 1600, 2048].map((w) => `${at(w)} ${w}w`).join(', '));
+    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 51vw, (min-width: 993px) 734px, 100vw');
+    expect(attr(html, 'loading')).toBe('lazy');
+    expect(attr(html, 'decoding')).toBe('async');
+    // 画像 API が失敗した時に切り替える元の画像。width・height・alt は残す
+    expect(attr(html, 'data-raw-src')).toBe(RAW);
+    expect(html).toContain('alt="" width="3696" height="2456"');
+  });
+
+  test('元の写真が小さい時は、元の幅を超える幅を出さず、元の幅を最後の候補にする', () => {
+    const small = optimizeRichImages(`<img src="${RAW}" width="1172" height="800">`);
+    expect(attr(small, 'srcset')).toBe(`${at(640)} 640w, ${at(960)} 960w, ${at(1172)} 1172w`);
+    expect(attr(small, 'src')).toBe(at(1172));
+    const tiny = optimizeRichImages(`<img src="${RAW}" width="300" height="200">`);
+    expect(attr(tiny, 'srcset')).toBe(`${at(300)} 300w`);
+  });
+
+  test('PC の縦長の写真は、横長の写真と同じ高さにした時の幅を sizes にする', () => {
+    const html = optimizeRichImages(markPortraitImages(`<img src="${RAW}" width="1359" height="2048">`));
+    // 734 × 509/763 × 1359/2048 ≒ 325px、1440px 以上は 51% × 同じ比率
+    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 22.6vw, (min-width: 993px) 325px, 100vw');
+  });
+
+  test('microCMS 以外の画像・URL に ? がある写真・GIF と SVG はそのまま', () => {
+    for (const html of [
+      '<img src="/images/a.jpg" width="800" height="600">',
+      `<img src="${RAW}?w=500" width="800" height="600">`,
+      '<img src="https://images.microcms-assets.io/a/anime.gif" width="800" height="600">',
+      '<img src="https://images.microcms-assets.io/a/logo.svg" width="800" height="600">',
+    ]) {
+      expect(optimizeRichImages(html)).toBe(html);
+    }
+  });
+
+  test('loading・decoding の指定がある時は、その指定を残す', () => {
+    const html = optimizeRichImages(`<img loading="eager" src="${RAW}" width="2000" height="1000">`);
+    expect(html.match(/loading=/g)).toHaveLength(1);
+    expect(attr(html, 'loading')).toBe('eager');
   });
 });
 
