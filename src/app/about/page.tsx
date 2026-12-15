@@ -9,6 +9,7 @@ import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { breadcrumbJsonLd } from '@/lib/jsonLd';
 import OfficeMap from '@/components/common/OfficeMap';
+import { imageSizes } from '@/lib/breakpoints';
 
 export const metadata: Metadata = pageMetadata({
   title: 'アイ企画について',
@@ -56,17 +57,19 @@ export default function AboutPage() {
       <Breadcrumb items={[{ label: 'アイ企画を知る' }, { label: 'アイ企画について' }]} />
 
       {/* ヒーローセクション (Figma Handoff 20260724: PC 4470:14141 / SP 4470:15237) */}
-      <section className="bg-cream py-[3.75rem] tablet:py-24">
+      <section className="bg-cream py-[3.75rem] tablet:py-24 sp-landscape:pt-6 sp-landscape:pb-10">
         {/* SP: 中央揃えタイトル → 正方形写真 (Figma 4470:15237: py-60 / gap-32 / 写真 358×358 r24。
             写真は Figma の切り出し (370×478 を縦中央・左寄せ) を hero-sp.jpg に書き出し済み) */}
-        <div className="tablet:hidden flex flex-col gap-8 px-4">
-          <div className="text-center">
+        {/* スマホの横向きは、タイトルを左・写真を右に並べ、写真を正方形のまま画面の高さに収める（デザインレビュー 2026-12-15）。
+            折りたたみを開いた画面など、幅 768px 以上・高さ 500px 以上の横長の画面は PC のレイアウト（postcss/pc-breakpoint.cjs） */}
+        <div className="tablet:hidden flex flex-col sp-landscape:flex-row sp-landscape:items-center gap-8 px-4">
+          <div className="text-center sp-landscape:flex-1">
             <p className="font-gothic font-medium text-body-m text-dark-green mb-2">アイ企画について</p>
             <h1 className="font-mincho text-heading-32 text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
               私たちは、「つくる」<br />不動産会社です。
             </h1>
           </div>
-          <div className="aspect-square relative rounded-3xl overflow-hidden">
+          <div className="aspect-square relative rounded-3xl overflow-hidden sp-landscape:size-[max(12rem,calc(100svh_-_10rem))] sp-landscape:shrink-0">
             <Image
               src="/images/about/hero-sp.jpg"
               alt="アイ企画スタッフ"
@@ -74,7 +77,7 @@ export default function AboutPage() {
               className="object-cover"
               priority
               quality={90}
-              sizes="(max-width: 992px) 100vw, 0px"
+              sizes={imageSizes({ pc: '0px', sp: '100vw' })}
             />
           </div>
         </div>
@@ -96,7 +99,7 @@ export default function AboutPage() {
               className="object-cover"
               priority
               quality={90}
-              sizes="(min-width: 1440px) 89.58vw, (min-width: 992px) 1290px, 0px"
+              sizes={imageSizes({ wide: '89.58vw', pc: '1290px', sp: '0px' })}
             />
           </div>
         </div>
@@ -130,7 +133,7 @@ export default function AboutPage() {
               alt="三島の街並み"
               fill
               className="object-cover"
-              sizes="(max-width: 992px) 100vw, 0px"
+              sizes={imageSizes({ pc: '0px', sp: '100vw' })}
               quality={90}
             />
           </div>
@@ -161,7 +164,7 @@ export default function AboutPage() {
                 alt="三島の街並み"
                 fill
                 className="object-cover"
-                sizes="(min-width: 1440px) 38.68vw, (min-width: 992px) 557px, 0px"
+                sizes={imageSizes({ wide: '38.68vw', pc: '557px', sp: '0px' })}
                 quality={90}
               />
             </div>
@@ -190,7 +193,7 @@ export default function AboutPage() {
               alt="スタッフインタビュー"
               fill
               className="object-cover"
-              sizes="(max-width: 992px) 100vw, 0px"
+              sizes={imageSizes({ pc: '0px', sp: '100vw' })}
               quality={90}
             />
           </div>
@@ -206,7 +209,7 @@ export default function AboutPage() {
                 alt="スタッフインタビュー"
                 fill
                 className="object-cover"
-                sizes="(min-width: 1440px) 38.68vw, (min-width: 992px) 557px, 0px"
+                sizes={imageSizes({ wide: '38.68vw', pc: '557px', sp: '0px' })}
                 quality={90}
               />
             </div>
@@ -253,7 +256,7 @@ export default function AboutPage() {
                   alt="コンポスト活動の循環図"
                   fill
                   className="object-contain"
-                  sizes="(min-width: 1440px) 38.47vw, (min-width: 992px) 554px, 100vw"
+                  sizes={imageSizes({ wide: '38.47vw', pc: '554px', sp: '100vw' })}
                 />
               </div>
             </div>

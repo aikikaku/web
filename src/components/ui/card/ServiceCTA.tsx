@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Arrow from '@/components/ui/interactive/Arrow';
 import ParallaxLayer from '@/components/common/ParallaxLayer';
+import { imageSizes } from '@/lib/breakpoints';
 
 /**
  * 「不動産をお探しの方へ / お持ちの方へ」CTA セクション。
@@ -74,7 +75,7 @@ export default function ServiceCTA({
                 alt=""
                 fill
                 className="object-cover"
-                sizes="(max-width: 992px) 100vw, 0px"
+                sizes={imageSizes({ pc: '0px', sp: '100vw' })}
               />
               <div className="absolute inset-0 bg-black/40" />
             </div>
@@ -97,7 +98,7 @@ export default function ServiceCTA({
                 alt=""
                 fill
                 className="object-cover"
-                sizes="(max-width: 992px) 100vw, 0px"
+                sizes={imageSizes({ pc: '0px', sp: '100vw' })}
               />
             </div>
             <div className="relative z-10 flex-1 min-w-0 flex flex-col gap-2 text-white">

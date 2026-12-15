@@ -17,6 +17,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { homeMetadata } from '@/lib/pageMetadata';
 import { websiteJsonLd } from '@/lib/jsonLd';
+import { imageSizes } from '@/lib/breakpoints';
 
 export const metadata = homeMetadata;
 
@@ -46,9 +47,10 @@ export default async function HomePage() {
         <HeroSetProvider sets={HERO_SETS}>
           {/* SP〜ラップトップ(〜1439px): テキスト上 → スライドショー画像（縦積みで重なり無し #40）。
               1440px 以上でのみ下の absolute 配置レイアウトを使う */}
-          {/* 横長の画面（スマホの横向き、折りたたみを開いた画面）は、見出しを左・写真を右に並べ、写真を画面の高さに収める */}
-          <div className="flex flex-col gap-8 pt-12 tablet:pt-14 px-4 tablet:px-[4.6875rem] max-w-[90rem] mx-auto tablet:hidden landscape:flex-row landscape:items-center landscape:pt-4">
-            <div className="pl-4 tablet:pl-0 landscape:shrink-0">
+          {/* スマホの横向きは、見出しを左・写真を右に並べ、写真を画面の高さに収める。
+              折りたたみを開いた画面など、幅 768px 以上・高さ 500px 以上の横長の画面は PC のレイアウト（postcss/pc-breakpoint.cjs） */}
+          <div className="flex flex-col gap-8 pt-12 tablet:pt-14 px-4 tablet:px-[4.6875rem] max-w-[90rem] mx-auto tablet:hidden sp-landscape:flex-row sp-landscape:items-center sp-landscape:pt-4">
+            <div className="pl-4 tablet:pl-0 sp-landscape:shrink-0">
               <h1 className="font-mincho text-[2rem] tablet:text-[3rem] leading-[1.5] tracking-[0.08rem] tablet:tracking-[0.14rem] text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
                 家と街と人が<br />
                 つながる、<br />
@@ -125,7 +127,7 @@ export default async function HomePage() {
                         alt="アイ企画スタッフ"
                         fill
                         className="object-cover"
-                        sizes="(max-width: 992px) 110vw, 0px"
+                        sizes={imageSizes({ pc: '0px', sp: '110vw' })}
                       />
                     </div>
                   </div>

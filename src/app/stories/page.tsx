@@ -16,6 +16,7 @@ import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { toStoryCountItem } from '@/lib/filterOptions';
 import { NAKABITO_URL } from '@/lib/site';
+import { imageSizes } from '@/lib/breakpoints';
 
 export const metadata: Metadata = pageMetadata({
   title: '暮らしを知る',
@@ -129,7 +130,7 @@ function FeaturedStoryCard({ story }: { story: Story }) {
             alt={story.title}
             fill
             className="card-links-photo object-cover"
-            sizes="(min-width: 1440px) 46.88vw, (max-width: 992px) 100vw, 675px"
+            sizes={imageSizes({ wide: '46.88vw', pc: '675px', sp: '100vw' })}
             priority
           />
         </Link>

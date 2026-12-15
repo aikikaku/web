@@ -10,6 +10,7 @@ import { BookIcon } from '@/components/ui/icons/icons';
 import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice, getGalleryImages } from '@/lib/propertyDisplay';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
+import { imageSizes } from '@/lib/breakpoints';
 
 interface Props {
   property: Property;
@@ -53,7 +54,7 @@ export default function PickupCard({ property }: Props) {
                   alt={property.title}
                   fill
                   className={`object-cover transition-opacity duration-300 ease-out ${i === activeIndex ? 'opacity-100' : 'opacity-0'}`}
-                  sizes="(min-width: 1440px) 44.86vw, (max-width: 992px) 100vw, 646px"
+                  sizes={imageSizes({ wide: '44.86vw', pc: '646px', sp: '100vw' })}
                   priority={i === 0}
                 />
               ))}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Story } from '@/types/microcms';
 import CmsImage from '@/components/common/CmsImage';
 import { BookIcon } from '@/components/ui/icons/icons';
+import { imageSizes } from '@/lib/breakpoints';
 
 interface Props {
   story: Story;
@@ -35,7 +36,7 @@ export default function CardStorySp({ story, className }: Props) {
           alt={story.title}
           fill
           className="object-cover transition-transform duration-[800ms] group-hover:scale-[1.02]"
-          sizes="(min-width: 1440px) 28.47vw, (max-width: 992px) 332px, 410px"
+          sizes={imageSizes({ wide: '28.47vw', pc: '410px', sp: '332px' })}
         />
         {/* Figma card-story-sp: 写真に Paper 20%（SP のみ） */}
         <div aria-hidden className="paper-overlay paper-overlay-sp" style={{ '--paper-opacity': 0.2 } as React.CSSProperties} />

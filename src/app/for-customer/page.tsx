@@ -119,15 +119,17 @@ export default async function ForCustomerPage() {
           PC: outer margin なし。text frame at x=75, image at x=720-1395 (右 45px gap)
           → 親 section に padding なし、text col に tablet:pl-[4.6875rem]、image col は flush right
           SP (Figma 4470:15937): 見出しと画像の間 32、画像は 358×358 (r24) の正方形。SP 専用トリミング hero-sp.jpg */}
-      <section className="pb-[3.75rem] tablet:pb-24 pt-[3.75rem] tablet:pt-12 max-w-[90rem] mx-auto">
-        <div className="flex flex-col tablet:flex-row items-stretch tablet:items-center gap-8 tablet:gap-[1.875rem]">
+      {/* スマホの横向きは、見出しを左・写真を右に並べ、写真を正方形のまま画面の高さに収める（デザインレビュー 2026-12-15）。
+          折りたたみを開いた画面など、幅 768px 以上・高さ 500px 以上の横長の画面は PC のレイアウト（postcss/pc-breakpoint.cjs） */}
+      <section className="pb-[3.75rem] tablet:pb-24 pt-[3.75rem] tablet:pt-12 sp-landscape:pt-6 sp-landscape:pb-10 max-w-[90rem] mx-auto">
+        <div className="flex flex-col tablet:flex-row sp-landscape:flex-row items-stretch tablet:items-center sp-landscape:items-center gap-8 tablet:gap-[1.875rem]">
           <div className="flex-1 flex items-start tablet:items-center px-4 tablet:pl-[4.6875rem] tablet:pr-0">
             <h1 className="font-mincho text-heading-32 tablet:text-heading-48 text-dark-green text-left" style={{ fontFeatureSettings: "'palt' 1" }}>
               不動産を<br className="tablet:hidden" />お探しの方へ
             </h1>
           </div>
-          <div className="w-full px-4 tablet:px-0 tablet:w-[42.1875rem] tablet:mr-[2.8125rem] shrink-0">
-            <div className="relative aspect-square tablet:aspect-auto tablet:h-[40rem] rounded-3xl overflow-hidden">
+          <div className="w-full px-4 tablet:px-0 tablet:w-[42.1875rem] tablet:mr-[2.8125rem] sp-landscape:w-auto sp-landscape:pl-0 shrink-0">
+            <div className="relative aspect-square tablet:aspect-auto tablet:h-[40rem] sp-landscape:size-[max(12rem,calc(100svh_-_10rem))] rounded-3xl overflow-hidden">
               <Image
                 src="/images/for-customer/hero-sp.jpg"
                 alt="不動産をお探しの方へ"
