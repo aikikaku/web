@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import NavigationSlideshow from '@/components/ui/content/NavigationSlideshow';
+import { imageSizes } from '@/lib/breakpoints';
 
 export interface ArticleItem {
   tag: string;
@@ -78,7 +79,7 @@ export default function ArticleCarousel({ articles, href = '/for-owner' }: Props
                     alt=""
                     fill
                     className="object-cover"
-                    sizes="(min-width: 1440px) 28.47vw, (max-width: 992px) 332px, 410px"
+                    sizes={imageSizes({ wide: '28.47vw', pc: '410px', sp: '332px' })}
                   />
                 ) : (
                   <div className="absolute inset-0 bg-dark-green/10" />

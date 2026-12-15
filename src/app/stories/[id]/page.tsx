@@ -17,6 +17,7 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
+import { imageSizes } from '@/lib/breakpoints';
 
 export const revalidate = 3600;
 
@@ -126,7 +127,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
               alt={story.title}
               fill
               className="object-cover"
-              sizes="(min-width: 1440px) 46.88vw, (max-width: 992px) 100vw, 675px"
+              sizes={imageSizes({ wide: '46.88vw', pc: '675px', sp: '100vw' })}
               priority
             />
           </div>

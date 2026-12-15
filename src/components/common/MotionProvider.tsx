@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { PC_MEDIA } from '@/lib/breakpoints';
 
 /**
  * サイト全体の表示演出（Vercel コメント「フェードイン表示などを加え、時間がふわっと流れるような柔らかい演出に」）。
@@ -125,7 +126,7 @@ export default function MotionProvider() {
     );
 
     // 大きな写真の判定。枠（はみ出しを切り抜く親）に収まっている写真だけ。横スクロールのカルーセル内は除く
-    const parallaxOn = window.matchMedia('(min-width: 993px) and (pointer: fine)').matches;
+    const parallaxOn = window.matchMedia(PC_MEDIA).matches && window.matchMedia('(pointer: fine)').matches;
     const parallaxEls = new Set<HTMLImageElement>();
     const visibleParallax = new Set<HTMLImageElement>();
     const pio = new IntersectionObserver((entries) => {

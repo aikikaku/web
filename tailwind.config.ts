@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   // hover: / group-hover: は、ホバーできる端末（マウス・トラックパッド）だけに効かせる。
@@ -55,12 +56,23 @@ const config: Config = {
         'page': '64px',
       },
       screens: {
+        // PC のレイアウト。横長で高さ 500px 以上の画面は 768px から PC にする（出力の CSS を postcss/pc-breakpoint.cjs が書き換える）
         'tablet': '993px',
         'desktop': '1440px',
         'ultrawide': '1920px',
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [
+    require("@tailwindcss/typography"),
+    // SP のまま横長になる画面（スマホの横向き。PC になる条件は postcss/pc-breakpoint.cjs）だけに効かせる。
+    // landscape: は PC の横長の画面にも効き、tablet: の指定より後ろに出て上書きしてしまうので、SP と PC で共有する要素にはこちらを使う
+    plugin(({ addVariant }) => {
+      addVariant(
+        "sp-landscape",
+        "@media (orientation: landscape) and (max-width: 767.98px), (orientation: landscape) and (max-width: 992.98px) and (max-height: 499.98px)",
+      );
+    }),
+  ],
 };
 export default config;
