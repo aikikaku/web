@@ -600,6 +600,19 @@
     margin: 0;
   }
 
+  /* Spotify の埋め込み。段落・写真と同じ下余白（SP 32px / PC 48px）。幅は本文いっぱい。
+     iframe をブロックにすると、行の高さがプレーヤーの下に余白を足さない */
+  .rich-content .rich-spotify {
+    @apply mb-8 tablet:mb-12;
+  }
+
+  .rich-content .rich-spotify iframe {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+  }
+
   /* Category Title 1: Zen Kaku Gothic New, Medium, 24px, lineHeight 1.6 */
   .text-category-1 {
     @apply text-2xl leading-[1.6] font-medium font-gothic;
