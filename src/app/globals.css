@@ -192,6 +192,27 @@
     }
   }
 
+  /* トップのヒーロー（992px 以下）の写真の枠。スマホの縦向きは Figma 4470:14732 の高さ 354px のまま。
+     幅の広い画面では、高さ 354px のままだと写真が横長の帯に切り抜かれ、何が写っているか分かりにくい（Vercel コメント）。
+       縦長の画面（タブレットの縦向きなど）… 枠の縦横比（374:354）を保って高くし、見出し・ドットと一緒に画面に収まる高さで止める
+       横長の画面（スマホの横向き、折りたたみを開いた画面）… 見出しの右に置き（page.tsx の landscape:）、
+                                                        画面の高さからヘッダー・余白・ドットを引いた高さにする。幅は縦横比から決める */
+  .hero-sp-frame {
+    height: 22.125rem;
+  }
+  @media (max-width: 992px) and (orientation: portrait) {
+    .hero-sp-frame {
+      height: clamp(22.125rem, calc((100vw - 2rem) * 354 / 374), calc(100svh - 21rem));
+    }
+  }
+  @media (max-width: 992px) and (orientation: landscape) {
+    .hero-sp-frame {
+      height: max(12rem, calc(100svh - 9rem));
+      aspect-ratio: 374 / 354;
+      max-width: 100%;
+    }
+  }
+
   /* ─── ヒーロー(画像3枚)の登場アニメーション (#lB0tVZMFjn0S / #eS_5ZxrNoxye) ─── */
   /* opacity 0→1・translateY 20px→0・scale 0.96→1 / 0.9s ease-out / 0.15s stagger */
   @keyframes hero-card-in {
