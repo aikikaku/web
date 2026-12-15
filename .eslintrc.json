@@ -8,11 +8,11 @@
     "no-restricted-syntax": [
       "error",
       {
-        "selector": "BinaryExpression[operator=/^[<>]=?$/]:matches([left.name=/height/i], [left.property.name=/height/i], [left.expression.property.name=/height/i]):matches([right.name=/width/i], [right.property.name=/width/i], [right.expression.property.name=/width/i])",
+        "selector": "BinaryExpression[operator=/^[<>]=?$/]:matches([left.name=/^(?:.*height.*|h)$/i], [left.property.name=/^(?:.*height.*|h)$/i], [left.expression.property.name=/^(?:.*height.*|h)$/i]):matches([right.name=/^(?:.*width.*|w)$/i], [right.property.name=/^(?:.*width.*|w)$/i], [right.expression.property.name=/^(?:.*width.*|w)$/i])",
         "message": "縦長・横長の判定を直接書かず、src/lib/portraitImage.ts の isPortraitImage を使ってください。"
       },
       {
-        "selector": "BinaryExpression[operator=/^[<>]=?$/]:matches([left.name=/width/i], [left.property.name=/width/i], [left.expression.property.name=/width/i]):matches([right.name=/height/i], [right.property.name=/height/i], [right.expression.property.name=/height/i])",
+        "selector": "BinaryExpression[operator=/^[<>]=?$/]:matches([left.name=/^(?:.*width.*|w)$/i], [left.property.name=/^(?:.*width.*|w)$/i], [left.expression.property.name=/^(?:.*width.*|w)$/i]):matches([right.name=/^(?:.*height.*|h)$/i], [right.property.name=/^(?:.*height.*|h)$/i], [right.expression.property.name=/^(?:.*height.*|h)$/i])",
         "message": "縦長・横長の判定を直接書かず、src/lib/portraitImage.ts の isPortraitImage を使ってください。"
       }
     ]
