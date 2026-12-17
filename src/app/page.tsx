@@ -1,4 +1,6 @@
-import { getProperties, getStories, getLatestCustomerVoices } from '@/lib/microcms/queries';
+import { getProperties, getStories, getLatestCustomerVoices, getLatestNews } from '@/lib/microcms/queries';
+import { toNewsItem } from '@/lib/news';
+import NewsAccordion from '@/components/home/NewsAccordion';
 import { HERO_SETS } from '@/lib/heroSets';
 import CardProperty from '@/components/ui/card/CardProperty';
 import VoiceCarousel from '@/components/home/VoiceCarousel';
@@ -37,6 +39,9 @@ export default async function HomePage() {
 
   const voices = await getLatestCustomerVoices()
     .catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 5 }));
+
+  // お知らせ（microCMS の news）。無い時はお知らせ欄を出さない
+  const news = (await getLatestNews().catch(() => [])).map(toNewsItem);
 
   return (
     <div>
@@ -279,8 +284,25 @@ export default async function HomePage() {
         </Reveal>
       )}
 
-      {/* CTAバナー。上の余白は、以前ここにあったお知らせ欄の上下余白と同じ */}
-      <Reveal as="section" className="px-4 tablet:px-[2.8125rem] pt-[3.75rem] tablet:pt-[6rem] pb-[7.5rem] tablet:pb-36 max-w-[90rem] mx-auto">
+      {/* お知らせセクション（Figma PC 4470:14109 / SP 4470:14832） */}
+      {news.length > 0 && (
+        <Reveal as="section" className="py-[3.75rem] tablet:py-[6rem]">
+          <div className="px-4 tablet:px-[4.6875rem] max-w-[90rem] mx-auto">
+            <div className="flex flex-col tablet:flex-row gap-8 tablet:gap-[5.5rem]">
+              <div className="tablet:w-[25.625rem] shrink-0">
+                {/* SP も sub-heading-1 (32px) (Figma 4470:14834 / PC 4470:14110) */}
+                <h2 className="font-mincho text-[2rem] leading-[1.5] tracking-[0.08rem] text-dark-green" style={{ fontFeatureSettings: "'palt' 1" }}>
+                  お知らせ
+                </h2>
+              </div>
+              <NewsAccordion items={news} />
+            </div>
+          </div>
+        </Reveal>
+      )}
+
+      {/* CTAバナー。お知らせが無い時は、上にお知らせ欄の下の余白と同じ余白を取る（Figma ではお知らせ欄の直後に置く） */}
+      <Reveal as="section" className={`px-4 tablet:px-[2.8125rem] ${news.length > 0 ? '' : 'pt-[3.75rem] tablet:pt-[6rem] '}pb-[7.5rem] tablet:pb-36 max-w-[90rem] mx-auto`}>
         {/* SP版 */}
         <div className="tablet:hidden relative rounded-2xl overflow-hidden h-[26.5625rem] flex flex-col justify-between pt-8 pb-[3.75rem] px-4">
           <div className="absolute inset-0">
