@@ -13,6 +13,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { firstParam, parsePropertyTypes, toPropertyCountItem } from '@/lib/filterOptions';
+import { toPickupProperty } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { serializeJsonLd } from '@/lib/jsonLd';
 
@@ -152,7 +153,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
           <div data-mobile-filter-start />
           {featuredProperty && (
             <div className="mb-[3.75rem] tablet:mb-[6.5rem]">
-              <PickupCard property={featuredProperty} />
+              <PickupCard property={toPickupProperty(featuredProperty)} />
             </div>
           )}
 

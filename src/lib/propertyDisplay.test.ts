@@ -8,6 +8,7 @@ import {
   propertyLocationLabel,
   propertyMetaDescription,
   toCardProperty,
+  toPickupProperty,
 } from './propertyDisplay';
 import type { Property } from '@/types/microcms';
 
@@ -164,5 +165,36 @@ describe('toCardProperty', () => {
     expect(card).not.toHaveProperty('price');
     expect(card).not.toHaveProperty('rent');
     expect(formatPropertyPrice(card, true)).toEqual({ amount: '-', unit: '万円' });
+  });
+});
+
+describe('toPickupProperty', () => {
+  const images = [{ url: 'https://images.microcms-assets.io/a.jpg', width: 1200, height: 900 }];
+  const full = property({
+    id: 'abc',
+    title: '加茂の家',
+    status: 'available',
+    price: 38_000_000,
+    layout: '3LDK',
+    images,
+    location: '静岡県三島市加茂27-13',
+    remarks: '社内メモ',
+    documentUrl: 'https://coda.io/d/x',
+    googleMapUrl: 'https://maps.app.goo.gl/x',
+    description: '<p>本文</p>',
+  });
+
+  it('PICK UP に出す項目（カードの項目と、切り替える写真）は渡す', () => {
+    const pickup = toPickupProperty(full);
+    expect(pickup).toMatchObject({ id: 'abc', title: '加茂の家', price: 38_000_000, layout: '3LDK' });
+    expect(getGalleryImages(pickup)).toEqual(getGalleryImages(full));
+  });
+
+  it('物件資料の URL（社内の表の URL）・所在地・備考・本文は渡さない', () => {
+    const pickup = toPickupProperty(full);
+    for (const key of ['documentUrl', 'location', 'remarks', 'googleMapUrl', 'description']) {
+      expect(pickup).not.toHaveProperty(key);
+    }
+    expect(JSON.stringify(pickup)).not.toContain('coda.io');
   });
 });

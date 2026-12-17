@@ -119,3 +119,12 @@ export function toCardProperty(property: Property): Property {
     ...(isSold ? {} : { price: property.price, rent: property.rent }),
   };
 }
+
+/**
+ * PICK UP のカード（PickupCard。ブラウザ側の部品）に渡す項目だけにする。
+ * 物件カードの項目に、切り替えて見せる写真（images）を足したもの。
+ * 所在地・備考・物件資料の URL（社内の表の URL）などは、ページのソースに載せない
+ */
+export function toPickupProperty(property: Property): Property {
+  return { ...toCardProperty(property), images: property.images };
+}

@@ -1,6 +1,7 @@
 import { Story } from '@/types/microcms';
 import CardStory from '@/components/ui/card/CardStory';
 import StoryCarousel from '@/components/home/StoryCarousel';
+import { toCardStory } from '@/lib/storyDisplay';
 
 interface Props {
   stories: Story[];
@@ -23,7 +24,7 @@ export default function RelatedStoriesGrid({ stories }: Props) {
         ))}
       </div>
       <div className="tablet:hidden -mx-4">
-        <StoryCarousel stories={stories} href="/stories" />
+        <StoryCarousel stories={stories.map(toCardStory)} href="/stories" />
       </div>
     </>
   );

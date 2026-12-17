@@ -1,5 +1,6 @@
 import { Story } from '@/types/microcms';
 import StoryCarousel from '@/components/home/StoryCarousel';
+import { toCardStory } from '@/lib/storyDisplay';
 import CardStory from '@/components/ui/card/CardStory';
 import ButtonPrimary from '@/components/ui/interactive/ButtonPrimary';
 
@@ -48,7 +49,7 @@ export default function StorySection({
       </div>
 
       {/* SP: StoryCarousel (variant に応じて nav 配色を切替) */}
-      <StoryCarousel stories={stories} href={href} variant={variant} />
+      <StoryCarousel stories={stories.map(toCardStory)} href={href} variant={variant} />
 
       {/* PC: 3 列グリッド + 右下「すべて見る」 */}
       <div className="hidden tablet:block px-[4.6875rem] max-w-[90rem] mx-auto">

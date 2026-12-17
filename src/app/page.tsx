@@ -19,6 +19,7 @@ import { homeMetadata } from '@/lib/pageMetadata';
 import { websiteJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import { imageSizes } from '@/lib/breakpoints';
 import { toCardProperty } from '@/lib/propertyDisplay';
+import { toCardStory } from '@/lib/storyDisplay';
 
 export const metadata = homeMetadata;
 
@@ -230,7 +231,7 @@ export default async function HomePage() {
         {latestStories.contents.length > 0 ? (
           <>
             {/* SP: スライドショー */}
-            <StoryCarousel stories={latestStories.contents} />
+            <StoryCarousel stories={latestStories.contents.map(toCardStory)} />
 
 
             {/* PC: 左に大カード + 右に中カード2枚。固定幅(646+117+558)が約1471px必要なため
