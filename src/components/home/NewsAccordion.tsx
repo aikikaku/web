@@ -1,47 +1,52 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import Link from 'next/link';
 import { useAccordionHeight } from '@/lib/useAccordionHeight';
 import AccordionChevron from '@/components/ui/content/AccordionChevron';
-
-const mockNews = [
-  {
-    title: '夏季休業のお知らせ',
-    date: '2025.08.01',
-    content: `平素は格別のご愛顧くださり心より御礼申し上げます。
-さて、本年の夏季休業についてお知らせ申し上げます。
-
-誠に勝手ながら下記日程の期間中はお休みさせていただくこととなりました。
-お手数をおかけいたしますが何卒宜しくお願い致します。
-
-夏季休業期間
-令和7年8月9日（土）〜8月17日（日）
-
-※前日までにご予約いただけましたら、休業期間中も営業可能です。お電話又はお問い合わせページよりご予約ください。
-
-※令和7年8月18日（月）より平常どおり営業いたします。`,
-    link: { label: 'テキストリンク', href: '#' },
-  },
-  {
-    title: 'ゴールデンウィークのお知らせ',
-    date: '2025.04.22',
-    content: '',
-  },
-  {
-    title: 'スタッフ募集のお知らせ',
-    date: '2025.03.27',
-    content: '',
-  },
-];
+import type { NewsItem } from '@/lib/news';
 
 interface AccordionItemProps {
-  item: typeof mockNews[0];
+  item: NewsItem;
   isOpen: boolean;
   onToggle: () => void;
 }
 
+const LINK_CLASS =
+  'inline-flex items-center gap-1 font-gothic font-normal tablet:font-medium text-[0.75rem] tablet:text-[0.875rem] leading-[1.8] tablet:leading-none text-dark-green mt-6 tablet:mt-12 hover:opacity-70 transition-opacity';
+
+function LinkArrow() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Heading({ item }: { item: NewsItem }) {
+  return (
+    <div className="pl-2 tablet:pl-0">
+      <p className="font-gothic font-medium text-body-m text-dark-green tablet:text-black">{item.title}</p>
+      <p className="font-gothic font-medium text-body-s text-dark-green opacity-60">
+        <time dateTime={item.date.replace(/\./g, '-')}>{item.date}</time>
+      </p>
+    </div>
+  );
+}
+
 function AccordionItem({ item, isOpen, onToggle }: AccordionItemProps) {
-  const { contentRef, maxHeight } = useAccordionHeight(isOpen, [item.content]);
+  const panelId = useId();
+  const expandable = Boolean(item.body || item.link);
+  const { contentRef, maxHeight } = useAccordionHeight(isOpen, [item.body]);
+
+  // 本文もリンクも無いお知らせは、開くものが無いので見出しだけ出す
+  if (!expandable) {
+    return (
+      <div className="border-b border-light-green tablet:border-dark-green/20 py-6 tablet:pr-2">
+        <Heading item={item} />
+      </div>
+    );
+  }
 
   return (
     // 罫線: SP light-green (Figma 4470:14836) / PC dark-green 20% (Figma 4470:14112)
@@ -51,62 +56,54 @@ function AccordionItem({ item, isOpen, onToggle }: AccordionItemProps) {
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
         className="flex items-start tablet:items-center justify-between w-full py-6 tablet:pr-2 text-left cursor-pointer hover:opacity-70 transition-opacity"
       >
-        <div className="pl-2 tablet:pl-0">
-          <p className="font-gothic font-medium text-body-m text-dark-green tablet:text-black">
-            {item.title}
-          </p>
-          <p className="font-gothic font-medium text-body-s text-dark-green opacity-60">
-            {item.date}
-          </p>
-        </div>
+        <Heading item={item} />
         <AccordionChevron isOpen={isOpen} />
       </button>
       <div
+        id={panelId}
         ref={contentRef}
         className="overflow-hidden transition-[max-height] duration-500 ease-in-out"
         style={{ maxHeight: `${maxHeight}px` }}
+        // 閉じている間は、中のリンクに Tab で移らないようにする
+        inert={!isOpen}
       >
-        {item.content && (
-          <div className="pb-6">
-            {/* SP: px-29 py-32 rounded-12 本文 dark-green、リンクまで 24px、リンクは 12px Regular (Figma 4470:14836)
-                PC: px-30 pt-30 pb-32 rounded-16 本文 black、リンクまで 48px、リンクは 14px Medium (Figma 4470:14112) */}
-            <div className="bg-light-green rounded-xl tablet:rounded-2xl py-8 tablet:pt-[1.875rem] px-[1.8125rem] tablet:px-[1.875rem]">
-              <p className="font-gothic font-medium text-body-m text-dark-green tablet:text-black whitespace-pre-line">
-                {item.content}
-              </p>
-              {item.link && (
-                <a
-                  href={item.link.href}
-                  className="inline-flex items-center gap-1 font-gothic font-normal tablet:font-medium text-[0.75rem] tablet:text-[0.875rem] leading-[1.8] tablet:leading-none text-dark-green mt-6 tablet:mt-12 hover:opacity-70 transition-opacity"
-                >
+        <div className="pb-6">
+          {/* SP: px-29 py-32 rounded-12 本文 dark-green、リンクまで 24px、リンクは 12px Regular (Figma 4470:14836)
+              PC: px-30 pt-30 pb-32 rounded-16 本文 black、リンクまで 48px、リンクは 14px Medium (Figma 4470:14112)
+              囲みには Figma と同じく紙のテクスチャを重ねる（globals.css の .paper-texture） */}
+          <div className="bg-light-green paper-texture paper-texture-light rounded-xl tablet:rounded-2xl py-8 tablet:pt-[1.875rem] px-[1.8125rem] tablet:px-[1.875rem]">
+            {item.body && <p className="font-gothic font-medium text-body-m text-dark-green tablet:text-black whitespace-pre-line">{item.body}</p>}
+            {item.link &&
+              (item.link.external ? (
+                <a href={item.link.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
                   {item.link.label}
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <LinkArrow />
                 </a>
-              )}
-            </div>
+              ) : (
+                <Link href={item.link.href} className={LINK_CLASS}>
+                  {item.link.label}
+                  <LinkArrow />
+                </Link>
+              ))}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
 }
 
-export default function NewsAccordion() {
+/** トップのお知らせ欄（Figma PC 4470:14109 / SP 4470:14832）。最初の 1 件を開いた状態で出す */
+export default function NewsAccordion({ items }: { items: NewsItem[] }) {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
     <div className="flex-1 tablet:w-[49.5rem]">
-      {mockNews.map((item, i) => (
-        <AccordionItem
-          key={i}
-          item={item}
-          isOpen={openIndex === i}
-          onToggle={() => setOpenIndex(openIndex === i ? -1 : i)}
-        />
+      {items.map((item, i) => (
+        <AccordionItem key={item.id} item={item} isOpen={openIndex === i} onToggle={() => setOpenIndex(openIndex === i ? -1 : i)} />
       ))}
     </div>
   );

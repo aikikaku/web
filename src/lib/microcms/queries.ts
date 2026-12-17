@@ -5,6 +5,7 @@ import {
   Story,
   Region,
   CustomerVoice,
+  News,
   StaffInterview,
   Page,
   MicroCMSListResponse,
@@ -16,9 +17,11 @@ import {
   mockGetStory,
   mockGetRegions,
   mockGetCustomerVoices,
+  mockGetNews,
   mockGetPageBySlug,
 } from '@/lib/mock/data';
 import { isMockMode } from '@/lib/env';
+import { NEWS_LIMIT } from '@/lib/news';
 
 // microCMSのselectフィールドは配列で返るため、文字列に正規化する
 function normalizeSelect<T>(value: T | T[]): T {
@@ -159,6 +162,23 @@ export async function getCustomerVoices(options?: { orders?: string; limit?: num
     endpoint: 'customer-voices',
     queries: { limit: options?.limit ?? 50, orders: options?.orders ?? 'order' },
   });
+}
+
+/**
+ * トップのお知らせ欄に出すお知らせを、公開日時の新しい順に NEWS_LIMIT 件取る。
+ * API がまだ無い時（404）は空にする（お知らせ欄を出さない）。
+ * それ以外の失敗（通信の不調など）は投げる。作り直しが失敗になり、前に作ったページが出続ける
+ */
+export async function getLatestNews(): Promise<News[]> {
+  if (isMockMode) return mockGetNews().contents.slice(0, NEWS_LIMIT);
+
+  const data = await client
+    .getList<News>({ endpoint: 'news', queries: { limit: NEWS_LIMIT, orders: '-publishedAt' } })
+    .catch((error: unknown) => {
+      if (error instanceof Error && /\b404\b/.test(error.message)) return null;
+      throw error;
+    });
+  return data?.contents ?? [];
 }
 
 /**
