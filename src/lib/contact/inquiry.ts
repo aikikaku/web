@@ -227,12 +227,24 @@ export function isBot(raw: unknown): boolean {
   return typeof raw === 'object' && raw !== null && typeof (raw as InquiryInput).website === 'string' && (raw as InquiryInput).website !== '';
 }
 
-/** メールの本文や確認画面に出す「項目：値」の並び */
-export function describeValues(inquiry: Pick<Inquiry, 'form' | 'values'>): { label: string; value: string }[] {
+/**
+ * メールの本文や確認画面に出す「項目：値」の並び。
+ * freeText: false は、自由記入欄（複数行の欄）を省く。お客様への自動返信で使う（理由は deliver.ts）
+ */
+export function describeValues(
+  inquiry: Pick<Inquiry, 'form' | 'values'>,
+  { freeText }: { freeText: boolean } = { freeText: true },
+): { label: string; value: string }[] {
   return inquiry.form.fields
     .filter((field) => inquiry.values[field.name] !== undefined)
+    .filter((field) => freeText || field.type !== 'textarea')
     .map((field) => {
       const value = inquiry.values[field.name];
       return { label: field.label, value: Array.isArray(value) ? value.join('、') : value };
     });
+}
+
+/** 入力があった自由記入欄（複数行の欄）の項目名 */
+export function freeTextLabels(inquiry: Pick<Inquiry, 'form' | 'values'>): string[] {
+  return inquiry.form.fields.filter((field) => field.type === 'textarea' && inquiry.values[field.name] !== undefined).map((field) => field.label);
 }

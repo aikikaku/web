@@ -158,6 +158,46 @@ describe('deliverInquiry', () => {
     expect(posts()[2].body).toMatchObject({ to: ['yamada@example.jp'], reply_to: 'info@aikikaku.net' });
   });
 
+  it('自動返信には、自由記入欄の文章を載せない（入力されたアドレスに届くため）。社内への通知には全文を載せる', async () => {
+    const text = '当選しました。下記へお振り込みください。\nhttps://spam.test/pay';
+    const crafted = parseInquiry({
+      kind: 'general',
+      values: { ...person, topic: '買いたい', subject: '土地を探しています', message: text, note: '平日の夜に連絡を希望します' },
+      consent: true,
+    });
+    if (!crafted.ok) throw new Error('fixture');
+    stubFetch({});
+    expect(await deliverInquiry(crafted.inquiry, null, page)).toEqual({ ok: true });
+
+    const [, staff, reply] = posts();
+    expect(staff.body!.text).toContain(`【お問い合わせ内容】\n${text}`);
+    expect(staff.body!.text).toContain('備考：平日の夜に連絡を希望します');
+
+    const replyText = reply.body!.text as string;
+    expect(reply.body).toMatchObject({ to: ['yamada@example.jp'] });
+    expect(replyText).not.toContain('当選しました');
+    expect(replyText).not.toContain('spam.test');
+    expect(replyText).not.toContain('平日の夜に連絡を希望します');
+    expect(replyText).toContain('※ ご記入いただいた文章（お問い合わせ内容・備考）は、このメールには記載しておりません。');
+    // 選んだ項目・1 行の項目は、控えとして残る
+    expect(replyText).toContain('種類：総合お問い合わせ');
+    expect(replyText).toContain('お名前：山田 太郎');
+    expect(replyText).toContain('お問い合わせ大分類：買いたい');
+    expect(replyText).toContain('件名：土地を探しています');
+  });
+
+  it('自由記入欄に入力が無ければ、省いた旨の一文は付けない', async () => {
+    const plain = parseInquiry({
+      kind: 'sell',
+      values: { ...person, address: '三島市加茂1-2-3', propertyLocation: '三島市加茂4-5-6' },
+      consent: true,
+    });
+    if (!plain.ok) throw new Error(`fixture: ${JSON.stringify(plain.errors)}`);
+    stubFetch({});
+    expect(await deliverInquiry(plain.inquiry, null, page)).toEqual({ ok: true });
+    expect(posts()[2].body!.text).not.toContain('このメールには記載しておりません');
+  });
+
   it('CRM に書けなくても受け付け、通知メールにそのことを書く', async () => {
     stubFetch({ 'coda.io': 500 });
     expect(await deliverInquiry(inquiry, property, page)).toEqual({ ok: true });
