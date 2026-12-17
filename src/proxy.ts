@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
@@ -9,6 +10,17 @@ import { NextRequest, NextResponse } from 'next/server';
  * - /_next/static, favicon, /robots.txt 等の公開アセットは除外。
  * - 本番（Production）環境には設定せず、プレビュー環境にだけ設定する。
  */
+
+/**
+ * 2 つの文字列が同じか。SHA-256 にしてから timingSafeEqual で比べる。
+ * === は違う文字が見つかった所で止まるので、かかった時間から、先頭の何文字が合っているかを推測できる。
+ * ハッシュにするのは、長さを 32 バイトにそろえるため（timingSafeEqual は長さが違うと例外を投げる）。
+ */
+function sameText(a: string, b: string): boolean {
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(a), digest(b));
+}
+
 export function proxy(req: NextRequest) {
   const user = process.env.BASIC_AUTH_USER;
   const password = process.env.BASIC_AUTH_PASSWORD;
@@ -30,12 +42,13 @@ export function proxy(req: NextRequest) {
         decoded = '';
       }
       const idx = decoded.indexOf(':');
-      if (idx >= 0) {
-        const u = decoded.slice(0, idx);
-        const p = decoded.slice(idx + 1);
-        if (u === user && p === password) {
-          return NextResponse.next();
-        }
+      const u = idx >= 0 ? decoded.slice(0, idx) : '';
+      const p = idx >= 0 ? decoded.slice(idx + 1) : '';
+      // ID が違っても、パスワードも比べる（どちらが違うかを、かかった時間から読み取れないように）
+      const userOk = sameText(u, user);
+      const passwordOk = sameText(p, password);
+      if (idx >= 0 && userOk && passwordOk) {
+        return NextResponse.next();
       }
     }
   }
