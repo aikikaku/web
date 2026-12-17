@@ -71,6 +71,33 @@ describe('parseInquiry', () => {
     });
   });
 
+  it('1 行の入力欄に URL は入力できない（自動返信に控えとして載る欄で、リンクを送らせない）。複数行の欄には書ける', () => {
+    const crafted = parseInquiry({
+      kind: 'general',
+      values: { ...person, name: '当選のお知らせ https://spam.test/pay', kana: 'WWW.spam.test', subject: 'http://spam.test を見てください', message: '参考: https://example.jp/page' },
+      consent: true,
+    });
+    expect(crafted).toEqual({
+      ok: false,
+      errors: { name: 'お名前に URL は入力できません', kana: 'フリガナに URL は入力できません', subject: '件名に URL は入力できません' },
+    });
+
+    const sell = parseInquiry({
+      kind: 'sell',
+      values: { ...person, address: '三島市 https://spam.test', propertyLocation: 'www.spam.test' },
+      consent: true,
+    });
+    expect(sell.ok).toBe(false);
+    if (!sell.ok) {
+      expect(sell.errors.address).toBe('ご住所に URL は入力できません');
+      expect(sell.errors.propertyLocation).toBe('査定不動産の所在地に URL は入力できません');
+    }
+
+    // URL を含まない入力と、複数行の欄の URL はこれまでどおり通る
+    const plain = parseInquiry({ kind: 'general', values: { ...person, subject: '土地を探しています', message: '参考: https://example.jp/page' }, consent: true });
+    expect(plain.ok).toBe(true);
+  });
+
   it('見えない入力欄が埋まっていたら機械とみなす', () => {
     expect(isBot({ website: 'http://spam' })).toBe(true);
     expect(isBot({ website: '' })).toBe(false);

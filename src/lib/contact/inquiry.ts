@@ -174,6 +174,13 @@ export type ParseResult = { ok: true; inquiry: Inquiry } | { ok: false; errors: 
 const MAX_LENGTH: Record<FieldType, number> = { text: 200, tel: 30, email: 254, select: 50, multi: 50, textarea: 5000 };
 
 /**
+ * 1 行の入力欄（お名前・件名・ご住所など）に URL は入らない。
+ * これらの欄は、お客様への自動返信に控えとして載る（宛先は入力されたアドレス）。
+ * 他人のアドレスへ宣伝や誘導のリンクを送らせないように弾く。URL を書けるのは複数行の欄だけで、そちらは自動返信に載せない
+ */
+const URL_LIKE = /https?:\/\/|www\./i;
+
+/**
  * 1 行の入力欄に入った改行・タブなどの制御文字を空白 1 つにまとめる。
  * お名前はメールの件名に、ほかの項目は「項目名: 値」の 1 行として本文に入るため、
  * 改行で件名を崩したり、本文に別の行（偽の項目）を足したりできないようにする
@@ -195,6 +202,7 @@ function readField(field: FieldDef, raw: unknown): { value: FieldValue; error?: 
     return { value, error: field.required ? `${field.label}を${verb}` : undefined };
   }
   if (field.type === 'select' && !field.options!.includes(value)) return { value: '', error: `${field.label}を選び直してください` };
+  if (field.type === 'text' && URL_LIKE.test(value)) return { value, error: `${field.label}に URL は入力できません` };
   if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return { value, error: 'メールアドレスの形式が正しくありません' };
   if (field.type === 'tel' && !/^[\d\-+() ー－‐（）　０-９]+$/.test(value)) return { value, error: '電話番号は数字とハイフンで入力してください' };
   if (field.name === 'postalCode' && !/^[\d０-９]{3}[-ー－‐]?[\d０-９]{4}$/.test(value)) return { value, error: '郵便番号は7桁の数字で入力してください' };
