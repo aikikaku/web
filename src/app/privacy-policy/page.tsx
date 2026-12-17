@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export const metadata: Metadata = pageMetadata({
   title: 'プライバシーポリシーについて',
@@ -51,7 +52,7 @@ export default function PrivacyPolicyPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [

@@ -16,8 +16,9 @@ import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Link from 'next/link';
 import Image from 'next/image';
 import { homeMetadata } from '@/lib/pageMetadata';
-import { websiteJsonLd } from '@/lib/jsonLd';
+import { websiteJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import { imageSizes } from '@/lib/breakpoints';
+import { toCardProperty } from '@/lib/propertyDisplay';
 
 export const metadata = homeMetadata;
 
@@ -40,7 +41,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
       {/* ヒーローセクション */}
       <section className="bg-cream overflow-hidden relative">
         {/* PC の3枠は HERO_SETS のセット単位でまとめて切り替わる（各枠は画像 or 動画） */}
@@ -187,7 +188,7 @@ export default async function HomePage() {
         {newProperties.contents.length > 0 && (
           <>
             {/* SP: スライドショー（dots+arrows付き） */}
-            <PropertyCarousel properties={newProperties.contents.slice(0, 6)} />
+            <PropertyCarousel properties={newProperties.contents.slice(0, 6).map(toCardProperty)} />
 
             {/* PC: 3列グリッド (stagger フェードイン) */}
             <div className="hidden tablet:block max-w-[90rem] mx-auto px-[4.6875rem]">

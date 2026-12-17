@@ -173,12 +173,23 @@ export type ParseResult = { ok: true; inquiry: Inquiry } | { ok: false; errors: 
 
 const MAX_LENGTH: Record<FieldType, number> = { text: 200, tel: 30, email: 254, select: 50, multi: 50, textarea: 5000 };
 
+/**
+ * 1 行の入力欄に入った改行・タブなどの制御文字を空白 1 つにまとめる。
+ * お名前はメールの件名に、ほかの項目は「項目名: 値」の 1 行として本文に入るため、
+ * 改行で件名を崩したり、本文に別の行（偽の項目）を足したりできないようにする
+ */
+export function singleLine(value: string): string {
+  return value.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').replace(/ {2,}/g, ' ').trim();
+}
+
 function readField(field: FieldDef, raw: unknown): { value: FieldValue; error?: string } {
   if (field.type === 'multi') {
     const picked = Array.isArray(raw) ? field.options!.filter((option) => raw.includes(option)) : [];
     return { value: picked, error: field.required && picked.length === 0 ? `${field.label}を選んでください` : undefined };
   }
-  const value = typeof raw === 'string' ? raw.trim().slice(0, MAX_LENGTH[field.type]) : '';
+  // 複数行で書ける欄（textarea）だけ改行を残す。ほかは 1 行にそろえる
+  const text = typeof raw === 'string' ? (field.type === 'textarea' ? raw.trim() : singleLine(raw)) : '';
+  const value = text.slice(0, MAX_LENGTH[field.type]);
   if (!value) {
     const verb = field.type === 'select' ? '選んでください' : '入力してください';
     return { value, error: field.required ? `${field.label}を${verb}` : undefined };

@@ -22,12 +22,20 @@ export function proxy(req: NextRequest) {
   if (auth) {
     const [scheme, encoded] = auth.split(' ');
     if (scheme === 'Basic' && encoded) {
-      const decoded = atob(encoded);
+      // base64 として読めない値は atob が例外を投げる。500 にせず、認証の失敗（401）として扱う
+      let decoded = '';
+      try {
+        decoded = atob(encoded);
+      } catch {
+        decoded = '';
+      }
       const idx = decoded.indexOf(':');
-      const u = decoded.slice(0, idx);
-      const p = decoded.slice(idx + 1);
-      if (u === user && p === password) {
-        return NextResponse.next();
+      if (idx >= 0) {
+        const u = decoded.slice(0, idx);
+        const p = decoded.slice(idx + 1);
+        if (u === user && p === password) {
+          return NextResponse.next();
+        }
       }
     }
   }

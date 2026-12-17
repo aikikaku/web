@@ -13,6 +13,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export const metadata: Metadata = pageMetadata({
   title: '不動産をお持ちの方へ',
@@ -114,7 +115,7 @@ export default async function ForOwnerPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [

@@ -39,7 +39,8 @@ export default function PropertySummary({ property }: { property: Property }) {
             {unit}
           </dd>
         </div>
-        {property.location && (
+        {/* 成約済みの物件は、物件ページと同じく所在地（番地まで入る）を出さない */}
+        {!isSold && property.location && (
           <div className="flex gap-4 py-2 border-b border-dark-green/20">
             <dt className="w-14 shrink-0 text-dark-green/70">所在地</dt>
             <dd>{property.location}</dd>

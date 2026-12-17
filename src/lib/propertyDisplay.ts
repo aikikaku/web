@@ -77,3 +77,45 @@ export function propertyMetaDescription(property: Property): string {
   const facts = [`${place ? `${place}の` : ''}${label}${isSold ? '（成約済み）' : ''}`, property.layout, isSold ? '' : price, property.nearestStation];
   return describeWithExcerpt(`${facts.filter(Boolean).join('・')}。`, property.description);
 }
+
+/**
+ * 物件ページの写真に重ねる場所のラベル。地域名（三島市 など）を出し、地域が未設定なら所在地を出す。
+ * 成約済みの物件は、所在地（番地・部屋番号まで入っている）を出さない。地域が未設定なら何も出さない
+ * （物件概要の表・説明文・構造化データで、成約済みの所在地を隠しているのと同じ扱い）
+ */
+export function propertyLocationLabel(property: Pick<Property, 'regions' | 'location' | 'status'>): string {
+  const region = property.regions?.map((r) => r.name).join('・');
+  if (region) return region;
+  return property.status === 'sold' ? '' : (property.location ?? '');
+}
+
+/**
+ * 物件カード（CardProperty）に渡す項目だけにする。
+ * カードをブラウザ側の部品（カルーセルなど）の中で使うと、渡した物件の中身がページのソースにそのまま載る。
+ * 所在地・備考・物件資料の URL など、カードに出さない項目は渡さない。
+ * 成約済みの物件は、カードで「-」にしている価格・賃料も渡さない
+ */
+export function toCardProperty(property: Property): Property {
+  const isSold = property.status === 'sold';
+  return {
+    id: property.id,
+    createdAt: property.createdAt,
+    updatedAt: property.updatedAt,
+    publishedAt: property.publishedAt,
+    revisedAt: property.revisedAt,
+    title: property.title,
+    type: property.type,
+    category: property.category,
+    label: property.label,
+    status: property.status,
+    mainImage: property.mainImage,
+    layout: property.layout,
+    landArea: property.landArea,
+    nearestStation: property.nearestStation,
+    constructionDate: property.constructionDate,
+    regions: property.regions,
+    // カードは「ストーリーがあるか」だけを見る。ストーリーから逆にたどれる物件（所在地などを含む）は渡さない
+    story: property.story && { ...property.story, property: undefined },
+    ...(isSold ? {} : { price: property.price, rent: property.rent }),
+  };
+}

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { GALLERY_MAX_IMAGES, formatPropertyPrice, formatYen, formatYenText, getGalleryImages, propertyMetaDescription } from './propertyDisplay';
+import {
+  GALLERY_MAX_IMAGES,
+  formatPropertyPrice,
+  formatYen,
+  formatYenText,
+  getGalleryImages,
+  propertyLocationLabel,
+  propertyMetaDescription,
+  toCardProperty,
+} from './propertyDisplay';
 import type { Property } from '@/types/microcms';
 
 const property = (fields: Partial<Property>) => fields as Property;
@@ -96,5 +105,64 @@ describe('propertyMetaDescription', () => {
 
   it('賃貸は賃料を出す', () => {
     expect(propertyMetaDescription(property({ ...base, type: 'rent', label: '賃貸物件', price: undefined, rent: 65_000, status: 'available' }))).toContain('65,000円/月');
+  });
+});
+
+describe('propertyLocationLabel', () => {
+  const region = [{ name: '三島市' }] as Property['regions'];
+
+  it('地域名を出す。地域が未設定の案内中・商談中は所在地を出す', () => {
+    expect(propertyLocationLabel(property({ status: 'available', regions: region, location: '静岡県三島市加茂18-7' }))).toBe('三島市');
+    expect(propertyLocationLabel(property({ status: 'available', regions: [], location: '静岡県三島市加茂18-7' }))).toBe('静岡県三島市加茂18-7');
+    expect(propertyLocationLabel(property({ status: 'negotiating', location: '静岡県三島市加茂18-7' }))).toBe('静岡県三島市加茂18-7');
+  });
+
+  it('成約済みは所在地（番地）を出さない。地域があれば地域名だけ、無ければ空', () => {
+    expect(propertyLocationLabel(property({ status: 'sold', regions: [], location: '静岡県三島市加茂27-13' }))).toBe('');
+    expect(propertyLocationLabel(property({ status: 'sold', location: '静岡県三島市加茂川町14番1 615号室' }))).toBe('');
+    expect(propertyLocationLabel(property({ status: 'sold', regions: region, location: '静岡県三島市加茂27-13' }))).toBe('三島市');
+  });
+});
+
+describe('toCardProperty', () => {
+  const full = property({
+    id: 'abc',
+    title: '加茂の家',
+    type: 'sell',
+    category: 'property',
+    status: 'available',
+    price: 38_000_000,
+    layout: '3LDK',
+    landArea: 120,
+    nearestStation: '三島駅 徒歩10分',
+    constructionDate: '10年',
+    location: '静岡県三島市加茂27-13',
+    remarks: '社内メモ',
+    documentUrl: 'https://coda.io/d/x',
+    googleMapUrl: 'https://maps.app.goo.gl/x',
+    description: '<p>本文</p>',
+  });
+
+  it('カードに出さない項目（所在地・備考・物件資料の URL・本文など）は渡さない', () => {
+    const card = toCardProperty(full);
+    expect(card).toMatchObject({ id: 'abc', title: '加茂の家', price: 38_000_000, layout: '3LDK', landArea: 120 });
+    for (const key of ['location', 'remarks', 'documentUrl', 'googleMapUrl', 'description']) {
+      expect(card).not.toHaveProperty(key);
+    }
+  });
+
+  it('ストーリーは残すが、ストーリーから逆にたどれる物件は渡さない', () => {
+    const story = { id: 's1', title: '暮らし', property: full } as Property['story'];
+    const card = toCardProperty({ ...full, story });
+    expect(card.story).toMatchObject({ id: 's1', title: '暮らし' });
+    expect(card.story?.property).toBeUndefined();
+    expect(JSON.stringify(card)).not.toContain('加茂27-13');
+  });
+
+  it('成約済みは価格・賃料も渡さない（カードの表示は「-」のまま）', () => {
+    const card = toCardProperty({ ...full, status: 'sold', rent: 80_000 });
+    expect(card).not.toHaveProperty('price');
+    expect(card).not.toHaveProperty('rent');
+    expect(formatPropertyPrice(card, true)).toEqual({ amount: '-', unit: '万円' });
   });
 });

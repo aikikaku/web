@@ -58,6 +58,19 @@ describe('parseInquiry', () => {
     expect(parseInquiry(null)).toEqual({ ok: false, errors: { kind: 'お問い合わせの種類を選んでください' } });
   });
 
+  it('1 行の入力欄に入った改行・タブは空白にまとめる（件名や「項目: 値」の行を崩させない）。複数行の欄の改行は残す', () => {
+    const result = parseInquiry({
+      kind: 'general',
+      values: { ...person, name: '山田\r\nBcc: x@example.com\t太郎', subject: '件名\u2028お問い合わせ', message: '1 行目\n2 行目', contactMethod: '電話' },
+      consent: true,
+    });
+    expect(result.ok && result.inquiry.values).toMatchObject({
+      name: '山田 Bcc: x@example.com 太郎',
+      subject: '件名 お問い合わせ',
+      message: '1 行目\n2 行目',
+    });
+  });
+
   it('見えない入力欄が埋まっていたら機械とみなす', () => {
     expect(isBot({ website: 'http://spam' })).toBe(true);
     expect(isBot({ website: '' })).toBe(false);

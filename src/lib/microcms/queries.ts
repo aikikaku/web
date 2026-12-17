@@ -19,6 +19,7 @@ import {
   mockGetPageBySlug,
 } from '@/lib/mock/data';
 import { isMockMode } from '@/lib/env';
+import { isContentId } from './contentId';
 
 // microCMSのselectフィールドは配列で返るため、文字列に正規化する
 function normalizeSelect<T>(value: T | T[]): T {
@@ -81,6 +82,7 @@ function detailOptions(draftKey?: string): Pick<GetListDetailRequest, 'queries' 
 
 /** draftKey を渡すと、公開前の下書きを読む（microCMS の画面プレビュー用。lib/microcms/preview.ts） */
 export async function getProperty(id: string, draftKey?: string) {
+  if (!isContentId(id)) throw new Error('Not found');
   if (isMockMode) {
     const p = mockGetProperty(id);
     if (!p) throw new Error('Not found');
@@ -107,6 +109,7 @@ export async function getStories(queries: Record<string, unknown> = {}) {
 
 /** draftKey を渡すと、公開前の下書きを読む（microCMS の画面プレビュー用。lib/microcms/preview.ts） */
 export async function getStory(id: string, draftKey?: string) {
+  if (!isContentId(id)) throw new Error('Not found');
   if (isMockMode) {
     const s = mockGetStory(id);
     if (!s) throw new Error('Not found');
@@ -144,7 +147,7 @@ export function getLatestCustomerVoices() {
   return getCustomerVoices({ orders: LATEST_VOICES_ORDER, limit: VOICE_CAROUSEL_LIMIT });
 }
 
-export async function getCustomerVoices(options?: { orders?: string; limit?: number }) {
+export async function getCustomerVoices(options?: { orders?: string; limit?: number; offset?: number }) {
   if (isMockMode) {
     const data = mockGetCustomerVoices();
     let contents = data.contents;
@@ -157,7 +160,7 @@ export async function getCustomerVoices(options?: { orders?: string; limit?: num
 
   return client.getList<CustomerVoice>({
     endpoint: 'customer-voices',
-    queries: { limit: options?.limit ?? 50, orders: options?.orders ?? 'order' },
+    queries: { limit: options?.limit ?? 50, offset: options?.offset ?? 0, orders: options?.orders ?? 'order' },
   });
 }
 

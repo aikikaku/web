@@ -1,9 +1,10 @@
-import { getCustomerVoices } from '@/lib/microcms/queries';
+import { fetchAllPages, getCustomerVoices } from '@/lib/microcms/queries';
 import VoiceContent from '@/components/voice/VoiceContent';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL } from '@/lib/site';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export const metadata: Metadata = pageMetadata({
   title: 'お客様の声',
@@ -15,19 +16,15 @@ export const metadata: Metadata = pageMetadata({
 export const revalidate = 3600;
 
 export default async function VoicePage() {
-  const data = await getCustomerVoices().catch(() => ({
-    contents: [],
-    totalCount: 0,
-    offset: 0,
-    limit: 50,
-  }));
+  // 全件を出す（1 回の取得は最大 100 件。既定の 50 件のままだと 51 件目以降が出ない）
+  const data = { contents: await fetchAllPages((q) => getCustomerVoices(q)).catch(() => []) };
 
   return (
     <div className="bg-cream">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
