@@ -19,6 +19,17 @@ export interface MicroCMSListResponse<T> {
   limit: number;
 }
 
+/**
+ * お知らせ（microCMS の「お知らせ」API。エンドポイント news・リスト形式）。トップのお知らせ欄に新しい順で出す。
+ * 日付は公開日時（publishedAt）。本文はテキストエリア（改行をそのまま出す）。リンクは任意
+ */
+export interface News extends MicroCMSListContent {
+  title: string;
+  body?: string;
+  linkLabel?: string;
+  linkUrl?: string;
+}
+
 export interface Region extends MicroCMSListContent {
   name: string;
   slug: string;

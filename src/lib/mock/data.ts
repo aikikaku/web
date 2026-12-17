@@ -3,6 +3,7 @@ import {
   Story,
   Region,
   CustomerVoice,
+  News,
   Page,
   MicroCMSListResponse,
 } from '@/types/microcms';
@@ -522,6 +523,49 @@ export const mockPages: Page[] = [
 
 // ===== Helper functions for mock queries =====
 
+// お知らせ（USE_MOCK=true の時だけ。文面は Figma 4470:14109 の見本）
+const mockNews: News[] = [
+  {
+    id: 'news-summer',
+    title: '夏季休業のお知らせ',
+    body: `平素は格別のご愛顧くださり心より御礼申し上げます。
+さて、本年の夏季休業についてお知らせ申し上げます。
+
+誠に勝手ながら下記日程の期間中はお休みさせていただくこととなりました。
+お手数をおかけいたしますが何卒宜しくお願い致します。
+
+夏季休業期間
+令和7年8月9日（土）〜8月17日（日）
+
+※前日までにご予約いただけましたら、休業期間中も営業可能です。お電話又はお問い合わせページよりご予約ください。
+
+※令和7年8月18日（月）より平常どおり営業いたします。`,
+    linkLabel: 'お問い合わせ',
+    linkUrl: '/contact',
+    createdAt: '2025-07-31T15:00:00.000Z',
+    updatedAt: '2025-07-31T15:00:00.000Z',
+    publishedAt: '2025-07-31T15:00:00.000Z',
+    revisedAt: '2025-07-31T15:00:00.000Z',
+  },
+  {
+    id: 'news-gw',
+    title: 'ゴールデンウィークのお知らせ',
+    createdAt: '2025-04-21T15:00:00.000Z',
+    updatedAt: '2025-04-21T15:00:00.000Z',
+    publishedAt: '2025-04-21T15:00:00.000Z',
+    revisedAt: '2025-04-21T15:00:00.000Z',
+  },
+  {
+    id: 'news-recruit',
+    title: 'スタッフ募集のお知らせ',
+    body: '事務スタッフを募集しています。',
+    createdAt: '2025-03-26T15:00:00.000Z',
+    updatedAt: '2025-03-26T15:00:00.000Z',
+    publishedAt: '2025-03-26T15:00:00.000Z',
+    revisedAt: '2025-03-26T15:00:00.000Z',
+  },
+];
+
 function listResponse<T>(items: T[]): MicroCMSListResponse<T> {
   return {
     contents: items,
@@ -587,6 +631,10 @@ export function mockGetRegions(): MicroCMSListResponse<Region> {
 
 export function mockGetCustomerVoices(): MicroCMSListResponse<CustomerVoice> {
   return listResponse(mockCustomerVoices);
+}
+
+export function mockGetNews(): MicroCMSListResponse<News> {
+  return listResponse(mockNews);
 }
 
 export function mockGetPageBySlug(slug: string): Page | null {
