@@ -9,8 +9,8 @@ import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
 import { getStaffInterview } from '@/lib/microcms/queries';
+import { isPortraitImage, PORTRAIT_IMAGE_CLASS } from '@/lib/portraitImage';
 import {
-  isPortraitImage,
   staffInterviewFromCms,
   type StaffInterviewArticle,
   type StaffInterviewImage,
@@ -205,22 +205,21 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * 本文の写真。横長・正方形・寸法が分からない写真は今までどおり 763:509 に切り抜く。
  * 縦長（microCMS の height > width）は、物件・暮らしを知るの本文と同じく、
- * スマホは横幅いっぱい、PC は本文の左端にそろえて横長の写真と同じ高さ、元の縦横比のまま出す。
+ * スマホは横幅いっぱい、PC は本文の左端にそろえて本文の幅の 6 割、元の縦横比のまま出す。
  */
 function InterviewBodyPhoto({ image }: { image: StaffInterviewImage }) {
   if (isPortraitImage(image)) {
     return (
-      // 枠の大きさは globals.css の .rich-portrait-frame（SP は横幅いっぱい、PC は左寄せで本文の幅の 6 割）
+      // 枠の大きさは globals.css の .rich-portrait（SP は横幅いっぱい、PC は左寄せで本文の幅の 6 割）
       <div
-        className="rich-portrait-frame img-skeleton relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12"
+        className={`${PORTRAIT_IMAGE_CLASS} img-skeleton relative overflow-hidden rounded-2xl tablet:rounded-3xl mb-8 tablet:mb-12`}
         style={{ aspectRatio: `${image.width} / ${image.height}` }}
       >
-        {/* rich-portrait を付けて、.rich-content img の 763:509 切り抜きをこの img には当てない */}
         <CmsImage
           image={image}
           alt=""
           fill
-          className="object-cover rich-portrait"
+          className="object-cover"
           // PC の幅は本文の幅（51.0vw / 734px）の 6 割
           sizes={imageSizes({ wide: '30.6vw', pc: '440px', sp: '100vw' })}
           quality={90}
