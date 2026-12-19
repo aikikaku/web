@@ -19,10 +19,11 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 import { propertyDocumentHref } from '@/lib/propertyDocument';
-import { formatYen, getGalleryImages, propertyMetaDescription } from '@/lib/propertyDisplay';
+import { formatYen, getGalleryImages, propertyLocationLabel, propertyMetaDescription, toCardProperty } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export const revalidate = 3600;
 
@@ -89,7 +90,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         ? '売土地'
         : '貸土地');
 
-  const locationText = property.regions?.map((r) => r.name).join('・') || property.location || '';
+  // 成約済みの物件は所在地（番地まで入る）を出さない。地域名だけ出す
+  const locationText = propertyLocationLabel(property);
 
   const allImages = getGalleryImages(property);
 
@@ -189,13 +191,13 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     <div className="bg-cream">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       {draft && <PreviewBar path={`/properties/${property.id}`} />}
       <Breadcrumb items={[{ label: '物件を探す', href: '/properties' }, { label: property.title }]} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       {/* ヒーローセクション - カード型。パンくず追加に伴い上余白を調整 (Figma Handoff 20260724):
           PC はパンくず下 48px、SP は緑背景を全幅にしてパンくず下 8px / 内側 上下32px・左右16px (4470:14926) */}
@@ -514,7 +516,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             >
               もっと物件を見る
             </h2>
-            <MoreProperties properties={relatedProperties.contents} />
+            {/* ブラウザ側の部品に渡すので、カードに出す項目だけにする（成約済みの所在地・価格をページのソースに載せない） */}
+            <MoreProperties properties={relatedProperties.contents.map(toCardProperty)} />
           </div>
         </section>
       )}

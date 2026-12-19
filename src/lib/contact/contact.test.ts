@@ -58,6 +58,46 @@ describe('parseInquiry', () => {
     expect(parseInquiry(null)).toEqual({ ok: false, errors: { kind: 'お問い合わせの種類を選んでください' } });
   });
 
+  it('1 行の入力欄に入った改行・タブは空白にまとめる（件名や「項目: 値」の行を崩させない）。複数行の欄の改行は残す', () => {
+    const result = parseInquiry({
+      kind: 'general',
+      values: { ...person, name: '山田\r\nBcc: x@example.com\t太郎', subject: '件名\u2028お問い合わせ', message: '1 行目\n2 行目', contactMethod: '電話' },
+      consent: true,
+    });
+    expect(result.ok && result.inquiry.values).toMatchObject({
+      name: '山田 Bcc: x@example.com 太郎',
+      subject: '件名 お問い合わせ',
+      message: '1 行目\n2 行目',
+    });
+  });
+
+  it('1 行の入力欄に URL は入力できない（自動返信に控えとして載る欄で、リンクを送らせない）。複数行の欄には書ける', () => {
+    const crafted = parseInquiry({
+      kind: 'general',
+      values: { ...person, name: '当選のお知らせ https://spam.test/pay', kana: 'WWW.spam.test', subject: 'http://spam.test を見てください', message: '参考: https://example.jp/page' },
+      consent: true,
+    });
+    expect(crafted).toEqual({
+      ok: false,
+      errors: { name: 'お名前に URL は入力できません', kana: 'フリガナに URL は入力できません', subject: '件名に URL は入力できません' },
+    });
+
+    const sell = parseInquiry({
+      kind: 'sell',
+      values: { ...person, address: '三島市 https://spam.test', propertyLocation: 'www.spam.test' },
+      consent: true,
+    });
+    expect(sell.ok).toBe(false);
+    if (!sell.ok) {
+      expect(sell.errors.address).toBe('ご住所に URL は入力できません');
+      expect(sell.errors.propertyLocation).toBe('査定不動産の所在地に URL は入力できません');
+    }
+
+    // URL を含まない入力と、複数行の欄の URL はこれまでどおり通る
+    const plain = parseInquiry({ kind: 'general', values: { ...person, subject: '土地を探しています', message: '参考: https://example.jp/page' }, consent: true });
+    expect(plain.ok).toBe(true);
+  });
+
   it('見えない入力欄が埋まっていたら機械とみなす', () => {
     expect(isBot({ website: 'http://spam' })).toBe(true);
     expect(isBot({ website: '' })).toBe(false);
@@ -143,6 +183,46 @@ describe('deliverInquiry', () => {
     expect(posts()[1].body!.text).toContain('お問い合わせ内容：実際に物件を見たい、周辺環境を知りたい');
     expect(posts()[1].body!.text).toContain(`「お問い合わせ」表に記録しました。\n${tableLink}`);
     expect(posts()[2].body).toMatchObject({ to: ['yamada@example.jp'], reply_to: 'info@aikikaku.net' });
+  });
+
+  it('自動返信には、自由記入欄の文章を載せない（入力されたアドレスに届くため）。社内への通知には全文を載せる', async () => {
+    const text = '当選しました。下記へお振り込みください。\nhttps://spam.test/pay';
+    const crafted = parseInquiry({
+      kind: 'general',
+      values: { ...person, topic: '買いたい', subject: '土地を探しています', message: text, note: '平日の夜に連絡を希望します' },
+      consent: true,
+    });
+    if (!crafted.ok) throw new Error('fixture');
+    stubFetch({});
+    expect(await deliverInquiry(crafted.inquiry, null, page)).toEqual({ ok: true });
+
+    const [, staff, reply] = posts();
+    expect(staff.body!.text).toContain(`【お問い合わせ内容】\n${text}`);
+    expect(staff.body!.text).toContain('備考：平日の夜に連絡を希望します');
+
+    const replyText = reply.body!.text as string;
+    expect(reply.body).toMatchObject({ to: ['yamada@example.jp'] });
+    expect(replyText).not.toContain('当選しました');
+    expect(replyText).not.toContain('spam.test');
+    expect(replyText).not.toContain('平日の夜に連絡を希望します');
+    expect(replyText).toContain('※ ご記入いただいた文章（お問い合わせ内容・備考）は、このメールには記載しておりません。');
+    // 選んだ項目・1 行の項目は、控えとして残る
+    expect(replyText).toContain('種類：総合お問い合わせ');
+    expect(replyText).toContain('お名前：山田 太郎');
+    expect(replyText).toContain('お問い合わせ大分類：買いたい');
+    expect(replyText).toContain('件名：土地を探しています');
+  });
+
+  it('自由記入欄に入力が無ければ、省いた旨の一文は付けない', async () => {
+    const plain = parseInquiry({
+      kind: 'sell',
+      values: { ...person, address: '三島市加茂1-2-3', propertyLocation: '三島市加茂4-5-6' },
+      consent: true,
+    });
+    if (!plain.ok) throw new Error(`fixture: ${JSON.stringify(plain.errors)}`);
+    stubFetch({});
+    expect(await deliverInquiry(plain.inquiry, null, page)).toEqual({ ok: true });
+    expect(posts()[2].body!.text).not.toContain('このメールには記載しておりません');
   });
 
   it('CRM に書けなくても受け付け、通知メールにそのことを書く', async () => {

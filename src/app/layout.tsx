@@ -10,6 +10,7 @@ import { COMPANY, SITE_URL } from '@/lib/site';
 import { Suspense } from 'react';
 import { PaginationScrollRestorer } from '@/components/common/Pagination';
 import NavigationProgress from '@/components/common/NavigationProgress';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 const shipporiMincho = Shippori_Mincho({
   subsets: ['latin'],
@@ -86,7 +87,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: serializeJsonLd({
               '@context': 'https://schema.org',
               // 不動産会社（店舗のある事業者）。営業時間と位置も出す
               '@type': 'RealEstateAgent',

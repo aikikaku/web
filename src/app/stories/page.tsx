@@ -14,7 +14,7 @@ import Arrow from '@/components/ui/interactive/Arrow';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { toStoryCountItem } from '@/lib/filterOptions';
+import { firstParam, toStoryCountItem } from '@/lib/filterOptions';
 import { NAKABITO_URL } from '@/lib/site';
 import { imageSizes } from '@/lib/breakpoints';
 
@@ -173,7 +173,13 @@ function FeaturedStoryCard({ story }: { story: Story }) {
 }
 
 export default async function StoriesPage(props: StoriesPageProps) {
-  const searchParams = await props.searchParams;
+  // URL の値は外から自由に書ける。同じ名前が重なると配列で届くため、文字列 1 つにそろえてから使う
+  const rawParams = (await props.searchParams) as Record<string, unknown>;
+  const searchParams = {
+    category: firstParam(rawParams.category),
+    regions: firstParam(rawParams.regions),
+    page: firstParam(rawParams.page),
+  };
   const currentPage = Number(searchParams.page) || 1;
   const offset = (currentPage - 1) * PER_PAGE;
 
@@ -298,7 +304,7 @@ export default async function StoriesPage(props: StoriesPageProps) {
             scrollTargetId="stories-list"
             searchParams={
               Object.fromEntries(
-                Object.entries(searchParams).filter(([key]) => key !== 'page')
+                Object.entries(searchParams).filter(([key, value]) => key !== 'page' && value !== undefined)
               ) as Record<string, string>
             }
           />

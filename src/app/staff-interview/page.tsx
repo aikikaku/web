@@ -7,7 +7,7 @@ import Reveal from '@/components/common/Reveal';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
+import { articleJsonLd, breadcrumbJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import { getStaffInterview } from '@/lib/microcms/queries';
 import {
   isPortraitImage,
@@ -266,7 +266,7 @@ export default async function StaffInterviewPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([
+          __html: serializeJsonLd([
             breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'スタッフインタビュー', path: '/staff-interview' }]),
             // 記事としての情報（見出し・写真・書いた人・発行者）。日付は microCMS に入力がある時だけ出る
             articleJsonLd({

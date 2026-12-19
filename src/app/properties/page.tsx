@@ -12,8 +12,10 @@ import Reveal from '@/components/common/Reveal';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { toPropertyCountItem } from '@/lib/filterOptions';
+import { firstParam, parsePropertyTypes, toPropertyCountItem } from '@/lib/filterOptions';
+import { toPickupProperty } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export const metadata: Metadata = pageMetadata({
   title: '物件を探す',
@@ -38,7 +40,16 @@ interface PropertiesPageProps {
 }
 
 export default async function PropertiesPage(props: PropertiesPageProps) {
-  const searchParams = await props.searchParams;
+  // URL の値は外から自由に書けるため、文字列 1 つにそろえ、種別は選べる値だけにしてから使う
+  const rawParams = (await props.searchParams) as Record<string, unknown>;
+  const selectedTypes = parsePropertyTypes(rawParams.types);
+  const searchParams = {
+    status: firstParam(rawParams.status),
+    types: selectedTypes.length > 0 ? selectedTypes.join(',') : undefined,
+    regions: firstParam(rawParams.regions),
+    q: firstParam(rawParams.q),
+    page: firstParam(rawParams.page),
+  };
   noStore();
   const currentPage = Number(searchParams.page) || 1;
   const offset = (currentPage - 1) * PER_PAGE;
@@ -52,14 +63,12 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
     filters.push('(status[contains]available[or]status[contains]negotiating)');
   }
 
-  if (searchParams.types) {
-    const typeFilters = searchParams.types.split(',').map((t) => {
+  if (selectedTypes.length > 0) {
+    const typeFilters = selectedTypes.map((t) => {
       const [type, category] = t.split('_');
       return `(type[contains]${type}[and]category[contains]${category})`;
     });
-    if (typeFilters.length > 0) {
-      filters.push(`(${typeFilters.join('[or]')})`);
-    }
+    filters.push(`(${typeFilters.join('[or]')})`);
   }
 
   // 地域フィルタがある場合は全件取得→クライアント側でフィルタ＆ページネーション
@@ -116,7 +125,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
@@ -144,7 +153,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
           <div data-mobile-filter-start />
           {featuredProperty && (
             <div className="mb-[3.75rem] tablet:mb-[6.5rem]">
-              <PickupCard property={featuredProperty} />
+              <PickupCard property={toPickupProperty(featuredProperty)} />
             </div>
           )}
 
@@ -186,7 +195,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
             searchParams={
               Object.fromEntries(
                 Object.entries(searchParams).filter(
-                  ([key]) => key !== 'page'
+                  ([key, value]) => key !== 'page' && value !== undefined
                 )
               ) as Record<string, string>
             }

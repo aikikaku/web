@@ -1,4 +1,4 @@
-import { describeValues, type Inquiry } from './inquiry';
+import { describeValues, freeTextLabels, type Inquiry } from './inquiry';
 
 /**
  * お問い合わせを届ける（サーバー専用。API キーを使うのでブラウザ側から import しない）。順番は CRM への記録 → 社内への通知メール → お客様への自動返信。
@@ -57,11 +57,25 @@ function receivedAt(date: Date): string {
   return date.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function summaryLines(inquiry: Inquiry, property: InquiryProperty | null): string[] {
+function summaryLines(inquiry: Inquiry, property: InquiryProperty | null, options: { freeText: boolean } = { freeText: true }): string[] {
   return [
     `種類：${inquiry.form.label}`,
     ...(property ? [`物件：${property.title}`, `　　　${property.url}`] : []),
-    ...describeValues(inquiry).map(({ label, value }) => (value.includes('\n') ? `【${label}】\n${value}` : `${label}：${value}`)),
+    ...describeValues(inquiry, options).map(({ label, value }) => (value.includes('\n') ? `【${label}】\n${value}` : `${label}：${value}`)),
+  ];
+}
+
+/**
+ * お客様への自動返信に載せる控え。自由記入欄（お問い合わせ内容・備考などの複数行の欄）の文章は載せない。
+ * 自動返信の宛先は入力されたアドレスなので、文章をそのまま載せると、他人のアドレスへ
+ * アイ企画の名前で好きな文面を送らせることができてしまう。省いた時は、その項目名を添えて知らせる。
+ * 社内への通知メールと CRM には、これまでどおり全文が入る
+ */
+function autoReplyLines(inquiry: Inquiry, property: InquiryProperty | null): string[] {
+  const omitted = freeTextLabels(inquiry);
+  return [
+    ...summaryLines(inquiry, property, { freeText: false }),
+    ...(omitted.length > 0 ? ['', `※ ご記入いただいた文章（${omitted.join('・')}）は、このメールには記載しておりません。`] : []),
   ];
 }
 
@@ -181,7 +195,7 @@ export async function deliverInquiry(inquiry: Inquiry, property: InquiryProperty
       '以下の内容で受け付けました。内容を確認のうえ、担当者よりご連絡いたします。',
       '2〜3日たっても連絡がない場合は、お手数ですがお電話（055-976-5300）でお知らせください。',
       '',
-      ...summaryLines(inquiry, property),
+      ...autoReplyLines(inquiry, property),
       '',
       '---',
       '※ このメールは自動でお送りしています。このメールに返信いただくと、担当者に届きます。',

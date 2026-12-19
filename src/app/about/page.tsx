@@ -7,7 +7,7 @@ import MoreLinkButton from '@/components/ui/interactive/MoreLinkButton';
 import ButtonPrimarySp from '@/components/ui/interactive/ButtonPrimarySp';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { breadcrumbJsonLd } from '@/lib/jsonLd';
+import { breadcrumbJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import OfficeMap from '@/components/common/OfficeMap';
 import { imageSizes } from '@/lib/breakpoints';
 
@@ -51,7 +51,7 @@ export default function AboutPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'アイ企画について', path: '/about' }])),
+          __html: serializeJsonLd(breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'アイ企画について', path: '/about' }])),
         }}
       />
       <Breadcrumb items={[{ label: 'アイ企画を知る' }, { label: 'アイ企画について' }]} />
