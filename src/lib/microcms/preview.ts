@@ -71,7 +71,7 @@ export function fromPreviewCookie(value: string | undefined): PreviewTarget | nu
 
 /** プレビューを終えたあとに戻るパス。サイト内のパス（/ で始まり、// で始まらない）だけ通す */
 export function safeReturnPath(value: string | null | undefined): string {
-  return value && /^\/(?:[A-Za-z0-9_-]+\/?)*$/.test(value) ? value : '/';
+  return value && /^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]*$/.test(value) ? value : '/';
 }
 
 /** このページで読む下書きの draftKey。プレビュー中でない・ほかの記事のプレビュー中なら undefined */

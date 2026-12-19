@@ -71,4 +71,16 @@ describe('safeReturnPath', () => {
     expect(safeReturnPath('/properties/../x')).toBe('/');
     expect(safeReturnPath(null)).toBe('/');
   });
+
+  it('末尾の / は通し、/ が続くパスはトップへ', () => {
+    expect(safeReturnPath('/properties/abc/')).toBe('/properties/abc/');
+    expect(safeReturnPath('/properties//abc')).toBe('/');
+    expect(safeReturnPath('/properties/abc//')).toBe('/');
+  });
+
+  it('使えない文字で終わる長いパスも、すぐに判定が終わる', () => {
+    const start = performance.now();
+    expect(safeReturnPath(`/${'a'.repeat(30)}!`)).toBe('/');
+    expect(performance.now() - start).toBeLessThan(500);
+  });
 });
