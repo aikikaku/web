@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import RichText from './RichText';
 
-// RichText は microCMS richEditorV2 の HTML をそのまま dangerouslySetInnerHTML で描画する。
+// RichText は microCMS richEditorV2 の HTML を、無害化と組み替え（toRichTextHtml）のあと dangerouslySetInnerHTML で描画する。
 // 実際の呼び出し (src/app/stories/[id]/page.tsx, src/app/properties/[id]/page.tsx) は
 // CMS から取得した content/description 文字列をそのまま渡すのみ。
 // ここではコンポーネント自身の doc comment が挙げる対応パターン

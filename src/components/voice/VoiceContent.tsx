@@ -78,6 +78,7 @@ function VoiceItem({
             SP px-29 py-32 rounded-12 gap-24 本文 dark-green (4470:15314)。背景はどちらも light-green */}
         <div className="pt-6">
           <div className="bg-light-green rounded-xl tablet:rounded-2xl px-[1.8125rem] py-8 tablet:px-[1.875rem] flex flex-col gap-6 tablet:gap-12">
+            {/* 本文は取得する時に無害化してある（queries.ts の getCustomerVoices）。ほかの HTML をここに渡さない */}
             <div
               className="font-gothic font-medium text-body-m text-dark-green tablet:text-black whitespace-pre-line voice-rich"
               dangerouslySetInnerHTML={{ __html: voice.content }}

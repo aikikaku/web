@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { sanitizeCmsHtml } from '@/lib/cmsHtml';
 import { markPortraitImages, optimizeRichImages, speakerFromStaff, toRichTextHtml } from './richTextHtml';
 
 const html = (staff: string[] | undefined) => toRichTextHtml('<blockquote><p>静かな住宅地です。</p></blockquote>', speakerFromStaff(staff));
@@ -48,8 +49,10 @@ describe('縦長の写真', () => {
 
   test('目印を付けるのは keepPortrait を指定した時だけ', () => {
     // 物件と暮らしを知る（/stories/[id]）の本文は keepPortrait を渡す。渡さない呼び出しは切り抜いたまま
-    expect(toRichTextHtml(portrait + landscape, undefined, { keepPortrait: true })).toBe(optimizeRichImages(markPortraitImages(portrait) + landscape));
-    expect(toRichTextHtml(portrait + landscape)).toBe(optimizeRichImages(portrait + landscape));
+    // toRichTextHtml は、はじめに無害化する（img の閉じ方が <img … /> になる）
+    const safe = sanitizeCmsHtml(portrait + landscape);
+    expect(toRichTextHtml(portrait + landscape, undefined, { keepPortrait: true })).toBe(optimizeRichImages(markPortraitImages(safe)));
+    expect(toRichTextHtml(portrait + landscape)).toBe(optimizeRichImages(safe));
   });
 });
 
@@ -178,13 +181,19 @@ describe('Spotify の埋め込み', () => {
       `https://open.spotify.com.evil.example/album/${album}`,
       `https://open.spotify.com/search/vespertine`,
       `https://notspotify.com/track/${track}`,
-      `javascript:alert('https://open.spotify.com/track/${track}')`,
       `https://open.spotify.com/user/spotify/playlist/${playlist}`,
     ];
     for (const href of cases) {
       const html = link(href, 'x');
       expect(toRichTextHtml(html)).toBe(html);
     }
+  });
+
+  test('javascript: のリンクは、プレーヤーにせず、リンク先も消す', () => {
+    const out = toRichTextHtml(link(`javascript:alert('https://open.spotify.com/track/${track}')`, 'x'));
+    expect(out).not.toContain('<iframe');
+    expect(out).not.toContain('javascript:');
+    expect(out).toContain('>x</a>');
   });
 
   test('リンク先の属性やクエリは、組み立てた iframe にコピーしない', () => {
@@ -204,6 +213,39 @@ describe('Spotify の埋め込み', () => {
     expect(out.startsWith(before)).toBe(true);
     expect(out.endsWith(after)).toBe(true);
     expect(out).toContain(`src="https://open.spotify.com/embed/album/${album}"`);
+  });
+});
+
+describe('無害化', () => {
+  test('スクリプト・イベント属性・javascript: のリンク先は、組み替えの前に外す', () => {
+    const out = toRichTextHtml(
+      '<h5 onclick="alert(1)">住まい</h5><h3>見出し<script>alert(1)</script></h3>' +
+        '<figure><img src="https://images.microcms-assets.io/a/yoko.jpg" onerror="alert(1)" alt="" width="2048" height="1359"></figure>' +
+        '<blockquote onmouseover="alert(1)"><p>コメント</p></blockquote><p><a href="javascript:alert(1)">リンク</a></p>',
+    );
+    expect(out).not.toMatch(/<script|alert|onclick|onerror|onmouseover|javascript:/);
+    // 無害化のあとの組み替え（目次のラベル・見出し・写真の縮小・吹き出し）は、そのまま効く
+    expect(out).toContain('<p class="rich-label" id="toc-0">住まい</p>');
+    expect(out).toContain('<h2>見出し</h2>');
+    expect(out).toContain('<img src="https://images.microcms-assets.io/a/yoko.jpg?w=1280');
+    expect(out).toContain('<div class="rich-comment-bubble"><p>コメント</p></div>');
+  });
+
+  test('本文に書かれた class は外すので、こちらで付ける目印（rich-portrait など）を本文からは付けられない', () => {
+    const out = toRichTextHtml('<p class="rich-comment">a</p><img class="rich-portrait" src="/a.jpg" width="800" height="600">');
+    expect(out).toBe('<p>a</p><img src="/a.jpg" width="800" height="600" />');
+  });
+
+  test('YouTube の埋め込みは残し、認めていないホストの iframe は消す', () => {
+    const youtube = '<div style="position: relative; padding-bottom: 56.25%;"><iframe src="https://www.youtube.com/embed/abcdefghijk?rel=0" allowfullscreen></iframe></div>';
+    const out = toRichTextHtml(`${youtube}<iframe src="https://evil.example/"></iframe>`);
+    expect(out).toContain('<iframe src="https://www.youtube.com/embed/abcdefghijk?rel=0" allowfullscreen></iframe>');
+    expect(out).not.toContain('evil.example');
+  });
+
+  test('Spotify のリンクは、無害化のあとでもプレーヤーにする', () => {
+    const out = toRichTextHtml('<p><a href="https://open.spotify.com/album/7sScYIMy44GyOll7TpWcak" onclick="alert(1)">x</a></p>');
+    expect(out).toContain('<div class="rich-spotify"><iframe style="border-radius:12px" src="https://open.spotify.com/embed/album/7sScYIMy44GyOll7TpWcak"');
   });
 });
 

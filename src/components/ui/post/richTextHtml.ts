@@ -1,4 +1,5 @@
 import { imageSizes } from '@/lib/breakpoints';
+import { sanitizeCmsHtml } from '@/lib/cmsHtml';
 import { isMicrocmsImage, microcmsLoader } from '@/lib/microcms/loader';
 
 /** 吹き出しの話し手。物件の担当者を選んだ時はその人、選んでいない時・ストーリーは「アイ企画」 */
@@ -161,6 +162,7 @@ function spotifyTarget(href: string): { type: string; id: string } | undefined {
 
 /**
  * microCMS richEditorV2 の HTML を、サイトのデザインに合わせて組み替える。
+ * はじめに無害化し（sanitizeCmsHtml。スクリプトやイベント属性などを外す）、そのあとで下の組み替えをする。
  *   h5         → 目次のラベル（<p class="rich-label" id="toc-{index}">。見出しの上に置く小さな区分名で、見出しではない）
  *   h3         → 見出し（<h2>。ページのタイトルが h1 なので、本文の見出しはその次の段階にする）
  *   blockquote → コメント吹き出し（アバター付き。話し手は speaker、未指定なら「アイ企画」）
@@ -171,6 +173,8 @@ function spotifyTarget(href: string): { type: string; id: string } | undefined {
 export function toRichTextHtml(content: string, speaker?: CommentSpeaker, { keepPortrait = false }: { keepPortrait?: boolean } = {}): string {
   // h5 は目次のラベル。toc 用の id を付け（既存の id は置き換える）、見出しではない <p class="rich-label"> にする。
   // h3 は本文の見出しなので <h2> にする（h1 の次が h5・h3 だと、見出しの段階が飛ぶ）。見た目は globals.css で同じにしている
+  // 組み替えの前に無害化する。あとで足す class・style・Spotify の iframe はこちらで組み立てたものなので、消さずに残る
+  content = sanitizeCmsHtml(content);
   let h5Index = 0;
   const withToc = optimizeRichImages(keepPortrait ? markPortraitImages(content) : content)
     .replace(/<h5([^>]*)>/gi, (_, attrs) => {

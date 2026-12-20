@@ -20,6 +20,7 @@ import {
   mockGetNews,
   mockGetPageBySlug,
 } from '@/lib/mock/data';
+import { sanitizeCmsHtml } from '@/lib/cmsHtml';
 import { isMockMode } from '@/lib/env';
 import { NEWS_LIMIT } from '@/lib/news';
 
@@ -133,6 +134,19 @@ export async function getRegions() {
   });
 }
 
+/**
+ * お客様の声の本文（リッチエディタの HTML）を無害化する。
+ * /voice はブラウザ側の部品（VoiceContent）が本文をそのまま画面に入れるので、渡す前のここで済ませる
+ */
+function sanitizeVoices<T extends { contents: CustomerVoice[] }>(data: T): T {
+  return {
+    ...data,
+    contents: data.contents.map((voice) =>
+      typeof voice.content === 'string' ? { ...voice, content: sanitizeCmsHtml(voice.content) } : voice,
+    ),
+  };
+}
+
 /** カルーセルに出すお客様の声の件数。残りは一覧ページ（/voice）で見せる */
 export const VOICE_CAROUSEL_LIMIT = 5;
 
@@ -155,13 +169,14 @@ export async function getCustomerVoices(options?: { orders?: string; limit?: num
       contents = [...contents].sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
     }
     if (options?.limit) contents = contents.slice(0, options.limit);
-    return { ...data, contents };
+    return sanitizeVoices({ ...data, contents });
   }
 
-  return client.getList<CustomerVoice>({
+  const data = await client.getList<CustomerVoice>({
     endpoint: 'customer-voices',
     queries: { limit: options?.limit ?? 50, orders: options?.orders ?? 'order' },
   });
+  return sanitizeVoices(data);
 }
 
 /**
