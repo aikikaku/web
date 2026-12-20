@@ -1,5 +1,6 @@
 import type { GetListDetailRequest } from 'microcms-js-sdk';
 import { client } from './client';
+import { hideSoldLotNumber } from '@/lib/soldLotNumber';
 import {
   Property,
   Story,
@@ -30,12 +31,13 @@ function normalizeSelect<T>(value: T | T[]): T {
 }
 
 function normalizeProperty(p: Property): Property {
-  return {
+  return hideSoldLotNumber({
     ...p,
     type: normalizeSelect(p.type),
     category: normalizeSelect(p.category),
     status: normalizeSelect(p.status),
-  };
+    ...(p.story && { story: normalizeStory(p.story) }),
+  });
 }
 
 function normalizePropertyList(data: MicroCMSListResponse<Property>): MicroCMSListResponse<Property> {
@@ -46,6 +48,7 @@ function normalizeStory(s: Story): Story {
   return {
     ...s,
     category: s.category ? normalizeSelect(s.category) : undefined,
+    ...(s.property && { property: normalizeProperty(s.property) }),
   };
 }
 
