@@ -6,6 +6,15 @@ import { SITE_NAME } from '@/lib/pageMetadata';
  * 会社の情報（RealEstateAgent）はレイアウトで全ページに出している
  */
 
+/**
+ * 構造化データを <script type="application/ld+json"> に入れる文字列にする。
+ * JSON.stringify だけだと、値に「</script>」が入ったとき（物件名・記事タイトルなど microCMS の入力）に
+ * そこで script が閉じ、続きが HTML として解釈される。「<」を \u003c に置き換えて防ぐ（JSON としての意味は同じ）
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
 const ORGANIZATION = { '@type': 'Organization', name: COMPANY.name, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.svg` } };
 
 const absolute = (pathOrUrl: string) => (pathOrUrl.startsWith('http') ? pathOrUrl : `${SITE_URL}${pathOrUrl === '/' ? '' : pathOrUrl}`);

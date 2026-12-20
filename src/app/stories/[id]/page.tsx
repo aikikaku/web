@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { describeWithExcerpt, ogImage, pageMetadata } from '@/lib/pageMetadata';
-import { articleJsonLd } from '@/lib/jsonLd';
+import { articleJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import type { Story } from '@/types/microcms';
 import RichText, { extractTocFromHtml } from '@/components/ui/post/RichText';
 import TocNav from '@/components/ui/navigation/TocNav';
@@ -111,7 +111,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
     <div className="bg-cream">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, storyArticleJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, storyArticleJsonLd]) }}
       />
       {draft && <PreviewBar path={`/stories/${story.id}`} />}
       <Breadcrumb items={[{ label: '暮らしを知る', href: '/stories' }, { label: story.title }]} />

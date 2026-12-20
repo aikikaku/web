@@ -14,6 +14,8 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
+import { serializeJsonLd } from '@/lib/jsonLd';
+import { toCardProperty } from '@/lib/propertyDisplay';
 
 export const metadata: Metadata = pageMetadata({
   title: '不動産をお探しの方へ',
@@ -103,7 +105,7 @@ export default async function ForCustomerPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
@@ -330,7 +332,7 @@ export default async function ForCustomerPage() {
             <h2 className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green mb-8 tablet:mb-16" style={{ fontFeatureSettings: "'palt' 1" }}>
               物件情報
             </h2>
-            <MoreProperties properties={properties.contents.slice(0, 6)} />
+            <MoreProperties properties={properties.contents.slice(0, 6).map(toCardProperty)} />
           </div>
         </Reveal>
       )}

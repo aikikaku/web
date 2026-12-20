@@ -1,8 +1,26 @@
 import { withBotId } from 'botid/next/config';
 import { withSentryConfig } from '@sentry/nextjs/config';
 
+// 全ページに付けるセキュリティヘッダー。
+// - ほかのサイトの枠（iframe）の中に表示させない（クリックジャッキング対策）
+// - ファイルの種類をブラウザに推測させない
+// - 次回以降も https でつなぐ（HSTS）
+// スクリプトの読み込み元までは絞っていない（地図・計測・埋め込みを止めないため）
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   images: {
     // ヒーロー画像 (12MB+ jpg) を Next/Image dev で 3840 まで再生成すると遅延が発生し
     // 表示されない問題が出ていたため、上限を 1920 に。1600px 縮小済みアセットと整合。

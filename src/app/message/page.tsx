@@ -5,7 +5,7 @@ import HeroCardStory from '@/components/common/HeroCardStory';
 import ServiceCTA from '@/components/ui/card/ServiceCTA';
 import Reveal from '@/components/common/Reveal';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { breadcrumbJsonLd } from '@/lib/jsonLd';
+import { breadcrumbJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import { imageSizes } from '@/lib/breakpoints';
 
 export const metadata: Metadata = pageMetadata({
@@ -146,7 +146,7 @@ export default function MessagePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'ご挨拶', path: '/message' }])),
+          __html: serializeJsonLd(breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'アイ企画を知る' }, { name: 'ご挨拶', path: '/message' }])),
         }}
       />
       <Breadcrumb items={[{ label: 'アイ企画を知る' }, { label: 'ご挨拶' }]} />
