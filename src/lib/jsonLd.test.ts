@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, websiteJsonLd } from './jsonLd';
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, serializeJsonLd, websiteJsonLd } from './jsonLd';
 
 describe('パンくず', () => {
   it('ページの無い分類（path なし）は載せず、番号を詰める。URL は絶対 URL', () => {
@@ -48,5 +48,14 @@ describe('サイト・よくある質問', () => {
   it('質問と答えを、画面と同じ内容で出す', () => {
     const out = faqJsonLd([{ question: '物件の内見は？', answer: 'ご希望の日時をお知らせください。' }]);
     expect(out.mainEntity).toEqual([{ '@type': 'Question', name: '物件の内見は？', acceptedAnswer: { '@type': 'Answer', text: 'ご希望の日時をお知らせください。' } }]);
+  });
+});
+
+describe('script に入れる文字列', () => {
+  it('値に </script> が入っても script を閉じさせない。読み戻すと元の値のまま', () => {
+    const data = { name: '</script><script>alert(1)</script>', note: '面積 < 100㎡' };
+    const out = serializeJsonLd(data);
+    expect(out).not.toContain('<');
+    expect(JSON.parse(out)).toEqual(data);
   });
 });

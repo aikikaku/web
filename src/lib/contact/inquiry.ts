@@ -173,17 +173,36 @@ export type ParseResult = { ok: true; inquiry: Inquiry } | { ok: false; errors: 
 
 const MAX_LENGTH: Record<FieldType, number> = { text: 200, tel: 30, email: 254, select: 50, multi: 50, textarea: 5000 };
 
+/**
+ * 1 行の入力欄（お名前・件名・ご住所など）に URL は入らない。
+ * これらの欄は、お客様への自動返信に控えとして載る（宛先は入力されたアドレス）。
+ * 他人のアドレスへ宣伝や誘導のリンクを送らせないように弾く。URL を書けるのは複数行の欄だけで、そちらは自動返信に載せない
+ */
+const URL_LIKE = /https?:\/\/|www\./i;
+
+/**
+ * 1 行の入力欄に入った改行・タブなどの制御文字を空白 1 つにまとめる。
+ * お名前はメールの件名に、ほかの項目は「項目名: 値」の 1 行として本文に入るため、
+ * 改行で件名を崩したり、本文に別の行（偽の項目）を足したりできないようにする
+ */
+export function singleLine(value: string): string {
+  return value.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').replace(/ {2,}/g, ' ').trim();
+}
+
 function readField(field: FieldDef, raw: unknown): { value: FieldValue; error?: string } {
   if (field.type === 'multi') {
     const picked = Array.isArray(raw) ? field.options!.filter((option) => raw.includes(option)) : [];
     return { value: picked, error: field.required && picked.length === 0 ? `${field.label}を選んでください` : undefined };
   }
-  const value = typeof raw === 'string' ? raw.trim().slice(0, MAX_LENGTH[field.type]) : '';
+  // 複数行で書ける欄（textarea）だけ改行を残す。ほかは 1 行にそろえる
+  const text = typeof raw === 'string' ? (field.type === 'textarea' ? raw.trim() : singleLine(raw)) : '';
+  const value = text.slice(0, MAX_LENGTH[field.type]);
   if (!value) {
     const verb = field.type === 'select' ? '選んでください' : '入力してください';
     return { value, error: field.required ? `${field.label}を${verb}` : undefined };
   }
   if (field.type === 'select' && !field.options!.includes(value)) return { value: '', error: `${field.label}を選び直してください` };
+  if (field.type === 'text' && URL_LIKE.test(value)) return { value, error: `${field.label}に URL は入力できません` };
   if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return { value, error: 'メールアドレスの形式が正しくありません' };
   if (field.type === 'tel' && !/^[\d\-+() ー－‐（）　０-９]+$/.test(value)) return { value, error: '電話番号は数字とハイフンで入力してください' };
   if (field.name === 'postalCode' && !/^[\d０-９]{3}[-ー－‐]?[\d０-９]{4}$/.test(value)) return { value, error: '郵便番号は7桁の数字で入力してください' };
@@ -216,12 +235,24 @@ export function isBot(raw: unknown): boolean {
   return typeof raw === 'object' && raw !== null && typeof (raw as InquiryInput).website === 'string' && (raw as InquiryInput).website !== '';
 }
 
-/** メールの本文や確認画面に出す「項目：値」の並び */
-export function describeValues(inquiry: Pick<Inquiry, 'form' | 'values'>): { label: string; value: string }[] {
+/**
+ * メールの本文や確認画面に出す「項目：値」の並び。
+ * freeText: false は、自由記入欄（複数行の欄）を省く。お客様への自動返信で使う（理由は deliver.ts）
+ */
+export function describeValues(
+  inquiry: Pick<Inquiry, 'form' | 'values'>,
+  { freeText }: { freeText: boolean } = { freeText: true },
+): { label: string; value: string }[] {
   return inquiry.form.fields
     .filter((field) => inquiry.values[field.name] !== undefined)
+    .filter((field) => freeText || field.type !== 'textarea')
     .map((field) => {
       const value = inquiry.values[field.name];
       return { label: field.label, value: Array.isArray(value) ? value.join('、') : value };
     });
+}
+
+/** 入力があった自由記入欄（複数行の欄）の項目名 */
+export function freeTextLabels(inquiry: Pick<Inquiry, 'form' | 'values'>): string[] {
+  return inquiry.form.fields.filter((field) => field.type === 'textarea' && inquiry.values[field.name] !== undefined).map((field) => field.label);
 }

@@ -14,7 +14,7 @@ import Arrow from '@/components/ui/interactive/Arrow';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
-import { toStoryCountItem } from '@/lib/filterOptions';
+import { firstParam, toStoryCountItem } from '@/lib/filterOptions';
 import { NAKABITO_URL } from '@/lib/site';
 import { imageSizes } from '@/lib/breakpoints';
 import { GRID_PER_PAGE, listPageWindow, listTotalPages, parseListPage, splitLeadItemPage } from '@/lib/listPagination';
@@ -174,7 +174,13 @@ function FeaturedStoryCard({ story }: { story: Story }) {
 }
 
 export default async function StoriesPage(props: StoriesPageProps) {
-  const searchParams = await props.searchParams;
+  // URL の値は外から自由に書ける。同じ名前が重なると配列で届くため、文字列 1 つにそろえてから使う
+  const rawParams = (await props.searchParams) as Record<string, unknown>;
+  const searchParams = {
+    category: firstParam(rawParams.category),
+    regions: firstParam(rawParams.regions),
+    page: firstParam(rawParams.page),
+  };
   const currentPage = parseListPage(searchParams.page);
   // 1ページ目はフィーチャード1件 + グリッド9件。2ページ目以降はグリッド9件ずつで、その直後から続ける
   const { offset, limit } = listPageWindow(currentPage, PER_PAGE, true);
@@ -300,7 +306,7 @@ export default async function StoriesPage(props: StoriesPageProps) {
             scrollTargetId="stories-list"
             searchParams={
               Object.fromEntries(
-                Object.entries(searchParams).filter(([key]) => key !== 'page')
+                Object.entries(searchParams).filter(([key, value]) => key !== 'page' && value !== undefined)
               ) as Record<string, string>
             }
           />

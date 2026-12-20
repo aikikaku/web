@@ -15,6 +15,24 @@ export const REGION_NAMES = [
 
 export const REGION_OPTIONS = REGION_NAMES.map((r) => ({ value: r, label: r }));
 
+/** 物件の種別の絞り込みで選べる値（「売買・賃貸」_「物件・土地」）。画面の選択肢と同じ並び */
+export const PROPERTY_TYPE_VALUES = ['sell_property', 'sell_land', 'rent_property', 'rent_land'] as const;
+
+/** URL の値（?a=1&a=2 のように重なると配列で届く）を 1 つの文字列にそろえる */
+export function firstParam(value: unknown): string | undefined {
+  const picked = Array.isArray(value) ? value[0] : value;
+  return typeof picked === 'string' ? picked : undefined;
+}
+
+/**
+ * URL の types（カンマ区切り）から、選べる値だけを取り出す。
+ * この値は microCMS の絞り込み式にそのまま入るため、決めた値以外（記号を含む文字列など）は捨てる
+ */
+export function parsePropertyTypes(raw: unknown): string[] {
+  const picked = (firstParam(raw) ?? '').split(',');
+  return PROPERTY_TYPE_VALUES.filter((value) => picked.includes(value));
+}
+
 /** 2つの文字列配列が同じ要素集合かどうか（順序無視）。「絞り込み」ボタンを押せるかの判定に使う */
 export function sameSet(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
