@@ -193,6 +193,8 @@ export function PaginationScrollRestorer() {
 interface PaginationProps {
   totalCount: number;
   perPage: number;
+  /** 指定があるときは totalCount / perPage ではなくこの値を総ページ数にする（1ページ目だけ件数が違う一覧向け） */
+  totalPages?: number;
   currentPage: number;
   basePath: string;
   searchParams?: Record<string, string>;
@@ -205,6 +207,7 @@ interface PaginationProps {
 export default function Pagination({
   totalCount,
   perPage,
+  totalPages: totalPagesOverride,
   currentPage: urlPage,
   basePath,
   searchParams = {},
@@ -215,7 +218,7 @@ export default function Pagination({
   const [isPending, startTransition] = useTransition();
   // 押した番号を読み込みを待たずに「今のページ」にする（押したことがすぐ分かるように）
   const [currentPage, setOptimisticPage] = useOptimistic(urlPage);
-  const totalPages = Math.ceil(totalCount / perPage);
+  const totalPages = totalPagesOverride ?? Math.ceil(totalCount / perPage);
 
   const buildHref = useCallback(
     (page: number) => {

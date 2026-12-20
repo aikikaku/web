@@ -14,6 +14,13 @@ import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { toPropertyCountItem } from '@/lib/filterOptions';
 import { SITE_URL } from '@/lib/site';
+import {
+  GRID_PER_PAGE,
+  excludeLeadItem,
+  listPageWindow,
+  listTotalPages,
+  parseListPage,
+} from '@/lib/listPagination';
 
 export const metadata: Metadata = pageMetadata({
   title: '物件を探す',
@@ -25,7 +32,7 @@ export const metadata: Metadata = pageMetadata({
 
 export const revalidate = 3600;
 
-const PER_PAGE = 9;
+const PER_PAGE = GRID_PER_PAGE;
 
 interface PropertiesPageProps {
   searchParams: Promise<{
@@ -40,8 +47,7 @@ interface PropertiesPageProps {
 export default async function PropertiesPage(props: PropertiesPageProps) {
   const searchParams = await props.searchParams;
   noStore();
-  const currentPage = Number(searchParams.page) || 1;
-  const offset = (currentPage - 1) * PER_PAGE;
+  const currentPage = parseListPage(searchParams.page);
 
   // フィルター条件構築
   const filters: string[] = [];
@@ -64,6 +70,21 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
 
   // 地域フィルタがある場合は全件取得→クライアント側でフィルタ＆ページネーション
   const hasRegionFilter = !!searchParams.regions;
+  // 絞り込みなしの時は、grid から pickup と同じ ID を除外（同じ物件を 2 回描画しないため）。
+  // 絞り込み中は除外しない。pickup は条件に関係なく固定なので、除くと「条件に合うのが pickup の物件だけ」の時に
+  // 一覧が「見つかりませんでした」になり、件数・ページ送りとも食い違う
+  const isFiltered = !!(searchParams.types || searchParams.regions || searchParams.q || searchParams.status === 'all');
+
+  // pickup 物件はフィルタ非依存に固定（最新の available 物件 = 全物件中 publishedAt 降順の最初）
+  const pickupData = await getProperties({
+    limit: 1,
+    filters: '(status[contains]available[or]status[contains]negotiating)',
+    orders: '-publishedAt',
+  }).catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 1 }));
+  const featuredProperty = pickupData.contents[0];
+  // 絞り込みなしで PICK UP があるときだけ、1ページ目にグリッド9件を出すため先頭ページを10件取る
+  const leadItem = !isFiltered && !!featuredProperty;
+  const { offset, limit } = listPageWindow(currentPage, PER_PAGE, leadItem);
 
   const baseQuery = {
     filters: filters.length > 0 ? filters.join('[and]') : undefined,
@@ -73,7 +94,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
   // 地域で絞る時は全件（100 件を超える分も。成約済みを含めると 100 件を超える）
   const data = await (hasRegionFilter
     ? fetchAllPages((q) => getProperties({ ...baseQuery, ...q })).then((contents) => ({ contents, totalCount: contents.length }))
-    : getProperties({ ...baseQuery, limit: PER_PAGE, offset })
+    : getProperties({ ...baseQuery, limit, offset })
   ).catch(() => ({ contents: [], totalCount: 0 }));
 
   // 地域フィルターをクライアントサイドで適用
@@ -89,27 +110,16 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
 
   // 地域フィルタ時はクライアントでページネーション
   const paginatedContents = hasRegionFilter
-    ? allFiltered.slice(offset, offset + PER_PAGE)
+    ? allFiltered.slice(offset, offset + limit)
     : allFiltered;
 
-  // pickup 物件はフィルタ非依存に固定（最新の available 物件 = 全物件中 publishedAt 降順の最初）
-  const pickupData = await getProperties({
-    limit: 1,
-    filters: '(status[contains]available[or]status[contains]negotiating)',
-    orders: '-publishedAt',
-  }).catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 1 }));
-  const featuredProperty = pickupData.contents[0];
   // 「絞り込み」ボタンに押す前の該当件数を出すため、全物件の絞り込み項目だけを渡す
   const countItems = await fetchAllPages((q) => getProperties({ ...q, fields: 'status,type,category,regions' }))
     .then((all) => all.map(toPropertyCountItem))
     .catch(() => undefined);
-  // 絞り込みなしの時は、grid から pickup と同じ ID を除外（同じ物件を 2 回描画しないため）。
-  // 絞り込み中は除外しない。pickup は条件に関係なく固定なので、除くと「条件に合うのが pickup の物件だけ」の時に
-  // 一覧が「見つかりませんでした」になり、件数・ページ送りとも食い違う
-  const isFiltered = !!(searchParams.types || searchParams.regions || searchParams.q || searchParams.status === 'all');
   const gridProperties = isFiltered
     ? paginatedContents
-    : paginatedContents.filter((p) => p.id !== featuredProperty?.id);
+    : excludeLeadItem(paginatedContents, featuredProperty?.id, PER_PAGE);
 
   return (
     <div className="bg-cream">
@@ -180,6 +190,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
           <Pagination
             totalCount={filteredTotalCount}
             perPage={PER_PAGE}
+            totalPages={leadItem ? listTotalPages(filteredTotalCount, PER_PAGE, true) : undefined}
             currentPage={currentPage}
             basePath="/properties"
             scrollTargetId="properties-list-top"

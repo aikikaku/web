@@ -17,6 +17,7 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { toStoryCountItem } from '@/lib/filterOptions';
 import { NAKABITO_URL } from '@/lib/site';
 import { imageSizes } from '@/lib/breakpoints';
+import { GRID_PER_PAGE, listPageWindow, listTotalPages, parseListPage, splitLeadItemPage } from '@/lib/listPagination';
 
 export const metadata: Metadata = pageMetadata({
   title: '暮らしを知る',
@@ -28,7 +29,7 @@ export const metadata: Metadata = pageMetadata({
 
 export const revalidate = 3600;
 
-const PER_PAGE = 9;
+const PER_PAGE = GRID_PER_PAGE;
 
 // カテゴリのラベルマッピング（配列で管理、API連携時に拡張しやすい）
 const categoryLabels: { value: string; label: string }[] = [
@@ -174,8 +175,9 @@ function FeaturedStoryCard({ story }: { story: Story }) {
 
 export default async function StoriesPage(props: StoriesPageProps) {
   const searchParams = await props.searchParams;
-  const currentPage = Number(searchParams.page) || 1;
-  const offset = (currentPage - 1) * PER_PAGE;
+  const currentPage = parseListPage(searchParams.page);
+  // 1ページ目はフィーチャード1件 + グリッド9件。2ページ目以降はグリッド9件ずつで、その直後から続ける
+  const { offset, limit } = listPageWindow(currentPage, PER_PAGE, true);
 
   // 絞り込みがある場合は全件取得 → 絞り込み → ページ分割（/properties の地域フィルタと同じ方式）。
   // 取得した1ページ分を絞り込むと、件数とページネーションが絞り込み前の総数のままになるため
@@ -184,7 +186,7 @@ export default async function StoriesPage(props: StoriesPageProps) {
   // 絞り込む時は全件（100 件を超える分も）
   const data = await (hasFilter
     ? fetchAllPages((q) => getStories({ orders: '-publishedAt', ...q })).then((contents) => ({ contents, totalCount: contents.length }))
-    : getStories({ limit: PER_PAGE, offset, orders: '-publishedAt' })
+    : getStories({ limit, offset, orders: '-publishedAt' })
   ).catch(() => ({ contents: [], totalCount: 0 }));
 
   let filteredContents = data.contents;
@@ -205,16 +207,15 @@ export default async function StoriesPage(props: StoriesPageProps) {
   }
 
   const totalCount = hasFilter ? filteredContents.length : data.totalCount;
-  if (hasFilter) filteredContents = filteredContents.slice(offset, offset + PER_PAGE);
+  if (hasFilter) filteredContents = filteredContents.slice(offset, offset + limit);
 
   // 1ページ目だけ、最初の1件をフィーチャードにして残りをグリッドにする。
   // 2ページ目以降はフィーチャードを置かず、3列のカードだけにする（デザインレビュー XBOGS6lVbtW7）
-  const featuredStory = currentPage === 1 ? filteredContents[0] : undefined;
+  const { lead: featuredStory, grid: gridStories } = splitLeadItemPage(filteredContents, currentPage);
   // 「絞り込み」ボタンに押す前の該当件数を出すため、全ストーリーの絞り込み項目だけを渡す
   const countItems = await fetchAllPages((q) => getStories({ ...q, fields: 'category,regions' }))
     .then((all) => all.map(toStoryCountItem))
     .catch(() => undefined);
-  const gridStories = featuredStory ? filteredContents.slice(1) : filteredContents;
 
   return (
     <div className="bg-cream">
@@ -293,6 +294,7 @@ export default async function StoriesPage(props: StoriesPageProps) {
           <Pagination
             totalCount={totalCount}
             perPage={PER_PAGE}
+            totalPages={listTotalPages(totalCount, PER_PAGE, true)}
             currentPage={currentPage}
             basePath="/stories"
             scrollTargetId="stories-list"
