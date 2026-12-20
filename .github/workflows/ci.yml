@@ -16,6 +16,7 @@ jobs:
           cache: npm
       # npm ci は、macOS で作った lock に Linux 用の追加パッケージが載っていないと失敗するため、Vercel と同じく npm install を使う
       - run: npm install --no-audit --no-fund
+      - run: npm run lint
       - run: npx vitest run --project unit
       # microCMS の鍵を CI に置かないため、モックデータでビルドする
       - run: npx next build

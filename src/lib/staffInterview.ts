@@ -27,16 +27,6 @@ export interface StaffInterviewImage {
   height?: number;
 }
 
-/**
- * 縦長（height > width）。寸法が無い・0・正方形・横長は false で、横長の枠（763:509）に切り抜く。
- * 本文のリッチテキスト（richTextHtml.ts の markPortraitImages）と同じ判定
- */
-export function isPortraitImage<T extends { width?: number; height?: number }>(
-  image: T | undefined,
-): image is T & { width: number; height: number } {
-  return typeof image?.width === 'number' && typeof image.height === 'number' && image.width > 0 && image.height > image.width;
-}
-
 /** スタッフインタビューのページが表示に使う形 */
 export interface StaffInterviewArticle {
   /** タイトル。意味の切れ目で改行させるため、句ごとに分けて持つ */

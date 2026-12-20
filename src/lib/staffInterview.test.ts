@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isPortraitImage, staffInterviewFromCms, type StaffInterviewArticle } from './staffInterview';
+import { isPortraitImage } from './portraitImage';
+import { staffInterviewFromCms, type StaffInterviewArticle } from './staffInterview';
 
 const fallback: StaffInterviewArticle = {
   title: ['はじめの', 'タイトル'],

@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { markPortraitImages, optimizeRichImages, speakerFromStaff, toRichTextHtml } from './richTextHtml';
+import { markPortraitImages } from '@/lib/portraitImage';
+import { optimizeRichImages, speakerFromStaff, toRichTextHtml } from './richTextHtml';
 
 const html = (staff: string[] | undefined) => toRichTextHtml('<blockquote><p>静かな住宅地です。</p></blockquote>', speakerFromStaff(staff));
+const attr = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 
 describe('吹き出しの話し手', () => {
   test('担当者を選んだ物件は、その人の名前と写真を出す', () => {
@@ -24,50 +26,56 @@ describe('吹き出しの話し手', () => {
   });
 });
 
-describe('縦長の写真', () => {
-  const portrait = '<figure><img src="https://images.microcms-assets.io/a/tate.jpg" alt="" width="1359" height="2048"></figure>';
-  const landscape = '<figure><img src="https://images.microcms-assets.io/a/yoko.jpg" alt="" width="2048" height="1359"></figure>';
+describe('縦長の写真と画像最適化の連携（toRichTextHtml）', () => {
+  const PORTRAIT_RAW = 'https://images.microcms-assets.io/a/tate.jpg';
+  const LANDSCAPE_RAW = 'https://images.microcms-assets.io/a/yoko.jpg';
+  const portrait = `<figure><img src="${PORTRAIT_RAW}" alt="" width="1359" height="2048"></figure>`;
+  const landscape = `<figure><img src="${LANDSCAPE_RAW}" alt="" width="2048" height="1359"></figure>`;
 
-  test('height が width より大きい写真に、縦のまま出す目印を付ける', () => {
-    expect(markPortraitImages(portrait)).toBe(
-      '<figure><img class="rich-portrait" src="https://images.microcms-assets.io/a/tate.jpg" alt="" width="1359" height="2048"></figure>',
+  test('縦長は rich-portrait を付けた上で 6 割幅の sizes・srcset を付け、横長は本文幅の sizes・srcset を付ける', () => {
+    const portraitOut = toRichTextHtml(portrait);
+    expect(attr(portraitOut, 'class')).toBe('rich-portrait');
+    expect(attr(portraitOut, 'src')).toBe(`${PORTRAIT_RAW}?w=1280&amp;fm=webp&amp;q=75&amp;fit=crop`);
+    expect(attr(portraitOut, 'srcset')).toBe(
+      [640, 960, 1280, 1359].map((w) => `${PORTRAIT_RAW}?w=${w}&amp;fm=webp&amp;q=75&amp;fit=crop ${w}w`).join(', '),
     );
-  });
-
-  test('横長・正方形・寸法が分からない写真はそのまま（横長の枠に切り抜く）', () => {
-    const square = '<img src="/a.jpg" width="800" height="800">';
-    const unknown = '<img src="/a.jpg" alt="">';
-    for (const html of [landscape, square, unknown]) expect(markPortraitImages(html)).toBe(html);
-  });
-
-  test('すでに class がある写真は、その class を残して目印を足す', () => {
-    expect(markPortraitImages('<img class="m-hide" src="/a.jpg" width="3" height="4">')).toBe(
-      '<img class="rich-portrait m-hide" src="/a.jpg" width="3" height="4">',
+    // markPortraitImages のあとに optimizeRichImages が走らないと 51vw / 734px になり失敗する
+    expect(attr(portraitOut, 'sizes')).toBe(
+      '(min-width: 1440px) 30.6vw, (min-width: 993px) 440px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 440px, 100vw',
     );
-  });
+    expect(attr(portraitOut, 'loading')).toBe('lazy');
+    expect(attr(portraitOut, 'decoding')).toBe('async');
+    expect(attr(portraitOut, 'data-raw-src')).toBe(PORTRAIT_RAW);
 
-  test('目印を付けるのは keepPortrait を指定した時だけ', () => {
-    // 物件と暮らしを知る（/stories/[id]）の本文は keepPortrait を渡す。渡さない呼び出しは切り抜いたまま
-    expect(toRichTextHtml(portrait + landscape, undefined, { keepPortrait: true })).toBe(optimizeRichImages(markPortraitImages(portrait) + landscape));
-    expect(toRichTextHtml(portrait + landscape)).toBe(optimizeRichImages(portrait + landscape));
+    const landscapeOut = toRichTextHtml(landscape);
+    expect(attr(landscapeOut, 'class')).toBeUndefined();
+    expect(attr(landscapeOut, 'src')).toBe(`${LANDSCAPE_RAW}?w=1280&amp;fm=webp&amp;q=75&amp;fit=crop`);
+    expect(attr(landscapeOut, 'srcset')).toBe(
+      [640, 960, 1280, 1600, 2048].map((w) => `${LANDSCAPE_RAW}?w=${w}&amp;fm=webp&amp;q=75&amp;fit=crop ${w}w`).join(', '),
+    );
+    expect(attr(landscapeOut, 'sizes')).toBe(
+      '(min-width: 1440px) 51vw, (min-width: 993px) 734px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 734px, 100vw',
+    );
+    expect(attr(landscapeOut, 'loading')).toBe('lazy');
+    expect(attr(landscapeOut, 'decoding')).toBe('async');
+    expect(attr(landscapeOut, 'data-raw-src')).toBe(LANDSCAPE_RAW);
   });
 });
 
 describe('本文の写真を縮めて読み込む', () => {
   const RAW = 'https://images.microcms-assets.io/a/yoko.jpg';
   const at = (w: number) => `${RAW}?w=${w}&amp;fm=webp&amp;q=75&amp;fit=crop`;
-  const attr = (html: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(html)?.[1];
 
   test('元の幅以下の srcset と本文の幅の sizes を付け、src は 1280 にし、画面に近づいてから読み込む', () => {
-    const html = optimizeRichImages(`<figure><img src="${RAW}" alt="" width="3696" height="2456"></figure>`);
-    expect(attr(html, 'src')).toBe(at(1280));
-    expect(attr(html, 'srcset')).toBe([640, 960, 1280, 1600, 2048].map((w) => `${at(w)} ${w}w`).join(', '));
-    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 51vw, (min-width: 993px) 734px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 734px, 100vw');
-    expect(attr(html, 'loading')).toBe('lazy');
-    expect(attr(html, 'decoding')).toBe('async');
+    const out = optimizeRichImages(`<figure><img src="${RAW}" alt="" width="3696" height="2456"></figure>`);
+    expect(attr(out, 'src')).toBe(at(1280));
+    expect(attr(out, 'srcset')).toBe([640, 960, 1280, 1600, 2048].map((w) => `${at(w)} ${w}w`).join(', '));
+    expect(attr(out, 'sizes')).toBe('(min-width: 1440px) 51vw, (min-width: 993px) 734px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 734px, 100vw');
+    expect(attr(out, 'loading')).toBe('lazy');
+    expect(attr(out, 'decoding')).toBe('async');
     // 画像 API が失敗した時に切り替える元の画像。width・height・alt は残す
-    expect(attr(html, 'data-raw-src')).toBe(RAW);
-    expect(html).toContain('alt="" width="3696" height="2456"');
+    expect(attr(out, 'data-raw-src')).toBe(RAW);
+    expect(out).toContain('alt="" width="3696" height="2456"');
   });
 
   test('元の写真が小さい時は、元の幅を超える幅を出さず、元の幅を最後の候補にする', () => {
@@ -79,26 +87,26 @@ describe('本文の写真を縮めて読み込む', () => {
   });
 
   test('PC の縦長の写真は、本文の幅の 6 割を sizes にする', () => {
-    const html = optimizeRichImages(markPortraitImages(`<img src="${RAW}" width="1359" height="2048">`));
+    const out = optimizeRichImages(markPortraitImages(`<img src="${RAW}" width="1359" height="2048">`));
     // 734 × 0.6 ≒ 440px、1440px 以上は 51% × 0.6
-    expect(attr(html, 'sizes')).toBe('(min-width: 1440px) 30.6vw, (min-width: 993px) 440px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 440px, 100vw');
+    expect(attr(out, 'sizes')).toBe('(min-width: 1440px) 30.6vw, (min-width: 993px) 440px, (orientation: landscape) and (min-width: 768px) and (min-height: 500px) 440px, 100vw');
   });
 
   test('microCMS 以外の画像・URL に ? がある写真・GIF と SVG はそのまま', () => {
-    for (const html of [
+    for (const img of [
       '<img src="/images/a.jpg" width="800" height="600">',
       `<img src="${RAW}?w=500" width="800" height="600">`,
       '<img src="https://images.microcms-assets.io/a/anime.gif" width="800" height="600">',
       '<img src="https://images.microcms-assets.io/a/logo.svg" width="800" height="600">',
     ]) {
-      expect(optimizeRichImages(html)).toBe(html);
+      expect(optimizeRichImages(img)).toBe(img);
     }
   });
 
   test('loading・decoding の指定がある時は、その指定を残す', () => {
-    const html = optimizeRichImages(`<img loading="eager" src="${RAW}" width="2000" height="1000">`);
-    expect(html.match(/loading=/g)).toHaveLength(1);
-    expect(attr(html, 'loading')).toBe('eager');
+    const out = optimizeRichImages(`<img loading="eager" src="${RAW}" width="2000" height="1000">`);
+    expect(out.match(/loading=/g)).toHaveLength(1);
+    expect(attr(out, 'loading')).toBe('eager');
   });
 });
 
@@ -144,8 +152,8 @@ describe('Spotify の埋め込み', () => {
   });
 
   test('同じ段落にリンクが二つあるときは、そのまま', () => {
-    const html = `<p><a href="https://open.spotify.com/album/${album}">A</a> <a href="https://open.spotify.com/track/${track}">B</a></p>`;
-    expect(toRichTextHtml(html)).toBe(html);
+    const out = `<p><a href="https://open.spotify.com/album/${album}">A</a> <a href="https://open.spotify.com/track/${track}">B</a></p>`;
+    expect(toRichTextHtml(out)).toBe(out);
   });
 
   test('文の途中のリンクと、Spotify 以外のリンクは、そのまま', () => {
@@ -182,14 +190,14 @@ describe('Spotify の埋め込み', () => {
       `https://open.spotify.com/user/spotify/playlist/${playlist}`,
     ];
     for (const href of cases) {
-      const html = link(href, 'x');
-      expect(toRichTextHtml(html)).toBe(html);
+      const input = link(href, 'x');
+      expect(toRichTextHtml(input)).toBe(input);
     }
   });
 
   test('リンク先の属性やクエリは、組み立てた iframe にコピーしない', () => {
-    const html = `<p><a href="https://open.spotify.com/album/${album}?x=1" onclick="alert(1)" target="_blank">x</a></p>`;
-    const out = toRichTextHtml(html);
+    const input = `<p><a href="https://open.spotify.com/album/${album}?x=1" onclick="alert(1)" target="_blank">x</a></p>`;
+    const out = toRichTextHtml(input);
     expect(out).toContain(`src="https://open.spotify.com/embed/album/${album}"`);
     expect(out).not.toContain('onclick');
     expect(out).not.toContain('alert');
