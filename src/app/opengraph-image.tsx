@@ -6,17 +6,19 @@ export const alt = 'アイ企画 | 静岡県三島市の不動産情報';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-/** Footer の .paper-texture と同じ紙テクスチャ。Satori では repeat が不安定なため 450px タイルを並べる */
-const paperTextureSrc = `data:image/png;base64,${(
-  await readFile(join(process.cwd(), 'public/images/textures/paper.png'))
-).toString('base64')}`;
-
 const PAPER_TILE = 450;
 const paperTiles = [0, 450].flatMap((top) =>
   [0, 450, 900].map((left) => ({ left, top })),
 );
 
-export default function OgImage() {
+/** Footer の .paper-texture と同じ紙テクスチャ。画像を作るときだけ読む（ページの metadata 解決を遅らせない） */
+async function paperTextureSrc() {
+  const data = await readFile(join(process.cwd(), 'public/images/textures/paper.png'));
+  return `data:image/png;base64,${data.toString('base64')}`;
+}
+
+export default async function OgImage() {
+  const textureSrc = await paperTextureSrc();
   return new ImageResponse(
     (
       <div
@@ -34,7 +36,7 @@ export default function OgImage() {
         {paperTiles.map(({ left, top }) => (
           <img
             key={`${left}-${top}`}
-            src={paperTextureSrc}
+            src={textureSrc}
             alt=""
             width={PAPER_TILE}
             height={PAPER_TILE}
