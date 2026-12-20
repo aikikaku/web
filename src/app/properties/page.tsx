@@ -16,6 +16,7 @@ import { firstParam, parsePropertyTypes, toPropertyCountItem } from '@/lib/filte
 import { toPickupProperty } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { excludeDocsOnlyProperties } from '@/lib/webListing';
 import {
   GRID_PER_PAGE,
   excludeLeadItem,
@@ -90,7 +91,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
     filters: '(status[contains]available[or]status[contains]negotiating)',
     orders: '-publishedAt',
   }).catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 1 }));
-  const featuredProperty = pickupData.contents[0];
+  const featuredProperty = excludeDocsOnlyProperties(pickupData.contents)[0];
   // 絞り込みなしで PICK UP があるときだけ、1ページ目にグリッド9件を出すため先頭ページを10件取る
   const leadItem = !isFiltered && !!featuredProperty;
   const { offset, limit } = listPageWindow(currentPage, PER_PAGE, leadItem);
@@ -106,11 +107,11 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
     : getProperties({ ...baseQuery, limit, offset })
   ).catch(() => ({ contents: [], totalCount: 0 }));
 
-  // 地域フィルターをクライアントサイドで適用
-  let allFiltered = data.contents;
+  // 地域フィルターをクライアントサイドで適用（「資料のみ」は一覧・件数から除く）
+  let allFiltered = excludeDocsOnlyProperties(data.contents);
   if (hasRegionFilter) {
     const selectedRegions = searchParams.regions!.split(',');
-    allFiltered = data.contents.filter((property) =>
+    allFiltered = allFiltered.filter((property) =>
       property.regions?.some((r) => selectedRegions.includes(r.name))
     );
   }
@@ -124,7 +125,7 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
 
   // 「絞り込み」ボタンに押す前の該当件数を出すため、全物件の絞り込み項目だけを渡す
   const countItems = await fetchAllPages((q) => getProperties({ ...q, fields: 'status,type,category,regions' }))
-    .then((all) => all.map(toPropertyCountItem))
+    .then((all) => excludeDocsOnlyProperties(all).map(toPropertyCountItem))
     .catch(() => undefined);
   const gridProperties = isFiltered
     ? paginatedContents

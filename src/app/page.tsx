@@ -22,6 +22,7 @@ import { websiteJsonLd, serializeJsonLd } from '@/lib/jsonLd';
 import { imageSizes } from '@/lib/breakpoints';
 import { toCardProperty } from '@/lib/propertyDisplay';
 import { toCardStory } from '@/lib/storyDisplay';
+import { excludeDocsOnlyProperties } from '@/lib/webListing';
 
 export const metadata = homeMetadata;
 
@@ -33,6 +34,7 @@ export default async function HomePage() {
     filters: '(status[contains]available[or]status[contains]negotiating)',
     orders: '-publishedAt',
   }).catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 6 }));
+  const latestProperties = excludeDocsOnlyProperties(newProperties.contents);
 
   const latestStories = await getStories({
     limit: 3,
@@ -191,15 +193,15 @@ export default async function HomePage() {
           </Reveal>
         </div>
 
-        {newProperties.contents.length > 0 && (
+        {latestProperties.length > 0 && (
           <>
             {/* SP: スライドショー（dots+arrows付き） */}
-            <PropertyCarousel properties={newProperties.contents.slice(0, 6).map(toCardProperty)} />
+            <PropertyCarousel properties={latestProperties.slice(0, 6).map(toCardProperty)} />
 
             {/* PC: 3列グリッド (stagger フェードイン) */}
             <div className="hidden tablet:block max-w-[90rem] mx-auto px-[4.6875rem]">
               <div className="grid grid-cols-3 gap-x-[1.875rem] gap-y-[6rem]">
-                {newProperties.contents.slice(0, 6).map((property, i) => (
+                {latestProperties.slice(0, 6).map((property, i) => (
                   <Reveal key={property.id} delayMs={(i % 3) * 120}>
                     <CardProperty property={property} />
                   </Reveal>

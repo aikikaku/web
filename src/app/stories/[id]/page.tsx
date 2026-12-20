@@ -18,6 +18,7 @@ import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
 import { imageSizes } from '@/lib/breakpoints';
+import { isDocsOnlyProperty } from '@/lib/webListing';
 
 export const revalidate = 3600;
 
@@ -198,7 +199,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
               {/* 物件リンクカード: カテゴリ「物件のつづき」かつ物件指定時のみ表示 (#36)
                   Figma 4470:14717 PC: pt-48, p-30, 20px white, Arrow 48 /
                   4470:16274 SP: 本文の下余白(32)に直結, px-24 py-20, 16px/2.0 cream, arrow-sp 44 */}
-              {story.category === 'property' && story.property && (
+              {story.category === 'property' && story.property && !isDocsOnlyProperty(story.property) && (
                 <div className="tablet:pt-12">
                   <Link
                     href={`/properties/${story.property.id}`}

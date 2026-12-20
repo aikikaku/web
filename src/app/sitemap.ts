@@ -1,22 +1,28 @@
 import { MetadataRoute } from 'next';
 import { getProperties, getStories } from '@/lib/microcms/queries';
 import { SITE_URL } from '@/lib/site';
+import { isDocsOnlyProperty } from '@/lib/webListing';
+import type { Property } from '@/types/microcms';
 
 interface Entry {
   id: string;
   updatedAt: string;
+  webListing?: Property['webListing'];
 }
 
 /**
  * 一覧を全件取る（id と更新日だけ）。microCMS は 1 回に 100 件までしか返さないので、offset を進めて取る。
  * 100 件で止めると、それより後の物件のページがサイトマップに載らない。取れなかった時は、取れた分までを返す
  */
-async function allEntries(fetchPage: (queries: Record<string, unknown>) => Promise<{ contents: Entry[]; totalCount: number }>): Promise<Entry[]> {
+async function allEntries(
+  fetchPage: (queries: Record<string, unknown>) => Promise<{ contents: Entry[]; totalCount: number }>,
+  fields: string,
+): Promise<Entry[]> {
   const LIMIT = 100;
   const all: Entry[] = [];
   try {
     for (let offset = 0; ; offset += LIMIT) {
-      const page = await fetchPage({ limit: LIMIT, offset, fields: 'id,updatedAt' });
+      const page = await fetchPage({ limit: LIMIT, offset, fields });
       all.push(...page.contents);
       if (page.contents.length === 0 || offset + LIMIT >= page.totalCount) break;
     }
@@ -41,9 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
   ];
 
-  const [properties, stories] = await Promise.all([allEntries(getProperties), allEntries(getStories)]);
+  const [properties, stories] = await Promise.all([
+    allEntries(getProperties, 'id,updatedAt,webListing'),
+    allEntries(getStories, 'id,updatedAt'),
+  ]);
 
-  const propertyPages = properties.map((p) => ({
+  const propertyPages = properties.filter((p) => !isDocsOnlyProperty(p)).map((p) => ({
     url: `${SITE_URL}/properties/${p.id}`,
     lastModified: new Date(p.updatedAt),
     changeFrequency: 'weekly' as const,

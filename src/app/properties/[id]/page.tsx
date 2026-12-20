@@ -24,13 +24,14 @@ import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { excludeDocsOnlyProperties, isDocsOnlyProperty } from '@/lib/webListing';
 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const data = await getProperties({ limit: 100, fields: 'id' });
 
-  return data.contents.map((property) => ({
+  return excludeDocsOnlyProperties(data.contents).map((property) => ({
     id: property.id,
   }));
 }
@@ -47,7 +48,7 @@ export async function generateMetadata({
   const draft = draftKey ? await getProperty(id, draftKey).catch(() => null) : null;
   const property = draft ?? (await getProperty(id).catch(() => null));
 
-  if (!property) {
+  if (!property || isDocsOnlyProperty(property)) {
     return { title: '物件が見つかりません' };
   }
 
@@ -65,7 +66,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
   const draft = draftKey ? await getProperty(id, draftKey).catch(() => null) : null;
   const property = draft ?? (await getProperty(id).catch(() => null));
 
-  if (!property) {
+  // 「資料のみ」の物件は、ID で直接開いてもサイトには出さない
+  if (!property || isDocsOnlyProperty(property)) {
     notFound();
   }
 
@@ -76,7 +78,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     filters: `id[not_equals]${property.id}[and]category[contains]${property.category}[and]type[contains]${property.type}`,
     orders: '-publishedAt',
   }).catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 100 }));
-  const shuffledRelated = [...relatedRaw.contents].sort(() => Math.random() - 0.5).slice(0, 6);
+  const shuffledRelated = excludeDocsOnlyProperties(relatedRaw.contents).sort(() => Math.random() - 0.5).slice(0, 6);
   const relatedProperties = { ...relatedRaw, contents: shuffledRelated };
 
   // ピル/種別は CMS の label を優先（例:「売工場兼住宅」）。未設定なら category+type から算出 (#30)

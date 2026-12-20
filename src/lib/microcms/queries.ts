@@ -23,6 +23,7 @@ import {
 } from '@/lib/mock/data';
 import { isMockMode } from '@/lib/env';
 import { NEWS_LIMIT } from '@/lib/news';
+import { excludeDocsOnlyFromList, isDocsOnlyProperty, publicPropertyListQueries } from '@/lib/webListing';
 import { isContentId } from './contentId';
 
 // microCMSのselectフィールドは配列で返るため、文字列に正規化する
@@ -45,10 +46,11 @@ function normalizePropertyList(data: MicroCMSListResponse<Property>): MicroCMSLi
 }
 
 function normalizeStory(s: Story): Story {
+  const property = s.property && !isDocsOnlyProperty(s.property) ? normalizeProperty(s.property) : undefined;
   return {
     ...s,
     category: s.category ? normalizeSelect(s.category) : undefined,
-    ...(s.property && { property: normalizeProperty(s.property) }),
+    property,
   };
 }
 
@@ -70,13 +72,14 @@ export async function getPageBySlug(slug: string): Promise<Page | null> {
 }
 
 export async function getProperties(queries: Record<string, unknown> = {}) {
-  if (isMockMode) return mockGetProperties(queries);
+  const publicQueries = publicPropertyListQueries(queries);
+  if (isMockMode) return excludeDocsOnlyFromList(mockGetProperties(publicQueries));
 
   const data = await client.getList<Property>({
     endpoint: 'properties',
-    queries: queries as Record<string, string | number>,
+    queries: publicQueries as Record<string, string | number>,
   });
-  return normalizePropertyList(data);
+  return excludeDocsOnlyFromList(normalizePropertyList(data));
 }
 
 // 下書き（draftKey 付き）は、キャッシュせず毎回 microCMS から読む
@@ -119,7 +122,7 @@ export async function getStory(id: string, draftKey?: string) {
   if (isMockMode) {
     const s = mockGetStory(id);
     if (!s) throw new Error('Not found');
-    return s;
+    return normalizeStory(s);
   }
 
   const data = await client.getListDetail<Story>({
