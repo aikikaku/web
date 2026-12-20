@@ -64,6 +64,11 @@ export interface Property extends MicroCMSListContent {
   remarks?: string;
   story?: Story;
   regions?: Region[];
+  /**
+   * HP掲載（セレクト。microCMS は配列で返す）。
+   * `docsOnly`（資料のみ）の物件は aikikaku.net に出さない。未設定・空配列は掲載する
+   */
+  webListing?: string[];
 }
 
 export interface Story extends MicroCMSListContent {

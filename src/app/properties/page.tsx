@@ -16,6 +16,7 @@ import { firstParam, parsePropertyTypes, toPropertyCountItem } from '@/lib/filte
 import { toPickupProperty } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { excludeDocsOnlyProperties } from '@/lib/webListing';
 
 export const metadata: Metadata = pageMetadata({
   title: '物件を探す',
@@ -85,11 +86,11 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
     : getProperties({ ...baseQuery, limit: PER_PAGE, offset })
   ).catch(() => ({ contents: [], totalCount: 0 }));
 
-  // 地域フィルターをクライアントサイドで適用
-  let allFiltered = data.contents;
+  // 地域フィルターをクライアントサイドで適用（「資料のみ」は一覧・件数から除く）
+  let allFiltered = excludeDocsOnlyProperties(data.contents);
   if (hasRegionFilter) {
     const selectedRegions = searchParams.regions!.split(',');
-    allFiltered = data.contents.filter((property) =>
+    allFiltered = allFiltered.filter((property) =>
       property.regions?.some((r) => selectedRegions.includes(r.name))
     );
   }
@@ -107,10 +108,10 @@ export default async function PropertiesPage(props: PropertiesPageProps) {
     filters: '(status[contains]available[or]status[contains]negotiating)',
     orders: '-publishedAt',
   }).catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 1 }));
-  const featuredProperty = pickupData.contents[0];
+  const featuredProperty = excludeDocsOnlyProperties(pickupData.contents)[0];
   // 「絞り込み」ボタンに押す前の該当件数を出すため、全物件の絞り込み項目だけを渡す
   const countItems = await fetchAllPages((q) => getProperties({ ...q, fields: 'status,type,category,regions' }))
-    .then((all) => all.map(toPropertyCountItem))
+    .then((all) => excludeDocsOnlyProperties(all).map(toPropertyCountItem))
     .catch(() => undefined);
   // 絞り込みなしの時は、grid から pickup と同じ ID を除外（同じ物件を 2 回描画しないため）。
   // 絞り込み中は除外しない。pickup は条件に関係なく固定なので、除くと「条件に合うのが pickup の物件だけ」の時に

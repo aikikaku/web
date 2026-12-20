@@ -5,6 +5,7 @@ import { pageMetadata } from '@/lib/pageMetadata';
 import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import type { FormKind } from '@/lib/contact/inquiry';
 import { getProperty } from '@/lib/microcms/queries';
+import { isDocsOnlyProperty } from '@/lib/webListing';
 
 export const metadata: Metadata = pageMetadata({
   title: 'お問い合わせ',
@@ -19,7 +20,9 @@ export const metadata: Metadata = pageMetadata({
  */
 export default async function ContactPage(props: { searchParams: Promise<{ category?: string; property?: string }> }) {
   const searchParams = await props.searchParams;
-  const found = searchParams.property ? await getProperty(searchParams.property).catch(() => null) : null;
+  const fetched = searchParams.property ? await getProperty(searchParams.property).catch(() => null) : null;
+  // 「資料のみ」の物件は、存在しない物件と同じ扱い（カードも物件フォームも出さない）
+  const found = fetched && !isDocsOnlyProperty(fetched) ? fetched : null;
   // 成約済みの物件は、物件ページと同じく所在地を出さない（物件 ID を書き換えた URL で開いても、番地が見えないように）
   const property = found ? { id: found.id, title: found.title, location: found.status === 'sold' ? '' : (found.location ?? '') } : null;
   const initialKind: FormKind = searchParams.category === 'buy' || searchParams.category === 'sell' ? searchParams.category : 'general';

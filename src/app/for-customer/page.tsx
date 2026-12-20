@@ -16,6 +16,7 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { SITE_URL, NAKABITO_URL, BLOG_URL } from '@/lib/site';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { toCardProperty } from '@/lib/propertyDisplay';
+import { excludeDocsOnlyProperties } from '@/lib/webListing';
 
 export const metadata: Metadata = pageMetadata({
   title: '不動産をお探しの方へ',
@@ -99,6 +100,7 @@ export default async function ForCustomerPage() {
     getStories({ limit: 3 })
       .catch(() => ({ contents: [], totalCount: 0, offset: 0, limit: 3 })),
   ]);
+  const listedProperties = excludeDocsOnlyProperties(properties.contents);
 
   return (
     <div>
@@ -325,14 +327,14 @@ export default async function ForCustomerPage() {
       </Reveal>
 
       {/* 物件情報 (Figma 4211:11428): /properties/[id] の「もっと物件を見る」と同パターン → MoreProperties 転用 */}
-      {properties.contents.length > 0 && (
+      {listedProperties.length > 0 && (
         <Reveal as="section" className="bg-cream py-[3.75rem] tablet:py-24">
           <div className="px-4 tablet:px-[4.6875rem] max-w-[90rem] mx-auto">
             {/* Figma sub-heading: SP 24px (4470:15970) / PC 32px (4470:15568)、カードまで SP 32 / PC 64 */}
             <h2 className="font-mincho text-heading-24 tablet:text-heading-32 text-dark-green mb-8 tablet:mb-16" style={{ fontFeatureSettings: "'palt' 1" }}>
               物件情報
             </h2>
-            <MoreProperties properties={properties.contents.slice(0, 6).map(toCardProperty)} />
+            <MoreProperties properties={listedProperties.slice(0, 6).map(toCardProperty)} />
           </div>
         </Reveal>
       )}

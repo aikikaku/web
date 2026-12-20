@@ -5,12 +5,14 @@ import { deliverInquiry, type InquiryProperty } from '@/lib/contact/deliver';
 import { getProperty } from '@/lib/microcms/queries';
 import { reportError } from '@/lib/monitoring';
 import { SITE_URL } from '@/lib/site';
+import { isDocsOnlyProperty } from '@/lib/webListing';
 
 /** 物件名はブラウザから受け取らず、ID から microCMS で引き直す（書き換えられた物件名がメールに載らないように） */
 async function findProperty(id: string): Promise<InquiryProperty | null> {
   if (!id) return null;
   const property = await getProperty(id).catch(() => null);
-  return property ? { title: property.title, location: property.location ?? '', url: `${SITE_URL}/properties/${property.id}` } : null;
+  if (!property || isDocsOnlyProperty(property)) return null;
+  return { title: property.title, location: property.location ?? '', url: `${SITE_URL}/properties/${property.id}` };
 }
 
 /** 送信したページの URL。自サイトのもの以外は記録しない */

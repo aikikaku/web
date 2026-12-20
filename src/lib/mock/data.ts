@@ -7,6 +7,7 @@ import {
   Page,
   MicroCMSListResponse,
 } from '@/types/microcms';
+import { excludeDocsOnlyProperties, isDocsOnlyProperty } from '@/lib/webListing';
 
 const now = new Date().toISOString();
 
@@ -225,6 +226,34 @@ export const mockProperties: Property[] = [
     landArea: 180.5,
     transactionType: '仲介',
     price: 22000000,
+    regions: [mockRegions[0]],
+  },
+  {
+    ...base('prop-12'),
+    title: '掲載しない確認用（空の HP掲載）',
+    type: 'sell',
+    category: 'property',
+    status: 'available',
+    description: '<p>HP掲載が空配列の物件。サイトには出す。</p>',
+    mainImage: img('/images/mock/property-1.jpg'),
+    images: [],
+    location: '静岡県三島市中央町',
+    price: 15000000,
+    webListing: [],
+    regions: [mockRegions[0]],
+  },
+  {
+    ...base('prop-docs-only'),
+    title: '資料のみの物件（HPには出さない）',
+    type: 'sell',
+    category: 'property',
+    status: 'available',
+    description: '<p>資料のみの物件。一覧・詳細・サイトマップには出さない。</p>',
+    mainImage: img('/images/home/hero-3.jpg'),
+    images: [],
+    location: '静岡県三島市加茂',
+    price: 12000000,
+    webListing: ['docsOnly'],
     regions: [mockRegions[0]],
   },
 ];
@@ -576,13 +605,14 @@ function listResponse<T>(items: T[]): MicroCMSListResponse<T> {
 }
 
 export function mockGetProperties(queries: Record<string, unknown> = {}): MicroCMSListResponse<Property> {
-  let items = [...mockProperties];
+  // 本番の getProperties と同じく、「資料のみ」は一覧に出さない（未設定・空配列は出す）
+  let items = excludeDocsOnlyProperties(mockProperties);
   const filters = queries.filters as string | undefined;
   if (filters) {
     if (filters.includes('status[contains]available') || filters.includes('status[equals]available')) {
       items = items.filter((p) => p.status === 'available');
     }
-    const notEquals = filters.match(/id\[not_equals\](\S+)/);
+    const notEquals = filters.match(/id\[not_equals\]([^[\s]+)/);
     if (notEquals) {
       items = items.filter((p) => p.id !== notEquals[1]);
     }
@@ -617,12 +647,20 @@ export function mockGetStories(queries: Record<string, unknown> = {}): MicroCMSL
   }
   const limit = (queries.limit as number) || items.length;
   const offset = (queries.offset as number) || 0;
-  const sliced = items.slice(offset, offset + limit);
+  const sliced = items.slice(offset, offset + limit).map((story) =>
+    story.property && isDocsOnlyProperty(story.property) ? { ...story, property: undefined } : story,
+  );
   return { contents: sliced, totalCount: items.length, offset, limit };
 }
 
 export function mockGetStory(id: string): Story | null {
-  return mockStories.find((s) => s.id === id) ?? null;
+  const story = mockStories.find((s) => s.id === id) ?? null;
+  if (!story) return null;
+  // つないだ物件が「資料のみ」なら、ストーリー詳細の物件リンクを出さない
+  if (story.property && isDocsOnlyProperty(story.property)) {
+    return { ...story, property: undefined };
+  }
+  return story;
 }
 
 export function mockGetRegions(): MicroCMSListResponse<Region> {
