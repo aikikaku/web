@@ -56,14 +56,6 @@ export function formatYenText(yen: number): string {
   return amount + unit;
 }
 
-/**
- * 築年数の表示。CMS の値がすでに「築」で始まるときは重ねない（築58年 → 築58年、58年 → 築58年）。
- * 「58年」「1995年」「昭和50年10月」など、先頭が「築」でない値はこれまでどおり「築」を付ける
- */
-export function formatConstructionDate(constructionDate: string): string {
-  return constructionDate.startsWith('築') ? constructionDate : `築${constructionDate}`;
-}
-
 /** 価格/賃料の表示用フォーマット。PropertyCard/PickupCard/物件詳細で共通。価格は円、賃料は円/月で入力されている。 */
 export function formatPropertyPrice(property: Property, isSold: boolean) {
   if (isSold) return { amount: '-', unit: '万円' };

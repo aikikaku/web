@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   GALLERY_MAX_IMAGES,
-  formatConstructionDate,
   formatPropertyPrice,
   formatYen,
   formatYenText,
@@ -33,22 +32,6 @@ describe('formatYen', () => {
   it('formatYenText は数字と単位をつなげる', () => {
     expect(formatYenText(38_000_000)).toBe('3,800万円');
     expect(formatYenText(100_000_000)).toBe('1億円');
-  });
-});
-
-describe('formatConstructionDate', () => {
-  it('先頭が「築」でない値には「築」を付ける', () => {
-    expect(formatConstructionDate('58年')).toBe('築58年');
-    expect(formatConstructionDate('10年')).toBe('築10年');
-    expect(formatConstructionDate('1995年')).toBe('築1995年');
-    expect(formatConstructionDate('2015年9月')).toBe('築2015年9月');
-    expect(formatConstructionDate('昭和50年10月')).toBe('築昭和50年10月');
-  });
-
-  it('すでに「築」で始まる値には重ねない', () => {
-    expect(formatConstructionDate('築58年')).toBe('築58年');
-    expect(formatConstructionDate('築30年')).toBe('築30年');
-    expect(formatConstructionDate('築1995年')).toBe('築1995年');
   });
 });
 
