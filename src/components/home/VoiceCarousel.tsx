@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { CustomerVoice } from '@/types/microcms';
 import NavigationSlideshow from '@/components/ui/content/NavigationSlideshow';
+import { customerVoicePlainText } from '@/lib/customerVoicePlainText';
 
 interface Props {
   voices: CustomerVoice[];
@@ -109,7 +110,7 @@ function VoiceCard({ voice }: { voice: CustomerVoice }) {
               <br />
             </>
           )}
-          {voice.content.replace(/<[^>]*>/g, '')}
+          {customerVoicePlainText(voice.content)}
         </p>
       </div>
       <div className="flex items-start gap-[0.375rem] tablet:gap-3 mt-6 tablet:mt-12 text-body-s tablet:text-body-m font-gothic font-medium text-dark-green flex-wrap">
