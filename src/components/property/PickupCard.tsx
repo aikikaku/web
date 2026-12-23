@@ -7,7 +7,7 @@ import { Property } from '@/types/microcms';
 import { getImageUrl } from '@/lib/microcms/image';
 import CmsImage from '@/components/common/CmsImage';
 import { BookIcon } from '@/components/ui/icons/icons';
-import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice, getGalleryImages } from '@/lib/propertyDisplay';
+import { getPropertyStatus, getPropertyCategoryLabel, formatPropertyPrice, formatConstructionDate, getGalleryImages } from '@/lib/propertyDisplay';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 import { imageSizes } from '@/lib/breakpoints';
@@ -223,7 +223,7 @@ export default function PickupCard({ property }: Props) {
               )}
               {property.constructionDate && (
                 <span className="font-gothic font-medium text-body-m text-black px-2">
-                  築{property.constructionDate}
+                  {formatConstructionDate(property.constructionDate)}
                 </span>
               )}
             </div>

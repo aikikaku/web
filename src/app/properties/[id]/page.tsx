@@ -19,7 +19,7 @@ import Breadcrumb from '@/components/ui/navigation/Breadcrumb';
 import { getPriceLabel, getPropertyLayoutCell } from '@/components/property/propertyCells';
 import LayoutValue from '@/components/property/LayoutValue';
 import { propertyDocumentHref } from '@/lib/propertyDocument';
-import { formatYen, getGalleryImages, propertyLocationLabel, propertyMetaDescription, toCardProperty } from '@/lib/propertyDisplay';
+import { formatConstructionDate, formatYen, getGalleryImages, propertyLocationLabel, propertyMetaDescription, toCardProperty } from '@/lib/propertyDisplay';
 import { SITE_URL } from '@/lib/site';
 import { previewDraftKey } from '@/lib/microcms/preview';
 import PreviewBar from '@/components/common/PreviewBar';
@@ -317,7 +317,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     )}
                     {property.constructionDate && (
                       <span className="font-gothic font-medium text-body-m text-black px-2">
-                        築{property.constructionDate}
+                        {formatConstructionDate(property.constructionDate)}
                       </span>
                     )}
                   </div>
