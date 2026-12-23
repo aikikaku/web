@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { CustomerVoice } from '@/types/microcms';
+import { customerVoicePlainText } from '@/lib/customerVoicePlainText';
 
 interface CardVoiceProps {
   voice: CustomerVoice;
@@ -26,7 +27,7 @@ export default function CardVoice({ voice }: CardVoiceProps) {
             <br />
           </>
         )}
-        {voice.content.replace(/<[^>]*>/g, '')}
+        {customerVoicePlainText(voice.content)}
       </p>
 
       {/* Name + Location/Type (Figma 4470:14108 card-voice Name: 地名・種別・名前は opacity-60、区切り「｜」は不透過) */}
