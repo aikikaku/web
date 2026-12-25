@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Shippori_Mincho, Zen_Kaku_Gothic_New } from 'next/font/google';
 import './globals.css';
 import Navigation from '@/components/ui/navigation/Navigation';
@@ -10,6 +11,7 @@ import { COMPANY, SITE_URL } from '@/lib/site';
 import { Suspense } from 'react';
 import { PaginationScrollRestorer } from '@/components/common/Pagination';
 import NavigationProgress from '@/components/common/NavigationProgress';
+import FontplusReloader from '@/components/common/FontplusReloader';
 import { serializeJsonLd } from '@/lib/jsonLd';
 
 const shipporiMincho = Shippori_Mincho({
@@ -69,6 +71,13 @@ export default function RootLayout({
       className={`${shipporiMincho.variable} ${zenKaku.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* FONTPLUS: 見出し用の筑紫Aオールド明朝。公式どおり全ページの head で読み込む */}
+        <Script
+          src="https://webfont.fontplus.jp/accessor/script/fontplus.js?gugNmqlYqjM%3D&box=y-7JPZhdpSI%3D&timeout=3"
+          strategy="beforeInteractive"
+        />
+      </head>
       <body className="antialiased">
         {/* 表示演出（MotionProvider）の準備。main の描画前に html.motion-ready を付け、対象を最初から隠しておく
             （後から隠すと一瞬表示されてちらつく）。reduced-motion では付けない。
@@ -129,6 +138,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PaginationScrollRestorer />
           <NavigationProgress />
+          <FontplusReloader />
         </Suspense>
         <Footer />
         <Analytics />
