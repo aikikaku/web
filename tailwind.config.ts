@@ -32,7 +32,7 @@ const config: Config = {
         'light-green': '#eff6ec',
       },
       fontFamily: {
-        mincho: ['var(--font-shippori-mincho)', 'serif'],
+        mincho: ['"FOT-筑紫Aオールド明朝 Pr6N R"', 'var(--font-shippori-mincho)', 'serif'],
         gothic: ['var(--font-zen-kaku)', 'sans-serif'],
       },
       // デザインシステムのタイポグラフィスケール（Figma Typography パネル準拠、H1〜H6のサイズ）。
